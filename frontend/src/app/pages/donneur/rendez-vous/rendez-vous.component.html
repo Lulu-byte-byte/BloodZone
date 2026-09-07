@@ -1,0 +1,64 @@
+<div class="bz-en-tete-page">
+  <h1>Prendre rendez-vous</h1>
+  <p>Choisissez une date et un créneau pour votre prochain don.</p>
+</div>
+
+@if (erreur()) {
+  <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
+}
+@if (succes()) {
+  <div class="bz-alerte bz-alerte--succes">{{ succes() }}</div>
+}
+
+<div class="bz-mise-en-page-rdv">
+  <div class="bz-carte">
+    <h3>Nouveau rendez-vous</h3>
+    <form [formGroup]="formulaire" (ngSubmit)="soumettre()">
+      <div class="bz-champ">
+        <label>Identifiant de l'établissement</label>
+        <input type="number" formControlName="profilEtablissementId" placeholder="Ex : 2">
+        <span style="font-size:12px;color:var(--texte-doux);">Astuce : cliquez sur « Prendre rendez-vous » depuis une demande urgente pour pré-remplir ce champ automatiquement.</span>
+      </div>
+      <div class="bz-champ">
+        <label>Date souhaitée</label>
+        <input type="date" formControlName="dateRendezVous">
+      </div>
+      <div class="bz-champ">
+        <label>Créneau horaire</label>
+        <input type="text" formControlName="creneauHoraire" placeholder="Ex : 9h - 10h">
+      </div>
+      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="envoiEnCours()">
+        {{ envoiEnCours() ? 'Enregistrement…' : 'Confirmer le rendez-vous' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="bz-carte">
+    <h3>Rendez-vous créés durant cette session</h3>
+    @if (rendezVousAVenir().length === 0) {
+      <p>Aucun rendez-vous créé pour le moment.</p>
+    } @else {
+      @for (rdv of rendezVousAVenir(); track rdv.id) {
+        <div class="bz-ligne-rdv">
+          <div>
+            <b>{{ rdv.nomEtablissement }}</b>
+            <div class="bz-detail-rdv">{{ rdv.dateRendezVous | date:'dd/MM/yyyy' }} — {{ rdv.creneauHoraire }}</div>
+          </div>
+          <div class="bz-actions-ligne">
+            <span class="bz-badge bz-badge--sarcelle">{{ rdv.statut }}</span>
+            <button class="bz-bouton bz-bouton--fantome" (click)="demanderAnnulation(rdv.id)">Annuler</button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<bz-confirm-dialog
+  [ouvert]="idASupprimer() !== null"
+  titre="Annuler ce rendez-vous ?"
+  message="Cette action ne peut pas être annulée. Voulez-vous vraiment annuler ce rendez-vous ?"
+  texteConfirmer="Oui, annuler"
+  (confirmer)="confirmerAnnulation()"
+  (annuler)="idASupprimer.set(null)">
+</bz-confirm-dialog>

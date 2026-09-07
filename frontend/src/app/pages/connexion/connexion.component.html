@@ -1,0 +1,37 @@
+<div class="bz-page-auth">
+  <div class="bz-carte bz-carte-auth">
+    <div class="bz-marque-auth">
+      <span class="bz-goutte"></span>
+      <span>BloodZone</span>
+    </div>
+    <h1>Content de vous revoir</h1>
+    <p class="bz-sous-titre">Connectez-vous pour accéder à votre espace.</p>
+
+    @if (erreur()) {
+      <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
+    }
+
+    <form [formGroup]="formulaire" (ngSubmit)="soumettre()">
+      <div class="bz-champ">
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="vous@exemple.fr">
+      </div>
+      <div class="bz-champ">
+        <label>Mot de passe</label>
+        <input type="password" formControlName="motDePasse" placeholder="Votre mot de passe">
+      </div>
+
+      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="chargement()">
+        {{ chargement() ? 'Connexion en cours…' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <div class="bz-separateur"><span>ou</span></div>
+
+    <button type="button" class="bz-bouton bz-bouton--secondaire bz-bouton-large" (click)="connexionGoogle()">
+      Continuer avec Google
+    </button>
+
+    <p class="bz-lien-bas">Pas encore de compte ? <a routerLink="/inscription">S'inscrire</a></p>
+  </div>
+</div>

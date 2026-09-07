@@ -1,0 +1,69 @@
+<div class="bz-en-tete-page">
+  <h1>Utilisateurs</h1>
+  <p>Validez les établissements en attente et gérez l'ensemble des comptes du réseau.</p>
+</div>
+
+<div class="bz-filtres-role">
+  <button [class.bz-filtre-actif]="filtreRole() === 'TOUS'" (click)="filtreRole.set('TOUS')">Tous</button>
+  <button [class.bz-filtre-actif]="filtreRole() === 'DONNEUR'" (click)="filtreRole.set('DONNEUR')">Donneurs</button>
+  <button [class.bz-filtre-actif]="filtreRole() === 'ETABLISSEMENT'" (click)="filtreRole.set('ETABLISSEMENT')">Établissements</button>
+</div>
+
+@if (chargement()) {
+  <p>Chargement…</p>
+} @else {
+  <div class="bz-carte">
+    <table class="bz-table">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Statut</th>
+          <th>Établissement</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of utilisateursFiltres; track u.id) {
+          <tr>
+            <td>{{ u.nom }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role }}</td>
+            <td>
+              <span class="bz-badge" [ngClass]="u.compteActif ? 'bz-badge--sarcelle' : 'bz-badge--gris'">
+                {{ u.compteActif ? 'Actif' : 'Inactif' }}
+              </span>
+            </td>
+            <td>
+              @if (u.statutValidationEtablissement) {
+                <span class="bz-badge"
+                  [ngClass]="u.statutValidationEtablissement === 'VALIDE' ? 'bz-badge--sarcelle' : u.statutValidationEtablissement === 'REJETE' ? 'bz-badge--rouge' : 'bz-badge--ambre'">
+                  {{ u.statutValidationEtablissement }}
+                </span>
+              } @else { <span>—</span> }
+            </td>
+            <td class="bz-actions-table">
+              @if (u.statutValidationEtablissement === 'EN_ATTENTE') {
+                <button class="bz-bouton bz-bouton--sarcelle" (click)="valider(u.id)">Valider</button>
+                <button class="bz-bouton bz-bouton--fantome" (click)="rejeter(u.id)">Rejeter</button>
+              }
+              @if (u.compteActif && u.role !== 'COORDINATEUR') {
+                <button class="bz-bouton bz-bouton--danger" (click)="demanderDesactivation(u.id)">Désactiver</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<bz-confirm-dialog
+  [ouvert]="idADesactiver() !== null"
+  titre="Désactiver ce compte ?"
+  message="L'utilisateur ne pourra plus se connecter tant que son compte reste désactivé."
+  texteConfirmer="Désactiver"
+  (confirmer)="confirmerDesactivation()"
+  (annuler)="idADesactiver.set(null)">
+</bz-confirm-dialog>

@@ -1,0 +1,45 @@
+<div class="bz-mise-en-page">
+  <button class="bz-bouton-mobile" (click)="menuMobileOuvert.set(!menuMobileOuvert())">
+    {{ menuMobileOuvert() ? 'Fermer' : 'Menu' }}
+  </button>
+
+  <aside class="bz-sidebar" [class.bz-sidebar--ouverte]="menuMobileOuvert()">
+    <div class="bz-logo">
+      <span class="bz-logo-goutte"></span>
+      <span class="bz-logo-texte">BloodZone</span>
+    </div>
+    <div class="bz-role">{{ libelleRole }}</div>
+
+    <nav class="bz-nav">
+      @for (lien of liens; track lien.chemin) {
+        <a [routerLink]="lien.chemin" routerLinkActive="bz-lien-actif" (click)="menuMobileOuvert.set(false)">
+          {{ lien.libelle }}
+        </a>
+      }
+    </nav>
+
+    <div class="bz-bas-sidebar">
+      <div class="bz-utilisateur">
+        <div class="bz-avatar">{{ auth.utilisateur()?.nom?.charAt(0) ?? '?' }}</div>
+        <div>
+          <div class="bz-nom">{{ auth.utilisateur()?.nom }}</div>
+          <div class="bz-email">{{ auth.utilisateur()?.email }}</div>
+        </div>
+      </div>
+      <button class="bz-bouton-deconnexion" (click)="demanderDeconnexion()">Se déconnecter</button>
+    </div>
+  </aside>
+
+  <main class="bz-contenu">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<bz-confirm-dialog
+  [ouvert]="boiteDeconnexionOuverte()"
+  titre="Confirmer la déconnexion"
+  message="Vous allez être déconnecté de votre session BloodZone. Voulez-vous continuer ?"
+  texteConfirmer="Se déconnecter"
+  (confirmer)="confirmerDeconnexion()"
+  (annuler)="boiteDeconnexionOuverte.set(false)">
+</bz-confirm-dialog>

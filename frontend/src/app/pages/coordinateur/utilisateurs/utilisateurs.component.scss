@@ -1,0 +1,9 @@
+.bz-en-tete-page { margin-bottom: 20px; }
+.bz-en-tete-page p { color: var(--texte-doux); }
+.bz-filtres-role { display: flex; gap: 8px; margin-bottom: 20px; }
+.bz-filtres-role button {
+  border: 2px solid var(--bordure); background: white; padding: 8px 16px;
+  border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--texte-doux);
+}
+.bz-filtre-actif { border-color: var(--rouge) !important; color: var(--rouge) !important; }
+.bz-actions-table { display: flex; gap: 8px; flex-wrap: wrap; }

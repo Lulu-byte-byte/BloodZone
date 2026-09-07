@@ -1,0 +1,78 @@
+<div class="bz-en-tete-page">
+  <h1>Demandes urgentes</h1>
+  <p>Publiez un besoin urgent visible par tous les donneurs du groupe sanguin concerné.</p>
+</div>
+
+@if (erreur()) {
+  <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
+}
+
+<div class="bz-mise-en-page-demandes">
+  <div class="bz-carte">
+    <h3>Nouvelle demande</h3>
+    <form [formGroup]="formulaire" (ngSubmit)="publier()">
+      <div class="bz-champ">
+        <label>Groupe sanguin recherché</label>
+        <select formControlName="groupeSanguinRecherche">
+          @for (g of groupesSanguins; track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+      </div>
+      <div class="bz-champ">
+        <label>Quantité nécessaire (poches)</label>
+        <input type="number" min="1" formControlName="quantiteNecessaire">
+      </div>
+      <div class="bz-champ">
+        <label>Niveau d'urgence</label>
+        <select formControlName="niveauUrgence">
+          <option value="ELEVEE">Élevée</option>
+          <option value="MOYENNE">Moyenne</option>
+          <option value="FAIBLE">Faible</option>
+        </select>
+      </div>
+      <div class="bz-champ">
+        <label>Description</label>
+        <textarea rows="3" formControlName="description" placeholder="Précisez le contexte de la demande"></textarea>
+      </div>
+      <div class="bz-champ">
+        <label>Date limite</label>
+        <input type="date" formControlName="dateLimite">
+      </div>
+      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="envoiEnCours()">
+        {{ envoiEnCours() ? 'Publication…' : 'Publier la demande' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="bz-carte">
+    <h3>Demandes publiées par votre établissement</h3>
+    @if (demandes().length === 0) {
+      <p>Aucune demande publiée pour le moment.</p>
+    } @else {
+      @for (d of demandes(); track d.id) {
+        <div class="bz-ligne-demande">
+          <div>
+            <span class="bz-groupe-mini">{{ d.groupeSanguinRecherche }}</span>
+            <span>{{ d.quantiteNecessaire }} poche(s) — avant le {{ d.dateLimite | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="bz-actions-ligne">
+            <span class="bz-badge" [ngClass]="d.statut === 'OUVERTE' ? 'bz-badge--sarcelle' : 'bz-badge--gris'">{{ d.statut }}</span>
+            @if (d.statut === 'OUVERTE') {
+              <button class="bz-bouton bz-bouton--fantome" (click)="demanderCloture(d.id)">Clôturer</button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<bz-confirm-dialog
+  [ouvert]="idACloturer() !== null"
+  titre="Clôturer cette demande ?"
+  message="Une fois clôturée, cette demande ne sera plus visible par les donneurs."
+  texteConfirmer="Clôturer"
+  (confirmer)="confirmerCloture()"
+  (annuler)="idACloturer.set(null)">
+</bz-confirm-dialog>

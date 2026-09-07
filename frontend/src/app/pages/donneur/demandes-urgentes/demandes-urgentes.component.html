@@ -1,0 +1,31 @@
+<div class="bz-en-tete-page">
+  <h1>Demandes urgentes</h1>
+  <p>Ces demandes correspondent à votre groupe sanguin et sont actuellement ouvertes.</p>
+</div>
+
+@if (chargement()) {
+  <p>Chargement…</p>
+} @else if (demandes().length === 0) {
+  <div class="bz-carte">
+    <p>Aucune demande urgente ne correspond à votre groupe sanguin pour le moment.</p>
+  </div>
+} @else {
+  <div class="bz-liste-demandes">
+    @for (d of demandes(); track d.id) {
+      <div class="bz-carte bz-carte-demande">
+        <div class="bz-carte-demande-entete">
+          <span class="bz-badge" [ngClass]="classeBadgeUrgence(d.niveauUrgence)">Urgence {{ d.niveauUrgence.toLowerCase() }}</span>
+          <span class="bz-groupe">{{ d.groupeSanguinRecherche }}</span>
+        </div>
+        <h3>{{ d.nomEtablissement }}</h3>
+        <p class="bz-ville">{{ d.villeEtablissement }}</p>
+        <p>{{ d.description }}</p>
+        <div class="bz-details-demande">
+          <span>{{ d.quantiteNecessaire }} poche(s) nécessaire(s)</span>
+          <span>Avant le {{ d.dateLimite | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <button class="bz-bouton bz-bouton--principal" (click)="prendreRendezVous(d)">Prendre rendez-vous</button>
+      </div>
+    }
+  </div>
+}

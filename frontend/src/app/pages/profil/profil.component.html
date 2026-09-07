@@ -1,0 +1,97 @@
+<div class="bz-en-tete-page">
+  <h1>Mon profil</h1>
+  <p>Vos informations personnelles et les détails de votre compte.</p>
+</div>
+
+@if (chargement()) {
+  <p>Chargement du profil…</p>
+} @else if (profil()) {
+  <div class="bz-mise-en-page-profil">
+    <div class="bz-carte bz-carte-identite">
+      <div class="bz-avatar-grand">{{ profil()!.nom.charAt(0) }}</div>
+      <h2>{{ profil()!.nom }}</h2>
+      <span class="bz-badge bz-badge--sarcelle">{{ profil()!.role }}</span>
+      <ul class="bz-liste-meta">
+        <li><span>Email</span><b>{{ profil()!.email }}</b></li>
+        <li><span>Méthode de connexion</span><b>{{ profil()!.methodeConnexion === 'GOOGLE' ? 'Google' : 'Email et mot de passe' }}</b></li>
+        <li><span>Compte créé le</span><b>{{ profil()!.dateCreation | date:'dd/MM/yyyy' }}</b></li>
+        <li><span>Dernière connexion</span><b>{{ profil()!.derniereConnexion ? (profil()!.derniereConnexion | date:'dd/MM/yyyy à HH:mm') : 'Première connexion' }}</b></li>
+        @if (profil()!.statutValidation) {
+          <li><span>Statut de validation</span><b>{{ profil()!.statutValidation }}</b></li>
+        }
+      </ul>
+    </div>
+
+    <div class="bz-carte bz-carte-edition">
+      <div class="bz-carte-edition-entete">
+        <h3>Informations {{ profil()!.role === 'ETABLISSEMENT' ? "de l'établissement" : 'personnelles' }}</h3>
+        @if (!enEdition()) {
+          <button class="bz-bouton bz-bouton--secondaire" (click)="activerEdition()">Modifier</button>
+        }
+      </div>
+
+      @if (succes()) {
+        <div class="bz-alerte bz-alerte--succes">{{ succes() }}</div>
+      }
+
+      <form [formGroup]="formulaire" (ngSubmit)="enregistrer()">
+        <div class="bz-champ">
+          <label>Nom</label>
+          <input type="text" formControlName="nom" [readonly]="!enEdition()">
+        </div>
+
+        @if (profil()!.role === 'DONNEUR') {
+          <div class="bz-champ">
+            <label>Groupe sanguin</label>
+            <select formControlName="groupeSanguin" [disabled]="!enEdition()">
+              <option value="">Non renseigné</option>
+              @for (g of groupesSanguins; track g) {
+                <option [value]="g">{{ g }}</option>
+              }
+            </select>
+          </div>
+          <div class="bz-champ">
+            <label>Date de naissance</label>
+            <input type="date" formControlName="dateNaissance" [readonly]="!enEdition()">
+          </div>
+          <div class="bz-champ">
+            <label>Ville</label>
+            <input type="text" formControlName="ville" [readonly]="!enEdition()">
+          </div>
+          <div class="bz-champ">
+            <label>Téléphone</label>
+            <input type="text" formControlName="telephone" [readonly]="!enEdition()">
+          </div>
+        }
+
+        @if (profil()!.role === 'ETABLISSEMENT') {
+          <div class="bz-champ">
+            <label>Nom de l'établissement</label>
+            <input type="text" formControlName="nomEtablissement" [readonly]="!enEdition()">
+          </div>
+          <div class="bz-champ">
+            <label>Ville</label>
+            <input type="text" formControlName="ville" [readonly]="!enEdition()">
+          </div>
+          <div class="bz-champ">
+            <label>Adresse</label>
+            <input type="text" formControlName="adresse" [readonly]="!enEdition()">
+          </div>
+          <div class="bz-champ">
+            <label>Téléphone</label>
+            <input type="text" formControlName="telephone" [readonly]="!enEdition()">
+          </div>
+        }
+
+        @if (enEdition()) {
+          <div class="bz-actions-formulaire">
+            <button type="button" class="bz-bouton bz-bouton--fantome" (click)="annuler()">Annuler</button>
+            <button type="submit" class="bz-bouton bz-bouton--principal" [disabled]="enregistrement()">
+              {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+          </div>
+        }
+      </form>
+    </div>
+  </div>
+}

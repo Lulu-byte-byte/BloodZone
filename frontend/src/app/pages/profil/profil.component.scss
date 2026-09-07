@@ -1,0 +1,32 @@
+.bz-en-tete-page { margin-bottom: 24px; }
+.bz-en-tete-page p { color: var(--texte-doux); }
+
+.bz-mise-en-page-profil {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.bz-carte-identite { text-align: center; }
+.bz-avatar-grand {
+  width: 70px; height: 70px; border-radius: 50%; margin: 0 auto 12px auto;
+  background: linear-gradient(135deg, var(--rouge), var(--violet));
+  color: white; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700; font-family: var(--police-titre);
+}
+.bz-liste-meta { list-style: none; padding: 0; margin-top: 20px; text-align: left; }
+.bz-liste-meta li {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 10px 0; border-top: 1px solid var(--bordure); font-size: 13px;
+}
+.bz-liste-meta li span { color: var(--texte-doux); }
+
+.bz-carte-edition-entete {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+}
+.bz-actions-formulaire { display: flex; gap: 12px; justify-content: flex-end; margin-top: 10px; }
+
+@media (max-width: 800px) {
+  .bz-mise-en-page-profil { grid-template-columns: 1fr; }
+}

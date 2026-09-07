@@ -1,0 +1,82 @@
+.bz-accueil { min-height: 100vh; }
+
+.bz-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 6vw;
+}
+.bz-marque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--police-titre);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--marine);
+}
+.bz-goutte {
+  width: 16px;
+  height: 20px;
+  background: linear-gradient(135deg, var(--rouge), var(--corail));
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(45deg);
+}
+.bz-entete-liens { display: flex; align-items: center; gap: 18px; }
+.bz-entete-liens a:not(.bz-bouton) { color: var(--marine); font-weight: 600; text-decoration: none; }
+
+.bz-heros {
+  display: flex;
+  align-items: center;
+  gap: 50px;
+  padding: 40px 6vw 70px 6vw;
+  flex-wrap: wrap;
+}
+.bz-heros-texte { flex: 1 1 420px; }
+.bz-heros-texte h1 {
+  font-size: clamp(28px, 4vw, 46px);
+  margin: 16px 0;
+}
+.bz-heros-texte p {
+  color: var(--texte-doux);
+  font-size: 16px;
+  max-width: 52ch;
+}
+.bz-heros-actions { display: flex; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+
+.bz-heros-carte {
+  flex: 1 1 300px;
+  display: grid;
+  gap: 16px;
+}
+.bz-mini-carte {
+  border-radius: 18px;
+  padding: 20px 24px;
+  color: white;
+  box-shadow: var(--ombre);
+}
+.bz-mini-carte--1 { background: linear-gradient(120deg, var(--rouge), var(--corail)); }
+.bz-mini-carte--2 { background: linear-gradient(120deg, var(--sarcelle), var(--sarcelle-clair)); }
+.bz-mini-carte--3 { background: linear-gradient(120deg, var(--violet), var(--violet-clair)); }
+.bz-mini-valeur { font-family: var(--police-titre); font-size: 26px; font-weight: 700; }
+.bz-mini-libelle { font-size: 13px; opacity: .9; }
+
+.bz-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+  padding: 0 6vw 70px 6vw;
+}
+.bz-role-carte { border-top: 5px solid transparent; }
+.bz-role-carte--rouge { border-top-color: var(--rouge); }
+.bz-role-carte--sarcelle { border-top-color: var(--sarcelle); }
+.bz-role-carte--violet { border-top-color: var(--violet); }
+.bz-role-carte p { color: var(--texte-doux); font-size: 14px; }
+
+.bz-pied {
+  text-align: center;
+  padding: 26px;
+  color: var(--texte-doux);
+  font-size: 13px;
+  border-top: 1px solid var(--bordure);
+}

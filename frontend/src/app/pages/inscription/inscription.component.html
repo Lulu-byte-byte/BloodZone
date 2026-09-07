@@ -1,0 +1,69 @@
+<div class="bz-page-auth">
+  <div class="bz-carte bz-carte-auth">
+    <div class="bz-marque-auth">
+      <span class="bz-goutte"></span>
+      <span>BloodZone</span>
+    </div>
+    <h1>Créer un compte</h1>
+    <p class="bz-sous-titre">Rejoignez le réseau en tant que donneur ou établissement de santé.</p>
+
+    <div class="bz-selecteur-role">
+      <button type="button" [class.bz-role-actif]="roleChoisi() === 'DONNEUR'" (click)="choisirRole('DONNEUR')">Je suis donneur</button>
+      <button type="button" [class.bz-role-actif]="roleChoisi() === 'ETABLISSEMENT'" (click)="choisirRole('ETABLISSEMENT')">Je suis un établissement</button>
+    </div>
+
+    @if (erreur()) {
+      <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
+    }
+
+    <form [formGroup]="formulaire" (ngSubmit)="soumettre()">
+      <div class="bz-champ">
+        <label>Nom complet</label>
+        <input type="text" formControlName="nom" placeholder="Votre nom">
+      </div>
+      <div class="bz-champ">
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="vous@exemple.fr">
+      </div>
+      <div class="bz-champ">
+        <label>Mot de passe</label>
+        <input type="password" formControlName="motDePasse" placeholder="6 caractères minimum">
+      </div>
+
+      @if (roleChoisi() === 'ETABLISSEMENT') {
+        <div class="bz-champ">
+          <label>Nom de l'établissement</label>
+          <input type="text" formControlName="nomEtablissement" placeholder="Hôpital Saint-Louis">
+        </div>
+        <div class="bz-champ">
+          <label>Type d'établissement</label>
+          <select formControlName="typeEtablissement">
+            <option value="HOPITAL">Hôpital</option>
+            <option value="BANQUE_DE_SANG">Banque de sang</option>
+          </select>
+        </div>
+        <div class="bz-champ">
+          <label>Ville</label>
+          <input type="text" formControlName="ville" placeholder="Paris">
+        </div>
+        <div class="bz-champ">
+          <label>Adresse</label>
+          <input type="text" formControlName="adresse" placeholder="1 rue de la Santé">
+        </div>
+        <div class="bz-champ">
+          <label>Téléphone</label>
+          <input type="text" formControlName="telephone" placeholder="0600000000">
+        </div>
+        <div class="bz-alerte bz-alerte--erreur" style="margin-top:-4px;">
+          Un compte établissement doit être validé par un coordinateur avant la première connexion.
+        </div>
+      }
+
+      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="chargement()">
+        {{ chargement() ? 'Création en cours…' : 'Créer mon compte' }}
+      </button>
+    </form>
+
+    <p class="bz-lien-bas">Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
+  </div>
+</div>

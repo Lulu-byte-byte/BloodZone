@@ -1,0 +1,33 @@
+<div class="bz-page-auth">
+  <div class="bz-carte bz-carte-auth">
+    <div class="bz-marque-auth">
+      <span class="bz-goutte"></span>
+      <span>BloodZone</span>
+    </div>
+    <h1>Vérifiez votre email</h1>
+    <p class="bz-sous-titre">Un code d'activation a été envoyé à <b>{{ email() }}</b>. Saisissez-le ci-dessous pour activer votre compte.</p>
+
+    @if (erreur()) {
+      <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
+    }
+    @if (succes()) {
+      <div class="bz-alerte bz-alerte--succes">{{ succes() }}</div>
+    }
+
+    <form [formGroup]="formulaire" (ngSubmit)="soumettre()">
+      <div class="bz-champ">
+        <label>Code d'activation</label>
+        <input type="text" formControlName="code" placeholder="123456" maxlength="6" class="bz-champ-code">
+      </div>
+      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="chargement()">
+        {{ chargement() ? 'Vérification…' : 'Activer mon compte' }}
+      </button>
+    </form>
+
+    <button type="button" class="bz-bouton bz-bouton--fantome bz-bouton-large" (click)="renvoyer()" [disabled]="renvoiEnCours()">
+      {{ renvoiEnCours() ? 'Envoi…' : 'Je n\'ai pas reçu de code — renvoyer' }}
+    </button>
+
+    <p class="bz-lien-bas"><a routerLink="/connexion">Retour à la connexion</a></p>
+  </div>
+</div>

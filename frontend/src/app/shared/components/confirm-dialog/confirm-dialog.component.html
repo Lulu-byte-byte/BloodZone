@@ -1,0 +1,12 @@
+@if (ouvert) {
+  <div class="bz-fond" (click)="annuler.emit()">
+    <div class="bz-boite" (click)="$event.stopPropagation()">
+      <h3>{{ titre }}</h3>
+      <p>{{ message }}</p>
+      <div class="bz-actions">
+        <button class="bz-bouton bz-bouton--fantome" (click)="annuler.emit()">{{ texteAnnuler }}</button>
+        <button class="bz-bouton bz-bouton--danger" (click)="confirmer.emit()">{{ texteConfirmer }}</button>
+      </div>
+    </div>
+  </div>
+}
