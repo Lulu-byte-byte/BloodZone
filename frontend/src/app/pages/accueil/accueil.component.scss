@@ -49,17 +49,25 @@
   display: grid;
   gap: 16px;
 }
+
 .bz-mini-carte {
-  border-radius: 18px;
-  padding: 20px 24px;
-  color: white;
-  box-shadow: var(--ombre);
+  border-radius: 10px;
+  padding: 18px 22px;
+  background: #FFFFFF;
+  border: 1px solid var(--bordure);
+  border-left: 4px solid var(--accent, var(--rouge));
+  box-shadow: none;
 }
-.bz-mini-carte--1 { background: linear-gradient(120deg, var(--rouge), var(--corail)); }
-.bz-mini-carte--2 { background: linear-gradient(120deg, var(--sarcelle), var(--sarcelle-clair)); }
-.bz-mini-carte--3 { background: linear-gradient(120deg, var(--violet), var(--violet-clair)); }
-.bz-mini-valeur { font-family: var(--police-titre); font-size: 26px; font-weight: 700; }
-.bz-mini-libelle { font-size: 13px; opacity: .9; }
+.bz-mini-carte--1 { --accent: var(--rouge); }
+.bz-mini-carte--2 { --accent: var(--sarcelle); }
+.bz-mini-carte--3 { --accent: var(--violet); }
+.bz-mini-valeur {
+  font-family: var(--police-titre);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--marine);
+}
+.bz-mini-libelle { font-size: 13px; color: var(--texte-doux); }
 
 .bz-roles {
   display: grid;
@@ -67,12 +75,13 @@
   gap: 22px;
   padding: 0 6vw 70px 6vw;
 }
-.bz-role-carte { border-top: 5px solid transparent; }
-.bz-role-carte--rouge { border-top-color: var(--rouge); }
-.bz-role-carte--sarcelle { border-top-color: var(--sarcelle); }
-.bz-role-carte--violet { border-top-color: var(--violet); }
-.bz-role-carte p { color: var(--texte-doux); font-size: 14px; }
-
+.bz-role-carte {
+  border-top: 5px solid transparent;
+  background: #FFFFFF;
+  padding: 26px 24px;
+  transition: transform .15s ease;
+}
+.bz-role-carte:hover { transform: translateY(-3px); }
 .bz-pied {
   text-align: center;
   padding: 26px;

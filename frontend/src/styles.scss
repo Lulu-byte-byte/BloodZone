@@ -61,7 +61,7 @@ button, input, select, textarea {
   justify-content: center;
   gap: 8px;
   border: none;
-  border-radius: 999px;
+ border-radius: 8px;;
   padding: 13px 26px;
   font-weight: 700;
   font-size: 15px;
@@ -72,7 +72,7 @@ button, input, select, textarea {
 .bz-bouton:disabled { opacity: .55; cursor: not-allowed; }
 
 .bz-bouton--principal {
-  background: linear-gradient(120deg, var(--rouge), var(--corail));
+  background: var(--rouge);
   color: white;
   box-shadow: 0 10px 24px rgba(230, 57, 80, 0.35);
 }
@@ -86,12 +86,12 @@ button, input, select, textarea {
 .bz-bouton--secondaire:hover { border-color: var(--sarcelle); color: var(--sarcelle); }
 
 .bz-bouton--sarcelle {
-  background: linear-gradient(120deg, var(--sarcelle), var(--sarcelle-clair));
+  background: var(--sarcelle);
   color: white;
 }
 
 .bz-bouton--violet {
-  background: linear-gradient(120deg, var(--violet), var(--violet-clair));
+  background: var(--violet);
   color: white;
 }
 

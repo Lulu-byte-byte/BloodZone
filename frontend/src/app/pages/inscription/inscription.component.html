@@ -23,7 +23,7 @@
       </div>
       <div class="bz-champ">
         <label>Email</label>
-        <input type="email" formControlName="email" placeholder="vous@exemple.fr">
+        <input type="email" formControlName="email" >
       </div>
       <div class="bz-champ">
         <label>Mot de passe</label>
@@ -33,7 +33,7 @@
       @if (roleChoisi() === 'ETABLISSEMENT') {
         <div class="bz-champ">
           <label>Nom de l'établissement</label>
-          <input type="text" formControlName="nomEtablissement" placeholder="Hôpital Saint-Louis">
+          <input type="text" formControlName="nomEtablissement" >
         </div>
         <div class="bz-champ">
           <label>Type d'établissement</label>
@@ -44,15 +44,15 @@
         </div>
         <div class="bz-champ">
           <label>Ville</label>
-          <input type="text" formControlName="ville" placeholder="Paris">
+          <input type="text" formControlName="ville" >
         </div>
         <div class="bz-champ">
           <label>Adresse</label>
-          <input type="text" formControlName="adresse" placeholder="1 rue de la Santé">
+          <input type="text" formControlName="adresse" >
         </div>
         <div class="bz-champ">
           <label>Téléphone</label>
-          <input type="text" formControlName="telephone" placeholder="0600000000">
+          <input type="text" formControlName="telephone" placeholder=>
         </div>
         <div class="bz-alerte bz-alerte--erreur" style="margin-top:-4px;">
           Un compte établissement doit être validé par un coordinateur avant la première connexion.
