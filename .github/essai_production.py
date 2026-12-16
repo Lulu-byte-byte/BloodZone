@@ -6,9 +6,9 @@ JOURNAL = sys.argv[1]
 SUFFIXE = str(int(time.time()))
 
 
-def appel(verbe, chemin, corps=None, jeton=None, brut=None, type_="application/json"):
+def appel(verbe, chemin, corps=None, jeton=None, brut=None, type_="application/json", plus=None):
     donnees = brut if brut is not None else json.dumps(corps).encode() if corps is not None else None
-    entetes = {"Content-Type": type_, **({"Authorization": "Bearer " + jeton} if jeton else {})}
+    entetes = {"Content-Type": type_, **({"Authorization": "Bearer " + jeton} if jeton else {}), **(plus or {})}
     requete = urllib.request.Request(API + chemin, donnees, entetes, method=verbe)
     try:
         with urllib.request.urlopen(requete) as r:
@@ -55,6 +55,8 @@ def png():
 r = appel("GET", "/api/profil")
 verifier("sans session : 401", r[0] == 401, r)
 verifier("en-tête anti-cadre", r[2].get("X-Frame-Options") == "DENY", dict(r[2]))
+r = appel("GET", "/api/profil", plus={"X-Forwarded-Proto": "https", "X-Forwarded-For": "41.202.1.1"})
+verifier("proxy de Render reconnu", r[2].get("Strict-Transport-Security"), dict(r[2]))
 verifier("documentation fermée", appel("GET", "/v3/api-docs")[0] == 404)
 verifier("ancien compte public inutilisable", connexion("coordinateur@bloodzone.fr", "Coordo123!")[0] == 401)
 

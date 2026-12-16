@@ -76,4 +76,3 @@ jobs:
           java -jar backend/target/blood-zone.jar > backend.log 2>&1 &
           for i in $(seq 1 60); do curl -s -o /dev/null localhost:8080/api/public/statistiques && break; sleep 2; done
           python3 .github/essai_production.py backend.log || { tail -150 backend.log; exit 1; }
-          grep -E -A12 "WARN|ERROR" backend.log | cut -c1-220 | head -80

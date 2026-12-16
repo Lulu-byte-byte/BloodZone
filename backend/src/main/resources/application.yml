@@ -1,6 +1,10 @@
 spring:
   application:
     name: blood-zone
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
   profiles:
     active: local
   jackson:
@@ -13,10 +17,10 @@ spring:
 server:
   port: ${PORT:8080}
   # Adresse réelle du visiteur derrière le proxy de Render
-  forward-headers-strategy: native
-  error:
-    include-message: never
-    include-stacktrace: never
+  request:
+    header:
+      forwarded:
+        strategy: web-server
 
 app:
   jwt:
