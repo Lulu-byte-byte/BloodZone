@@ -76,7 +76,9 @@ public class SecurityConfig {
             )
             // Sans cela, une session expirée renvoyait vers Google au lieu d'un 401 que le frontend sait traiter
             .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
-                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**")))
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**"))
+                // 403 direct : passer par la page d'erreur le transformait en 401, et le frontend déconnectait l'utilisateur
+                .accessDeniedHandler((requete, reponse, refus) -> reponse.setStatus(HttpStatus.FORBIDDEN.value())))
             .headers(headers -> headers
                 .frameOptions(frame -> frame.deny())
                 .contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'none'; base-uri 'none'; object-src 'none'")))
