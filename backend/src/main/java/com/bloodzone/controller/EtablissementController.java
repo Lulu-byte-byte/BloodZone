@@ -1,6 +1,7 @@
 package com.bloodzone.controller;
 
 import com.bloodzone.dto.donneur.DemandeUrgenteResponse;
+import com.bloodzone.dto.donneur.DonResponse;
 import com.bloodzone.dto.donneur.RendezVousResponse;
 import com.bloodzone.dto.etablissement.*;
 import com.bloodzone.security.UtilisateurPrincipal;
@@ -66,13 +67,23 @@ public class EtablissementController {
     public ResponseEntity<RendezVousResponse> confirmerRendezVous(@AuthenticationPrincipal UtilisateurPrincipal principal,
                                                                     @PathVariable Long id,
                                                                     @Valid @RequestBody RendezVousConfirmerRequest req) {
-        return ResponseEntity.ok(etablissementService.confirmerRendezVous(principal.getUtilisateur(), id, req));
+        return ResponseEntity.ok(etablissementService.changerStatutRendezVous(principal.getUtilisateur(), id, req));
     }
 
     @PostMapping("/dons")
-    public ResponseEntity<Void> enregistrerDon(@AuthenticationPrincipal UtilisateurPrincipal principal,
+    public ResponseEntity<DonResponse> enregistrerDon(@AuthenticationPrincipal UtilisateurPrincipal principal,
                                                 @Valid @RequestBody DonCreateRequest req) {
-        etablissementService.enregistrerDon(principal.getUtilisateur(), req);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(etablissementService.enregistrerDon(principal.getUtilisateur(), req));
+    }
+
+    @GetMapping("/dons")
+    public ResponseEntity<List<DonResponse>> dons(@AuthenticationPrincipal UtilisateurPrincipal principal) {
+        return ResponseEntity.ok(etablissementService.dons(principal.getUtilisateur()));
+    }
+
+    @PutMapping("/dons/{id}/analyse")
+    public ResponseEntity<DonResponse> analyse(@AuthenticationPrincipal UtilisateurPrincipal principal,
+                                                 @PathVariable Long id, @Valid @RequestBody AnalyseRequest req) {
+        return ResponseEntity.ok(etablissementService.enregistrerAnalyse(principal.getUtilisateur(), id, req.getConforme()));
     }
 }

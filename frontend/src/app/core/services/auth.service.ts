@@ -1,76 +1,101 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ConnexionRequest, InscriptionRequest, Role, Utilisateur } from '../models/modeles';
+import { ConnexionRequest, InscriptionRequest, ProfilResponse, Role, Utilisateur } from '../models/modeles';
 
 const CLE_STOCKAGE = 'bloodzone_utilisateur';
+const CLE_RETOUR = 'bloodzone_retour';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private utilisateurSignal = signal<Utilisateur | null>(this.chargerDepuisStockage());
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private base = `${environment.apiUrl}/auth`;
 
-  utilisateur = computed(() => this.utilisateurSignal());
-  estConnecte = computed(() => this.utilisateurSignal() !== null);
-  role = computed<Role | null>(() => this.utilisateurSignal()?.role ?? null);
+  readonly utilisateur = signal<Utilisateur | null>(this.lire());
+  readonly estConnecte = computed(() => this.utilisateur() !== null);
+  readonly role = computed<Role | null>(() => this.utilisateur()?.role ?? null);
 
-  constructor(private http: HttpClient) {}
-
-  private chargerDepuisStockage(): Utilisateur | null {
-    const brut = localStorage.getItem(CLE_STOCKAGE);
-    return brut ? JSON.parse(brut) : null;
+  private lire(): Utilisateur | null {
+    try {
+      return JSON.parse(localStorage.getItem(CLE_STOCKAGE) ?? 'null');
+    } catch {
+      return null;
+    }
   }
 
   inscrire(req: InscriptionRequest): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${environment.apiUrl}/auth/inscription`, req);
+    return this.http.post<{ message: string }>(`${this.base}/inscription`, req);
   }
 
   verifierCode(email: string, code: string): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${environment.apiUrl}/auth/verification-code`, { email, code });
+    return this.http.post<{ message: string }>(`${this.base}/verification-code`, { email, code });
   }
 
   renvoyerCode(email: string): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${environment.apiUrl}/auth/renvoi-code`, { email });
+    return this.http.post<{ message: string }>(`${this.base}/renvoi-code`, { email });
+  }
+
+  motDePasseOublie(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.base}/mot-de-passe-oublie`, { email });
+  }
+
+  reinitialiser(email: string, code: string, motDePasse: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.base}/reinitialisation`, { email, code, motDePasse });
   }
 
   connecter(req: ConnexionRequest): Observable<Utilisateur> {
-    return this.http.post<Utilisateur>(`${environment.apiUrl}/auth/connexion`, req).pipe(
-      tap((utilisateur) => this.enregistrerSession(utilisateur))
-    );
+    return this.http.post<Utilisateur>(`${this.base}/connexion`, req).pipe(tap((u) => this.enregistrer(u)));
   }
 
-  enregistrerSession(utilisateur: Utilisateur) {
+  enregistrer(utilisateur: Utilisateur) {
     localStorage.setItem(CLE_STOCKAGE, JSON.stringify(utilisateur));
-    this.utilisateurSignal.set(utilisateur);
+    this.utilisateur.set(utilisateur);
   }
 
+  /** Après Google, seul le jeton est connu : le reste vient du profil. */
   connexionAvecToken(token: string) {
-    // Le contenu exact du profil sera rafraîchi via /api/profil après redirection Google.
-    const utilisateurPartiel: Utilisateur = { nom: '', email: '', role: 'DONNEUR', token };
-    this.enregistrerSession(utilisateurPartiel);
+    this.enregistrer({ nom: '', email: '', role: 'DONNEUR', token });
   }
 
-  deconnecter() {
-    this.http.post(`${environment.apiUrl}/auth/deconnexion`, {}).subscribe({
-      complete: () => this.finaliserDeconnexion(),
-      error: () => this.finaliserDeconnexion()
-    });
+  actualiserDepuis(profil: ProfilResponse) {
+    const actuel = this.utilisateur();
+    if (actuel) this.enregistrer({ ...actuel, nom: profil.nom, email: profil.email, role: profil.role });
   }
 
-  deconnecterLocal() {
-    this.finaliserDeconnexion();
+  /** Mémorise la page voulue : elle survit à l'inscription et à l'activation du compte. */
+  retenirRetour(url: string) {
+    localStorage.setItem(CLE_RETOUR, url);
   }
 
-  private finaliserDeconnexion() {
+  ouvrirEspace() {
+    const retour = localStorage.getItem(CLE_RETOUR);
+    localStorage.removeItem(CLE_RETOUR);
+    if (retour?.startsWith('/') && !retour.startsWith('//')) {
+      this.router.navigateByUrl(retour);
+    } else {
+      this.router.navigateByUrl(this.accueilEspace());
+    }
+  }
+
+  accueilEspace(): string {
+    switch (this.role()) {
+      case 'DONNEUR': return '/donneur/tableau-de-bord';
+      case 'ETABLISSEMENT': return '/etablissement/tableau-de-bord';
+      case 'COORDINATEUR': return '/coordinateur/tableau-de-bord';
+      default: return '/';
+    }
+  }
+
+  deconnecter(destination = '/') {
     localStorage.removeItem(CLE_STOCKAGE);
-    this.utilisateurSignal.set(null);
+    this.utilisateur.set(null);
+    this.router.navigateByUrl(destination);
   }
 
   urlConnexionGoogle(): string {
-    // Point vers l'endpoint d'autorisation OAuth2 standard de Spring Security
-    // (/oauth2/authorization/{registrationId}), qui se trouve à la racine du
-    // backend et non sous /api — pas une route applicative.
-    const racineBackend = environment.apiUrl.replace(/\/api\/?$/, '');
-    return `${racineBackend}/oauth2/authorization/google`;
+    return `${environment.apiUrl.replace(/\/api\/?$/, '')}/oauth2/authorization/google`;
   }
 }

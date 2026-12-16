@@ -1,18 +1,41 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 
+/** S'appuie sur <dialog> : le focus reste dans la boîte et Échap la ferme. */
 @Component({
   selector: 'bz-confirm-dialog',
   standalone: true,
-  templateUrl: './confirm-dialog.component.html',
-  styleUrl: './confirm-dialog.component.scss'
+  template: `
+    <dialog #boite (cancel)="$event.preventDefault(); annuler.emit()" aria-labelledby="titre-confirmation">
+      <h2 id="titre-confirmation">{{ titre() }}</h2>
+      <p>{{ message() }}</p>
+      <div class="actions">
+        <button type="button" class="btn btn--agir" (click)="confirmer.emit()">{{ texteConfirmer() }}</button>
+        <button type="button" class="btn" (click)="annuler.emit()">{{ texteAnnuler() }}</button>
+      </div>
+    </dialog>
+  `,
+  styles: [`
+    dialog { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 8px; padding: 24px; color: var(--marine); }
+    dialog::backdrop { background: rgb(20 33 61 / .6); }
+    p { margin: 10px 0 22px; }
+  `]
 })
 export class ConfirmDialogComponent {
-  @Input() titre = 'Confirmer l\'action';
-  @Input() message = 'Êtes-vous sûr de vouloir continuer ?';
-  @Input() texteConfirmer = 'Confirmer';
-  @Input() texteAnnuler = 'Annuler';
-  @Input() ouvert = false;
+  titre = input('Confirmer');
+  message = input('');
+  texteConfirmer = input('Confirmer');
+  texteAnnuler = input('Retour');
+  ouvert = input(false);
+  confirmer = output<void>();
+  annuler = output<void>();
 
-  @Output() confirmer = new EventEmitter<void>();
-  @Output() annuler = new EventEmitter<void>();
+  private boite = viewChild.required<ElementRef<HTMLDialogElement>>('boite');
+
+  constructor() {
+    effect(() => {
+      const dialogue = this.boite().nativeElement;
+      if (this.ouvert() && !dialogue.open) dialogue.showModal();
+      if (!this.ouvert() && dialogue.open) dialogue.close();
+    });
+  }
 }

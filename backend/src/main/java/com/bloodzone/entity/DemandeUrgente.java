@@ -1,6 +1,7 @@
 package com.bloodzone.entity;
 
 import com.bloodzone.entity.enums.GroupeSanguin;
+import com.bloodzone.entity.enums.MotifCloture;
 import com.bloodzone.entity.enums.NiveauUrgence;
 import com.bloodzone.entity.enums.StatutDemande;
 import jakarta.persistence.*;
@@ -53,6 +54,17 @@ public class DemandeUrgente {
     @Column(nullable = false)
     @Builder.Default
     private StatutDemande statut = StatutDemande.OUVERTE;
+
+    /** Code aléatoire du lien public partagé par la famille. */
+    @Column(name = "code_partage", unique = true, length = 16)
+    private String codePartage;
+
+    @Column(name = "date_cloture")
+    private LocalDateTime dateCloture;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "motif_cloture")
+    private MotifCloture motifCloture;
 
     @OneToMany(mappedBy = "demandeUrgente", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

@@ -1,80 +1,83 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ProfilService } from '../../core/services/profil.service';
+import { Observable } from 'rxjs';
+import { GROUPES_SANGUINS, ProfilResponse, VILLES } from '../../core/models/modeles';
+import { dateIso, messageErreur } from '../../core/outils';
 import { AuthService } from '../../core/services/auth.service';
-import { GROUPES_SANGUINS, ProfilResponse } from '../../core/models/modeles';
+import { ProfilService } from '../../core/services/profil.service';
+import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 
 @Component({
   selector: 'bz-profil',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, AvatarComponent],
   templateUrl: './profil.component.html',
   styleUrl: './profil.component.scss'
 })
 export class ProfilComponent implements OnInit {
-  private fb = inject(FormBuilder);
-  private profilService = inject(ProfilService);
-  public auth = inject(AuthService);
-
+  service = inject(ProfilService);
+  auth = inject(AuthService);
+  groupes = GROUPES_SANGUINS;
+  villes = VILLES;
+  aujourdhui = dateIso(new Date());
   profil = signal<ProfilResponse | null>(null);
-  enEdition = signal(false);
-  chargement = signal(true);
-  enregistrement = signal(false);
+  envoi = signal(false);
+  envoiPhoto = signal(false);
   succes = signal<string | null>(null);
-  groupesSanguins = GROUPES_SANGUINS;
+  erreur = signal<string | null>(null);
 
-  formulaire = this.fb.group({
-    nom: [''],
-    groupeSanguin: [''],
-    dateNaissance: [''],
-    ville: [''],
-    telephone: [''],
-    nomEtablissement: [''],
-    adresse: ['']
+  formulaire = inject(FormBuilder).nonNullable.group({
+    nom: '', groupeSanguin: '', dateNaissance: '', dateDernierDon: '', ville: '', telephone: '',
+    nomEtablissement: '', adresse: '', alertesEmail: true
   });
 
   ngOnInit() {
-    this.charger();
+    this.service.consulter().subscribe({ next: (p) => this.afficher(p), error: (e) => this.erreur.set(messageErreur(e)) });
   }
 
-  charger() {
-    this.chargement.set(true);
-    this.profilService.consulter().subscribe((profil) => {
-      this.profil.set(profil);
-      this.formulaire.patchValue({
-        nom: profil.nom,
-        groupeSanguin: profil.groupeSanguin ?? '',
-        dateNaissance: profil.dateNaissance ?? '',
-        ville: profil.ville ?? '',
-        telephone: profil.telephone ?? '',
-        nomEtablissement: profil.nomEtablissement ?? '',
-        adresse: profil.adresse ?? ''
-      });
-      this.chargement.set(false);
+  private afficher(p: ProfilResponse) {
+    this.profil.set(p);
+    this.auth.actualiserDepuis(p);
+    this.formulaire.setValue({
+      nom: p.nom, groupeSanguin: p.groupeSanguin ?? '', dateNaissance: p.dateNaissance ?? '', dateDernierDon: p.dateDernierDon ?? '',
+      ville: p.ville ?? '', telephone: p.telephone ?? '', nomEtablissement: p.nomEtablissement ?? '', adresse: p.adresse ?? '',
+      alertesEmail: p.alertesEmail
     });
   }
 
-  activerEdition() {
-    this.enEdition.set(true);
-    this.succes.set(null);
-  }
-
-  annuler() {
-    this.enEdition.set(false);
-    this.charger();
-  }
-
   enregistrer() {
-    this.enregistrement.set(true);
-    this.profilService.mettreAJour(this.formulaire.getRawValue() as any).subscribe({
-      next: (profil) => {
-        this.profil.set(profil);
-        this.enregistrement.set(false);
-        this.enEdition.set(false);
-        this.succes.set('Profil mis à jour avec succès.');
-      },
-      error: () => { this.enregistrement.set(false); }
+    const v = this.formulaire.getRawValue();
+    if (!v.nom.trim()) return this.erreur.set('Indiquez votre nom.');
+    this.envoi.set(true);
+    this.suivre(this.service.mettreAJour({ ...v, dateNaissance: v.dateNaissance || null, dateDernierDon: v.dateDernierDon || null }), 'Profil enregistré.');
+  }
+
+  async choisirPhoto(champ: HTMLInputElement) {
+    const fichier = champ.files?.[0];
+    champ.value = '';
+    if (!fichier) return;
+    this.envoiPhoto.set(true);
+    this.erreur.set(null);
+    try {
+      this.suivre(await this.service.envoyerPhoto(fichier), 'Photo enregistrée.');
+    } catch {
+      this.envoiPhoto.set(false);
+      this.erreur.set('Cette photo est illisible. Essayez une photo JPEG ou PNG.');
+    }
+  }
+
+  retirerPhoto() {
+    this.suivre(this.service.supprimerPhoto(), 'Photo retirée.');
+  }
+
+  private suivre(appel: Observable<ProfilResponse>, message: string) {
+    this.erreur.set(null);
+    this.succes.set(null);
+    const fin = () => { this.envoi.set(false); this.envoiPhoto.set(false); };
+    appel.subscribe({
+      next: (p) => { fin(); this.afficher(p); this.succes.set(message); window.scrollTo({ top: 0 }); },
+      error: (e) => { fin(); this.erreur.set(messageErreur(e)); window.scrollTo({ top: 0 }); }
     });
   }
 }

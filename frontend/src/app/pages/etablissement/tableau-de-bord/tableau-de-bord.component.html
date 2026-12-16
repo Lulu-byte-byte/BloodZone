@@ -1,0 +1,41 @@
+@if (donnees(); as d) {
+  <div class="page">
+    <div class="intro"><h1>{{ titre() }}</h1>
+      @if (d.rendezVousAConfirmer) { <p><a routerLink="/etablissement/rendez-vous"><b class="rouge">{{ d.rendezVousAConfirmer > 1 ? d.rendezVousAConfirmer + ' rendez-vous attendent' : '1 rendez-vous attend' }} votre confirmation</b></a></p> }
+      @if (d.donsEnAnalyse) { <p><a routerLink="/etablissement/dons">{{ d.donsEnAnalyse > 1 ? d.donsEnAnalyse + ' poches attendent leur résultat' : '1 poche attend son résultat' }} d'analyse</a></p> }
+    </div>
+
+    <div class="colonnes">
+      <section class="bloc">
+        <div class="tete-bloc"><h2>Donneurs du jour</h2><a routerLink="/etablissement/rendez-vous">Tous les donneurs</a></div>
+        <ul class="liste">
+          @for (r of jour(); track r.id) {
+            <li class="rdv"><b class="h">{{ heure(r.creneauHoraire) }}</b><span><b>{{ r.nomDonneur }}</b><br>{{ r.groupeSanguin ? r.groupeSanguin + (r.groupeVerifie ? ' vérifié' : ' déclaré') : 'Groupe à tester' }}{{ r.groupeDemande ? ', pour un patient ' + r.groupeDemande : '' }}</span></li>
+          } @empty { <li>Aucun donneur attendu aujourd'hui.</li> }
+        </ul>
+      </section>
+      <section class="bloc">
+        <div class="tete-bloc"><h2>Stock</h2><a routerLink="/etablissement/stock">Mettre à jour</a></div>
+        <ul class="stock">
+          @for (s of d.stocks; track s.groupeSanguin) {
+            <li><span class="groupe">{{ s.groupeSanguin }}</span><span class="jauge"><span [style.width.%]="part(s.quantitePoches)" [class.bas]="d.groupesEnRupture.includes(s.groupeSanguin)"></span></span><b [class.rouge]="d.groupesEnRupture.includes(s.groupeSanguin)">{{ s.dateMiseAJour ? s.quantitePoches : '–' }}</b></li>
+          }
+        </ul>
+        <p>{{ phraseStock() }}</p>
+        <a class="btn btn--agir" routerLink="/etablissement/demandes">Demander des donneurs</a>
+      </section>
+    </div>
+
+    <section class="bloc">
+      <h2>Dons recueillis</h2>
+      <div class="colonnes">
+        <bz-barres-mois [points]="d.donsParMois" />
+        <dl class="faits">
+          <div><dt>ce mois-ci, contre {{ d.donsCollectesMoisPrecedent }} le mois dernier</dt><dd>{{ d.donsCollectesMois }}</dd></div>
+          <div><dt>donneurs prévus cette semaine</dt><dd>{{ d.rendezVousSemaine }}</dd></div>
+          <div><dt>{{ d.tauxPresence === null ? 'présence, connue après les premiers rendez-vous' : 'des donneurs confirmés sont venus' }}</dt><dd>{{ d.tauxPresence === null ? '–' : d.tauxPresence + ' %' }}</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }

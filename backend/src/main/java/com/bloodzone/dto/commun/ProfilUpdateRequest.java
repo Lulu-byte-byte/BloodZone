@@ -14,6 +14,8 @@ public class ProfilUpdateRequest {
 
     // donneur
     private String groupeSanguin;
+    private LocalDate dateDernierDon;
+    private Boolean alertesEmail;
     private LocalDate dateNaissance;
     private String ville;
     private String telephone;

@@ -1,0 +1,49 @@
+import { Component, computed, input } from '@angular/core';
+
+/** La signature de BloodZone : une goutte par donneur nécessaire. */
+@Component({
+  selector: 'bz-gouttes',
+  standalone: true,
+  template: `
+    @if (total() <= 12) {
+      <div class="gouttes" role="img" [attr.aria-label]="resume()" [style.--t]="taille() + 'px'">
+        @for (etat of etats(); track $index) {
+          <svg viewBox="0 0 40 48" aria-hidden="true">
+            <path d="M20 3C20 3 5 20 5 31a15 15 0 0 0 30 0C35 20 20 3 20 3Z" [class]="etat" />
+            @if (etat === 'recueillie') { <path class="coche" d="M13 31l5 5 10-10" /> }
+          </svg>
+        }
+      </div>
+    }
+    @if (legende()) { <p>{{ resume() }}</p> }
+  `,
+  styles: [`
+    .gouttes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    svg { width: var(--t); height: calc(var(--t) * 1.2); }
+    path { stroke-width: 3; }
+    .recueillie { fill: var(--bleu); stroke: var(--bleu); }
+    .attendue { fill: none; stroke: var(--bleu); }
+    .manquante { fill: none; stroke: var(--rouge); stroke-dasharray: 5 4; }
+    .coche { fill: none; stroke: var(--blanc); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  `]
+})
+export class GouttesComponent {
+  total = input.required<number>();
+  recueillies = input(0);
+  attendus = input(0);
+  taille = input(34);
+  legende = input(true);
+
+  etats = computed(() => Array.from({ length: this.total() }, (_, i) =>
+    i < this.recueillies() ? 'recueillie' : i < this.recueillies() + this.attendus() ? 'attendue' : 'manquante'));
+
+  resume = computed(() => {
+    const manquants = Math.max(0, this.total() - this.recueillies() - this.attendus());
+    const faits: string[] = [];
+    if (this.recueillies()) faits.push(this.recueillies() > 1 ? `${this.recueillies()} dons faits` : '1 don fait');
+    if (this.attendus()) faits.push(this.attendus() > 1 ? `${this.attendus()} donneurs attendus` : '1 donneur attendu');
+    faits.push(manquants ? (manquants > 1 ? `il manque ${manquants} donneurs` : 'il manque 1 donneur') : 'plus personne ne manque');
+    const texte = faits.join(', ');
+    return texte[0].toUpperCase() + texte.slice(1);
+  });
+}

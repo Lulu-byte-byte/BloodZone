@@ -1,78 +1,50 @@
-<div class="bz-en-tete-page">
-  <h1>Demandes urgentes</h1>
-  <p>Publiez un besoin urgent visible par tous les donneurs du groupe sanguin concerné.</p>
-</div>
+<div class="page">
+  <div class="tete-bloc"><h1>Demandes de donneurs</h1>@if (!formulaireOuvert()) { <button type="button" class="btn btn--agir" (click)="formulaireOuvert.set(true)">Nouvelle demande</button> }</div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
 
-@if (erreur()) {
-  <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
-}
+  @if (publiee(); as d) {
+    <section class="bloc publiee" role="status">
+      <h2>La demande est publiée</h2>
+      <p>Les donneurs compatibles de votre ville sont prévenus. Remettez ce lien à la famille pour qu'elle le partage.</p>
+      <p class="code">{{ d.codePartage }}</p>
+      <bz-partage [demande]="d" [code]="d.codePartage!" />
+    </section>
+  }
 
-<div class="bz-mise-en-page-demandes">
-  <div class="bz-carte">
-    <h3>Nouvelle demande</h3>
-    <form [formGroup]="formulaire" (ngSubmit)="publier()">
-      <div class="bz-champ">
-        <label>Groupe sanguin recherché</label>
-        <select formControlName="groupeSanguinRecherche">
-          @for (g of groupesSanguins; track g) {
-            <option [value]="g">{{ g }}</option>
-          }
-        </select>
+  @if (formulaireOuvert()) {
+    <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="publier()">
+      <fieldset class="choix"><legend>Groupe du patient</legend>
+        @for (g of groupes; track g) { <button type="button" [attr.aria-pressed]="formulaire.value.groupeSanguinRecherche === g" (click)="formulaire.patchValue({ groupeSanguinRecherche: g })">{{ g }}</button> }
+      </fieldset>
+      <div class="deux">
+        <div class="champ"><label for="q">Poches nécessaires</label><input id="q" type="number" min="1" max="50" inputmode="numeric" formControlName="quantiteNecessaire"></div>
+        <div class="champ"><label for="u">Urgence</label><select id="u" formControlName="niveauUrgence"><option value="ELEVEE">Élevée</option><option value="MOYENNE">Moyenne</option><option value="FAIBLE">Faible</option></select>@if (formulaire.value.niveauUrgence === 'ELEVEE') { <span class="aide">Les donneurs reçoivent aussi un email.</span> }</div>
       </div>
-      <div class="bz-champ">
-        <label>Quantité nécessaire (poches)</label>
-        <input type="number" min="1" formControlName="quantiteNecessaire">
+      <div class="deux">
+        <div class="champ"><label for="j">Avant le</label><input id="j" type="date" [min]="aujourdhui" [max]="limite" formControlName="jour"></div>
+        <div class="champ"><label for="h">à</label><input id="h" type="time" formControlName="heure"></div>
       </div>
-      <div class="bz-champ">
-        <label>Niveau d'urgence</label>
-        <select formControlName="niveauUrgence">
-          <option value="ELEVEE">Élevée</option>
-          <option value="MOYENNE">Moyenne</option>
-          <option value="FAIBLE">Faible</option>
-        </select>
-      </div>
-      <div class="bz-champ">
-        <label>Description</label>
-        <textarea rows="3" formControlName="description" placeholder="Précisez le contexte de la demande"></textarea>
-      </div>
-      <div class="bz-champ">
-        <label>Date limite</label>
-        <input type="date" formControlName="dateLimite">
-      </div>
-      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="envoiEnCours()">
-        {{ envoiEnCours() ? 'Publication…' : 'Publier la demande' }}
-      </button>
+      <div class="champ"><label for="d">Précision pour les donneurs (facultatif)</label><textarea id="d" rows="3" maxlength="500" formControlName="description" aria-describedby="aide-d"></textarea><span id="aide-d" class="aide">N'écrivez ni le nom du patient ni sa maladie : ce texte est lu par les donneurs.</span></div>
+      <div class="actions"><button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Publication…' : 'Publier' }}</button><button type="button" class="lien" (click)="formulaireOuvert.set(false)">Annuler</button></div>
     </form>
-  </div>
+  }
 
-  <div class="bz-carte">
-    <h3>Demandes publiées par votre établissement</h3>
-    @if (demandes().length === 0) {
-      <p>Aucune demande publiée pour le moment.</p>
-    } @else {
-      @for (d of demandes(); track d.id) {
-        <div class="bz-ligne-demande">
-          <div>
-            <span class="bz-groupe-mini">{{ d.groupeSanguinRecherche }}</span>
-            <span>{{ d.quantiteNecessaire }} poche(s) — avant le {{ d.dateLimite | date:'dd/MM/yyyy' }}</span>
-          </div>
-          <div class="bz-actions-ligne">
-            <span class="bz-badge" [ngClass]="d.statut === 'OUVERTE' ? 'bz-badge--confirme' : 'bz-badge--inactif'">{{ d.statut }}</span>
+  @if (demandes(); as liste) {
+    <ul class="liste">
+      @for (d of liste; track d.id) {
+        <li [class.close]="d.statut === 'CLOTUREE'">
+          <span class="groupe groupe--grand">{{ d.groupeSanguinRecherche }}</span>
+          <div class="bloc">
+            <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="26" />
+            <p>{{ d.statut === 'OUVERTE' ? 'Avant' : motif(d) }} {{ (d.statut === 'OUVERTE' ? d.dateLimite : d.dateCloture ?? d.dateLimite) | date: "EEEE d MMMM 'à' H'h'mm" }}</p>
             @if (d.statut === 'OUVERTE') {
-              <button class="bz-bouton bz-bouton--fantome" (click)="demanderCloture(d.id)">Clôturer</button>
+              @if (d.codePartage) { <bz-partage [demande]="d" [code]="d.codePartage" [principal]="false" /> }
+              <div><button type="button" class="lien" (click)="aClore.set(d)">Fermer la demande</button></div>
             }
           </div>
-        </div>
-      }
-    }
-  </div>
+        </li>
+      } @empty { <li class="rien">Quand un patient a besoin de sang, publiez une demande : les donneurs compatibles sont prévenus et la famille reçoit un lien à partager.</li> }
+    </ul>
+  } @else if (!erreur()) { <p role="status">Chargement…</p> }
 </div>
-
-<bz-confirm-dialog
-  [ouvert]="idACloturer() !== null"
-  titre="Clôturer cette demande ?"
-  message="Une fois clôturée, cette demande ne sera plus visible par les donneurs."
-  texteConfirmer="Clôturer"
-  (confirmer)="confirmerCloture()"
-  (annuler)="idACloturer.set(null)">
-</bz-confirm-dialog>
+<bz-confirm-dialog [ouvert]="!!aClore()" titre="Fermer cette demande ?" message="Les donneurs déjà inscrits gardent leur rendez-vous : leur don ira à votre réserve." texteConfirmer="Fermer la demande" (confirmer)="clore()" (annuler)="aClore.set(null)" />

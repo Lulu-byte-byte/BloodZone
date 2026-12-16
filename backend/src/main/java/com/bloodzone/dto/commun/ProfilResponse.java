@@ -20,9 +20,13 @@ public class ProfilResponse {
     private String methodeConnexion;
     private LocalDateTime dateCreation;
     private LocalDateTime derniereConnexion;
+    /** Change à chaque nouvelle photo ; nul si aucune photo. */
+    private LocalDateTime photoMiseAJour;
 
     // champs donneur
     private String groupeSanguin;
+    private boolean groupeVerifie;
+    private boolean alertesEmail;
     private LocalDate dateNaissance;
     private String ville;
     private String telephone;

@@ -1,46 +1,44 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { EtablissementService } from '../../../core/services/etablissement.service';
 import { StockSang } from '../../../core/models/modeles';
+import { messageErreur } from '../../../core/outils';
+import { EtablissementService } from '../../../core/services/etablissement.service';
 
 @Component({
   selector: 'bz-etablissement-stock',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DatePipe],
   templateUrl: './stock.component.html',
   styleUrl: './stock.component.scss'
 })
 export class StockComponent implements OnInit {
-  private etablissementService = inject(EtablissementService);
-
-  stocks = signal<StockSang[]>([]);
-  chargement = signal(true);
-  enregistrementId = signal<number | null>(null);
-  valeursSaisies: Record<string, number> = {};
+  private service = inject(EtablissementService);
+  stocks = signal<StockSang[] | null>(null);
+  erreur = signal<string | null>(null);
 
   ngOnInit() {
-    this.charger();
+    this.service.stock().subscribe({ next: (l) => this.stocks.set(l), error: (e) => this.erreur.set(messageErreur(e)) });
   }
 
-  charger() {
-    this.chargement.set(true);
-    this.etablissementService.stock().subscribe((liste) => {
-      this.stocks.set(liste);
-      liste.forEach((s) => (this.valeursSaisies[s.groupeSanguin] = s.quantitePoches));
-      this.chargement.set(false);
+  saisir(stock: StockSang, champ: HTMLInputElement) {
+    const valeur = champ.valueAsNumber;
+    if (Number.isInteger(valeur) && valeur >= 0) this.changer(stock, valeur);
+    else champ.value = String(stock.quantitePoches);
+  }
+
+  changer(stock: StockSang, quantite: number) {
+    const remplacer = (nouveau: StockSang) =>
+      this.stocks.update((l) => l!.map((s) => (s.groupeSanguin === stock.groupeSanguin ? nouveau : s)));
+    // Affiché tout de suite, rétabli si le serveur refuse
+    remplacer({ ...stock, quantitePoches: quantite });
+    this.erreur.set(null);
+    this.service.mettreAJourStock(stock.groupeSanguin, quantite).subscribe({
+      next: (s) => { if (this.actuel(stock)?.quantitePoches === quantite) remplacer(s); },
+      error: (e) => { remplacer(stock); this.erreur.set(messageErreur(e)); }
     });
   }
 
-  enregistrer(stock: StockSang) {
-    this.enregistrementId.set(stock.id);
-    const nouvelleValeur = this.valeursSaisies[stock.groupeSanguin];
-    this.etablissementService.mettreAJourStock(stock.groupeSanguin, nouvelleValeur).subscribe({
-      next: (mis) => {
-        this.stocks.update((liste) => liste.map((s) => (s.id === mis.id ? mis : s)));
-        this.enregistrementId.set(null);
-      },
-      error: () => this.enregistrementId.set(null)
-    });
+  private actuel(stock: StockSang) {
+    return this.stocks()?.find((s) => s.groupeSanguin === stock.groupeSanguin);
   }
 }

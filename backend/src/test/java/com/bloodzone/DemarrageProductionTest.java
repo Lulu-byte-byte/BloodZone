@@ -3,7 +3,7 @@ package com.bloodzone;
 import com.bloodzone.entity.Utilisateur;
 import com.bloodzone.entity.enums.MethodeConnexion;
 import com.bloodzone.entity.enums.Role;
-import com.bloodzone.config.ComptesProductionInitializer;
+import com.bloodzone.config.ComptesInitializer;
 import com.bloodzone.repository.UtilisateurRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
@@ -63,7 +63,7 @@ class DemarrageProductionTest {
 
             depot.save(compte("coordinateur@bloodzone.fr", encodeur.encode("Coordo123!")));
             depot.save(compte("donneur@bloodzone.fr", encodeur.encode("mot-de-passe-change")));
-            ctx.getBean(ComptesProductionInitializer.class).run();
+            ctx.getBean(ComptesInitializer.class).run();
 
             var demo = depot.findByEmail("coordinateur@bloodzone.fr").orElseThrow();
             assertThat(demo.isCompteActif()).isFalse();

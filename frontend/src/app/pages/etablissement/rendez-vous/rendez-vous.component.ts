@@ -1,71 +1,77 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
+import { GROUPES_SANGUINS, RendezVous } from '../../../core/models/modeles';
+import { dateIso, heureCourte, messageErreur } from '../../../core/outils';
 import { EtablissementService } from '../../../core/services/etablissement.service';
-import { RendezVous } from '../../../core/models/modeles';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'bz-etablissement-rendez-vous',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DatePipe, RouterLink, ConfirmDialogComponent],
   templateUrl: './rendez-vous.component.html',
   styleUrl: './rendez-vous.component.scss'
 })
 export class RendezVousComponent implements OnInit {
-  private etablissementService = inject(EtablissementService);
-
-  rendezVous = signal<RendezVous[]>([]);
-  chargement = signal(true);
-  quantitesSaisies: Record<number, number> = {};
-  actionEnCoursId = signal<number | null>(null);
+  private service = inject(EtablissementService);
+  groupes = GROUPES_SANGUINS;
+  aujourdhui = dateIso(new Date());
+  liste = signal<RendezVous[] | null>(null);
+  ouvert = signal<number | null>(null);
+  groupe = signal<string | null>(null);
+  volume = signal(450);
+  aAnnuler = signal<RendezVous | null>(null);
+  envoi = signal(false);
   erreur = signal<string | null>(null);
+  succes = signal<string | null>(null);
+  heure = heureCourte;
+
+  private attendu = (r: RendezVous) => r.statut === 'PLANIFIE' || r.statut === 'CONFIRME';
+  passes = computed(() => (this.liste() ?? []).filter((r) => !this.attendu(r)));
+  aVenir = computed(() => {
+    const jours = new Map<string, RendezVous[]>();
+    const tries = (this.liste() ?? []).filter(this.attendu)
+      .sort((a, b) => (a.dateRendezVous + a.creneauHoraire).localeCompare(b.dateRendezVous + b.creneauHoraire));
+    for (const r of tries) jours.set(r.dateRendezVous, [...(jours.get(r.dateRendezVous) ?? []), r]);
+    return [...jours].map(([date, rdv]) => ({ date, rdv }));
+  });
 
   ngOnInit() {
     this.charger();
   }
 
-  charger() {
-    this.chargement.set(true);
-    this.etablissementService.rendezVous().subscribe((liste) => {
-      this.rendezVous.set(liste);
-      liste.forEach((r) => (this.quantitesSaisies[r.id] = 450));
-      this.chargement.set(false);
-    });
+  private charger() {
+    this.service.rendezVous().subscribe({ next: (l) => this.liste.set(l), error: (e) => this.erreur.set(messageErreur(e)) });
   }
 
-  confirmer(rdv: RendezVous) {
-    this.actionEnCoursId.set(rdv.id);
-    this.etablissementService.confirmerRendezVous(rdv.id, 'CONFIRME').subscribe({
-      next: (mis) => {
-        this.rendezVous.update((liste) => liste.map((r) => (r.id === mis.id ? mis : r)));
-        this.actionEnCoursId.set(null);
-      },
-      error: () => this.actionEnCoursId.set(null)
-    });
+  changer(r: RendezVous, statut: 'CONFIRME' | 'ANNULE' | 'ABSENT') {
+    this.aAnnuler.set(null);
+    this.lancer(this.service.changerStatut(r.id, statut), statut === 'CONFIRME' ? `${r.nomDonneur} est prévenu.` : 'Rendez-vous mis à jour.');
   }
 
-  enregistrerDon(rdv: RendezVous) {
+  preparer(r: RendezVous) {
+    this.ouvert.set(r.id);
+    this.volume.set(450);
+    this.groupe.set(r.groupeVerifie ? r.groupeSanguin : null);
+  }
+
+  enregistrer(evenement: Event, r: RendezVous) {
+    evenement.preventDefault();
+    this.succes.set(null);
+    if (!this.groupe()) return this.erreur.set('Indiquez le groupe testé sur place.');
+    this.lancer(this.service.enregistrerDon(r.id, this.volume(), this.groupe()),
+      "Don enregistré. La poche entrera dans le stock après l'analyse.");
+  }
+
+  private lancer(appel: Observable<unknown>, message: string) {
+    this.envoi.set(true);
     this.erreur.set(null);
-    this.actionEnCoursId.set(rdv.id);
-    const quantite = this.quantitesSaisies[rdv.id] ?? 450;
-    this.etablissementService.enregistrerDon(rdv.id, quantite).subscribe({
-      next: () => {
-        this.rendezVous.update((liste) => liste.map((r) => (r.id === rdv.id ? { ...r, statut: 'EFFECTUE' } : r)));
-        this.actionEnCoursId.set(null);
-      },
-      error: (err) => {
-        this.actionEnCoursId.set(null);
-        this.erreur.set(err?.error?.message ?? 'Impossible d\'enregistrer ce don');
-      }
+    this.succes.set(null);
+    appel.subscribe({
+      next: () => { this.envoi.set(false); this.ouvert.set(null); this.succes.set(message); this.charger(); },
+      error: (e) => { this.envoi.set(false); this.erreur.set(messageErreur(e)); }
     });
-  }
-
-  classeStatut(statut: string): string {
-    switch (statut) {
-      case 'PLANIFIE': return 'bz-badge--neutre';
-      case 'CONFIRME': return 'bz-badge--confirme';
-      case 'EFFECTUE': return 'bz-badge--marine';
-      default: return 'bz-badge--inactif';
-    }
   }
 }

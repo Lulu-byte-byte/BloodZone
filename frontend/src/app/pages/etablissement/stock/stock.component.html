@@ -1,21 +1,22 @@
-<div class="bz-en-tete-page">
-  <h1>Gestion du stock</h1>
-  <p>Mettez à jour la quantité de poches disponibles pour chaque groupe sanguin.</p>
+<div class="page">
+  <div class="intro"><h1>Stock de sang</h1><p>Les poches validées après analyse s'ajoutent toutes seules. Corrigez ici les poches utilisées, périmées ou reçues.</p></div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  @if (stocks(); as liste) {
+    <table>
+      <thead><tr><th>Groupe</th><th>Poches</th><th class="date">Dernière mise à jour</th></tr></thead>
+      <tbody>
+        @for (s of liste; track s.groupeSanguin) {
+          <tr>
+            <td class="groupe">{{ s.groupeSanguin }}</td>
+            <td><div class="pas">
+              <button type="button" (click)="changer(s, s.quantitePoches - 1)" [disabled]="s.quantitePoches === 0" [attr.aria-label]="'Retirer une poche ' + s.groupeSanguin">−</button>
+              <input type="number" min="0" inputmode="numeric" [value]="s.quantitePoches" (change)="saisir(s, $any($event.target))" [attr.aria-label]="'Poches ' + s.groupeSanguin">
+              <button type="button" (click)="changer(s, s.quantitePoches + 1)" [attr.aria-label]="'Ajouter une poche ' + s.groupeSanguin">+</button>
+            </div></td>
+            <td class="date">{{ s.dateMiseAJour ? (s.dateMiseAJour | date: "d MMM 'à' H'h'mm") : 'Jamais saisi' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if (!erreur()) { <p role="status">Chargement…</p> }
 </div>
-
-@if (chargement()) {
-  <p>Chargement…</p>
-} @else {
-  <div class="bz-grille-form-stock">
-    @for (s of stocks(); track s.id) {
-      <div class="bz-carte bz-carte-stock">
-        <span class="bz-groupe-stock">{{ s.groupeSanguin }}</span>
-        <input type="number" min="0" [(ngModel)]="valeursSaisies[s.groupeSanguin]">
-        <button class="bz-bouton bz-bouton--secondaire" (click)="enregistrer(s)" [disabled]="enregistrementId() === s.id">
-          {{ enregistrementId() === s.id ? '…' : 'Mettre à jour' }}
-        </button>
-        <div class="bz-maj-le">Mis à jour le {{ s.dateMiseAJour | date:'dd/MM/yyyy à HH:mm' }}</div>
-      </div>
-    }
-  </div>
-}

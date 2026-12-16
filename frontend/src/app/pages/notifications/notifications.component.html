@@ -1,0 +1,14 @@
+<div class="page">
+  <h1>Messages</h1>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  @if (liste(); as l) {
+    <ul class="liste">
+      @for (n of l; track n.id) {
+        <li [class.nouveau]="!n.lue">
+          <p>@if (!n.lue) { <span class="sr">Nouveau. </span> }{{ n.message }}</p>
+          <p class="petit">{{ n.dateEnvoi | date: "EEEE d MMMM 'à' H'h'mm" }}@if (n.lien) { <a [href]="n.lien" (click)="ouvrir($event, n.lien)">Ouvrir</a> }</p>
+        </li>
+      } @empty { <li>Aucun message pour l'instant.</li> }
+    </ul>
+  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+</div>

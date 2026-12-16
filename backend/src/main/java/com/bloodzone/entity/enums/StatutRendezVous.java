@@ -4,5 +4,6 @@ public enum StatutRendezVous {
     PLANIFIE,
     CONFIRME,
     EFFECTUE,
-    ANNULE
+    ANNULE,
+    ABSENT
 }

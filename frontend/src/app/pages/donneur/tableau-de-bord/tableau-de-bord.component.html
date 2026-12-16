@@ -1,0 +1,60 @@
+@if (donnees(); as d) {
+  <div class="page">
+    <section class="reponse" [class.oui]="d.eligibleMaintenant">
+      @if (d.prochainRendezVous; as r) {
+        <div>
+          <h1>{{ r.statut === 'CONFIRME' ? 'On vous attend' : 'Rendez-vous demandé pour' }} {{ r.dateRendezVous | date: 'EEEE d MMMM' }} à {{ heure(r.creneauHoraire) }}</h1>
+          <p>{{ r.nomEtablissement }}@if (r.adresseEtablissement) {, {{ r.adresseEtablissement }}}</p>
+        </div>
+        <a class="btn" routerLink="/donneur/rendez-vous">Voir le rendez-vous</a>
+      } @else if (d.eligibleMaintenant) {
+        <div>
+          <h1>Vous pouvez donner aujourd'hui</h1>
+          <p>{{ d.demandesUrgentesActives ? phraseDemandes(d.demandesUrgentesActives) : 'Aucune demande ne correspond à votre groupe en ce moment, mais la réserve a besoin de vous.' }}</p>
+        </div>
+        <a class="btn btn--agir" [routerLink]="d.demandesUrgentesActives ? '/donneur/demandes-urgentes' : '/donneur/rendez-vous'">{{ d.demandesUrgentesActives ? 'Voir les demandes' : 'Prendre rendez-vous' }}</a>
+      } @else if (d.prochaineDateEligibilite) {
+        <div class="attente">
+          <h1>Vous pourrez donner le {{ d.prochaineDateEligibilite | date: 'd MMMM y' }}</h1>
+          @if (d.dateDernierDon) {
+            <div class="delai" role="img" [attr.aria-label]="'Encore ' + joursRestants() + ' jours'"><span [style.width.%]="avancement()"></span></div>
+            <p>Encore {{ joursRestants() }} {{ joursRestants() > 1 ? 'jours' : 'jour' }} pour que votre corps refasse ses réserves.</p>
+          } @else { <p>{{ d.motifIneligibilite }}.</p> }
+        </div>
+      } @else {
+        <div><h1>Complétez votre profil pour donner</h1><p>{{ d.motifIneligibilite }}.</p></div>
+        <a class="btn btn--agir" routerLink="/profil">Compléter mon profil</a>
+      }
+    </section>
+
+    <div class="colonnes">
+      <section class="bloc">
+        <div class="tete-bloc"><h2>Patients que vous pouvez aider</h2>@if (demandes().length > 3) { <a routerLink="/donneur/demandes-urgentes">Tout voir</a> }</div>
+        @if (!d.groupeSanguin) {
+          <div class="vide"><p>Indiquez votre groupe sanguin pour voir les demandes qui vous concernent. Si vous ne le connaissez pas, il sera testé à votre premier don.</p><a class="btn" routerLink="/profil">Indiquer mon groupe</a></div>
+        } @else {
+          <ul class="liste">
+            @for (x of demandes().slice(0, 3); track x.id) {
+              <li><a class="ligne" [routerLink]="['/d', x.codePartage]" [queryParams]="{ app: 1 }">
+                <span class="groupe groupe--grand">{{ x.groupeSanguinRecherche }}</span>
+                <span><b>{{ x.nomEtablissement }}</b>@if (x.villeEtablissement) {, {{ x.villeEtablissement }}}<br><span class="rouge">{{ x.donneursManquants > 1 ? 'Il manque ' + x.donneursManquants + ' donneurs' : 'Il manque 1 donneur' }}</span> avant {{ x.dateLimite | date: 'EEEE d MMMM' }}</span>
+              </a></li>
+            } @empty { <li>Personne n'attend votre groupe en ce moment. Vous serez prévenu dès qu'une demande s'ouvre.</li> }
+          </ul>
+        }
+      </section>
+
+      <aside class="bloc">
+        <h2>Votre carnet</h2>
+        <dl class="carnet">
+          <div><dt>Groupe sanguin</dt><dd>@if (d.groupeSanguin) { <b>{{ d.groupeSanguin }}</b>&ngsp;<span [class.bleu]="d.groupeVerifie">{{ d.groupeVerifie ? 'vérifié' : 'déclaré, à tester' }}</span> } @else { inconnu }</dd></div>
+          <div><dt>Dons faits</dt><dd><b>{{ d.totalDons }}</b></dd></div>
+          <div><dt>Poches validées</dt><dd><b>{{ d.pochesValidees }}</b></dd></div>
+          @if (d.pochesEnAnalyse) { <div><dt>En analyse</dt><dd><b>{{ d.pochesEnAnalyse }}</b></dd></div> }
+          @if (d.receveursCompatibles.length) { <div><dt>Vous pouvez aider</dt><dd>{{ d.receveursCompatibles.join(', ') }}</dd></div> }
+        </dl>
+        <a routerLink="/donneur/historique">Voir mes dons</a>
+      </aside>
+    </div>
+  </div>
+} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }

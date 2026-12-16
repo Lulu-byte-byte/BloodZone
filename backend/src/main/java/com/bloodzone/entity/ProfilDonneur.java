@@ -31,6 +31,14 @@ public class ProfilDonneur {
     @Column(name = "groupe_sanguin")
     private GroupeSanguin groupeSanguin;
 
+    /** Vrai quand une banque de sang a testé le groupe ; sinon il est seulement déclaré. */
+    @Column(name = "groupe_verifie")
+    private Boolean groupeVerifie;
+
+    /** Alertes par email en cas d'urgence élevée, actives par défaut. */
+    @Column(name = "alertes_email")
+    private Boolean alertesEmail;
+
     @Column(name = "date_naissance")
     private LocalDate dateNaissance;
 
@@ -48,4 +56,12 @@ public class ProfilDonneur {
     @OneToMany(mappedBy = "profilDonneur", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Don> dons = new ArrayList<>();
+
+    public boolean aGroupeVerifie() {
+        return groupeSanguin != null && Boolean.TRUE.equals(groupeVerifie);
+    }
+
+    public boolean accepteAlertesEmail() {
+        return !Boolean.FALSE.equals(alertesEmail);
+    }
 }

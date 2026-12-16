@@ -1,5 +1,8 @@
 package com.bloodzone.config;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import com.bloodzone.security.JwtAuthFilter;
 import com.bloodzone.security.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
@@ -35,8 +38,9 @@ public class SecurityConfig {
     @Value("${app.cors.origines-autorisees}")
     private String origines;
 
+    /** static : utilisé par AuthService, lui-même nécessaire à cette configuration. */
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    public static PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -61,7 +65,7 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                    "/api/auth/**",
+                    "/api/auth/**", "/api/public/**",
                     "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html",
                     "/h2-console/**", "/oauth2/**"
                 ).permitAll()
@@ -70,6 +74,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/coordinateur/**").hasRole("COORDINATEUR")
                 .anyRequest().authenticated()
             )
+            // Sans cela, une session expirée renvoyait vers Google au lieu d'un 401 que le frontend sait traiter
+            .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**")))
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

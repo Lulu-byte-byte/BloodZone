@@ -1,59 +1,50 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { messageErreur } from '../../core/outils';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'bz-connexion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './connexion.component.html',
-  styleUrl: './connexion.component.scss'
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './connexion.component.html'
 })
-export class ConnexionComponent {
-  private fb = inject(FormBuilder);
-  private auth = inject(AuthService);
-  private router = inject(Router);
-
-  chargement = signal(false);
-  erreur = signal<string | null>(null);
-
-  formulaire = this.fb.group({
+export class ConnexionComponent implements OnInit {
+  auth = inject(AuthService);
+  formulaire = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     motDePasse: ['', Validators.required]
   });
+  private route = inject(ActivatedRoute);
+  envoi = signal(false);
+  info = signal<string | null>(null);
+  erreur = signal<string | null>(null);
+  aActiver = signal(false);
+
+  ngOnInit() {
+    const q = this.route.snapshot.queryParams;
+    if (q['session']) this.info.set('Votre session a expiré. Reconnectez-vous pour continuer.');
+    if (q['active']) this.info.set('Votre compte est activé. Connectez-vous.');
+    if (q['mdp']) this.info.set('Votre mot de passe est modifié. Connectez-vous.');
+    if (q['erreur']) this.erreur.set(q['erreur']);
+    if (q['email']) this.formulaire.patchValue({ email: q['email'] });
+  }
 
   soumettre() {
     if (this.formulaire.invalid) {
-      this.formulaire.markAllAsTouched();
+      this.erreur.set('Indiquez votre email et votre mot de passe.');
       return;
     }
+    this.envoi.set(true);
     this.erreur.set(null);
-    this.chargement.set(true);
-
-    this.auth.connecter(this.formulaire.getRawValue() as any).subscribe({
-      next: (utilisateur) => {
-        this.chargement.set(false);
-        this.rediriger(utilisateur.role);
-      },
-      error: (err) => {
-        this.chargement.set(false);
-        this.erreur.set(err?.error?.message ?? 'Email ou mot de passe incorrect');
+    this.auth.connecter(this.formulaire.getRawValue()).subscribe({
+      next: () => this.auth.ouvrirEspace(),
+      error: (e) => {
+        this.envoi.set(false);
+        this.erreur.set(messageErreur(e));
+        this.aActiver.set(this.erreur()!.includes('non activé'));
       }
     });
-  }
-
-  private rediriger(role: string) {
-    switch (role) {
-      case 'DONNEUR': this.router.navigate(['/donneur/tableau-de-bord']); break;
-      case 'ETABLISSEMENT': this.router.navigate(['/etablissement/tableau-de-bord']); break;
-      case 'COORDINATEUR': this.router.navigate(['/coordinateur/tableau-de-bord']); break;
-      default: this.router.navigate(['/profil']);
-    }
-  }
-
-  connexionGoogle() {
-    window.location.href = this.auth.urlConnexionGoogle();
   }
 }

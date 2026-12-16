@@ -1,59 +1,66 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { CoordinateurService } from '../../../core/services/coordinateur.service';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { UtilisateurAdmin } from '../../../core/models/modeles';
+import { messageErreur } from '../../../core/outils';
+import { CoordinateurService } from '../../../core/services/coordinateur.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'bz-coordinateur-utilisateurs',
   standalone: true,
-  imports: [CommonModule, ConfirmDialogComponent],
+  imports: [DatePipe, ConfirmDialogComponent],
   templateUrl: './utilisateurs.component.html',
   styleUrl: './utilisateurs.component.scss'
 })
 export class UtilisateursComponent implements OnInit {
-  utilisateurs = signal<UtilisateurAdmin[]>([]);
-  chargement = signal(true);
-  filtreRole = signal<string>('TOUS');
-  idADesactiver = signal<number | null>(null);
+  private service = inject(CoordinateurService);
+  filtres = [
+    { valeur: 'TOUS', libelle: 'Tous' },
+    { valeur: 'DONNEUR', libelle: 'Donneurs' },
+    { valeur: 'ETABLISSEMENT', libelle: 'Établissements' }
+  ];
+  utilisateurs = signal<UtilisateurAdmin[] | null>(null);
+  filtre = signal('TOUS');
+  recherche = signal('');
+  aSuspendre = signal<UtilisateurAdmin | null>(null);
+  erreur = signal<string | null>(null);
 
-  constructor(private coordinateurService: CoordinateurService) {}
+  enAttente = computed(() => (this.utilisateurs() ?? []).filter((u) => u.statutValidationEtablissement === 'EN_ATTENTE' && !u.suspendu));
+  visibles = computed(() => {
+    const mots = this.recherche().trim().toLowerCase();
+    return (this.utilisateurs() ?? [])
+      .filter((u) => this.filtre() === 'TOUS' || u.role === this.filtre())
+      .filter((u) => !mots || [u.nom, u.email, u.ville, u.nomEtablissement].some((t) => t?.toLowerCase().includes(mots)));
+  });
 
   ngOnInit() {
     this.charger();
   }
 
-  charger() {
-    this.chargement.set(true);
-    this.coordinateurService.utilisateurs().subscribe((liste) => {
-      this.utilisateurs.set(liste);
-      this.chargement.set(false);
-    });
+  private charger() {
+    this.service.utilisateurs().subscribe({ next: (l) => this.utilisateurs.set(l), error: (e) => this.erreur.set(messageErreur(e)) });
   }
 
-  get utilisateursFiltres(): UtilisateurAdmin[] {
-    const filtre = this.filtreRole();
-    return filtre === 'TOUS' ? this.utilisateurs() : this.utilisateurs().filter((u) => u.role === filtre);
+  etat(u: UtilisateurAdmin): string {
+    if (u.suspendu) return 'Suspendu';
+    if (!u.compteActif) return 'Email non vérifié';
+    if (u.statutValidationEtablissement === 'EN_ATTENTE') return 'À vérifier';
+    if (u.statutValidationEtablissement === 'REJETE') return 'Refusé';
+    return 'Actif';
   }
 
-  valider(id: number) {
-    this.coordinateurService.validerEtablissement(id).subscribe(() => this.charger());
+  decider(u: UtilisateurAdmin, decision: 'valider' | 'rejeter') {
+    this.lancer(this.service.deciderEtablissement(u.id, decision));
   }
 
-  rejeter(id: number) {
-    this.coordinateurService.rejeterEtablissement(id).subscribe(() => this.charger());
+  changer(u: UtilisateurAdmin, action: 'desactiver' | 'reactiver') {
+    this.aSuspendre.set(null);
+    this.lancer(this.service.changerAcces(u.id, action));
   }
 
-  demanderDesactivation(id: number) {
-    this.idADesactiver.set(id);
-  }
-
-  confirmerDesactivation() {
-    const id = this.idADesactiver();
-    if (!id) return;
-    this.coordinateurService.desactiverUtilisateur(id).subscribe(() => {
-      this.idADesactiver.set(null);
-      this.charger();
-    });
+  private lancer(appel: Observable<void>) {
+    this.erreur.set(null);
+    appel.subscribe({ next: () => this.charger(), error: (e) => this.erreur.set(messageErreur(e)) });
   }
 }

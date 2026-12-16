@@ -1,5 +1,7 @@
 package com.bloodzone.controller;
 
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDate;
 import com.bloodzone.dto.donneur.*;
 import com.bloodzone.security.UtilisateurPrincipal;
 import com.bloodzone.service.DonneurService;
@@ -46,5 +48,21 @@ public class DonneurController {
     @GetMapping("/dons")
     public ResponseEntity<List<DonResponse>> dons(@AuthenticationPrincipal UtilisateurPrincipal principal) {
         return ResponseEntity.ok(donneurService.historiqueDons(principal.getUtilisateur()));
+    }
+
+    @GetMapping("/rendez-vous")
+    public ResponseEntity<List<RendezVousResponse>> rendezVous(@AuthenticationPrincipal UtilisateurPrincipal principal) {
+        return ResponseEntity.ok(donneurService.rendezVous(principal.getUtilisateur()));
+    }
+
+    @GetMapping("/etablissements")
+    public ResponseEntity<List<EtablissementResponse>> etablissements(@AuthenticationPrincipal UtilisateurPrincipal principal) {
+        return ResponseEntity.ok(donneurService.etablissements(principal.getUtilisateur()));
+    }
+
+    @GetMapping("/etablissements/{id}/creneaux")
+    public ResponseEntity<List<CreneauResponse>> creneaux(@PathVariable Long id,
+                                                            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.ok(donneurService.creneaux(id, date));
     }
 }

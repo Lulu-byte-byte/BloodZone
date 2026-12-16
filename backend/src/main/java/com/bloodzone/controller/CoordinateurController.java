@@ -53,8 +53,13 @@ public class CoordinateurController {
     }
 
     @PostMapping("/alertes")
-    public ResponseEntity<Void> diffuserAlerte(@Valid @RequestBody AlerteRequest req) {
-        coordinateurService.diffuserAlerte(req);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<AlerteResponse> diffuserAlerte(@Valid @RequestBody AlerteRequest req) {
+        return ResponseEntity.ok(coordinateurService.diffuserAlerte(req));
+    }
+
+    @PutMapping("/utilisateurs/{id}/reactiver")
+    public ResponseEntity<Void> reactiverUtilisateur(@PathVariable Long id) {
+        coordinateurService.reactiverUtilisateur(id);
+        return ResponseEntity.noContent().build();
     }
 }

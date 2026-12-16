@@ -1,13 +1,6 @@
-.bz-en-tete-page { margin-bottom: 24px; }
-.bz-liste-demandes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 18px;
-}
-.bz-carte-demande-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.bz-groupe { font-size: 22px; font-weight: 700; color: var(--rouge); }
-.bz-ville { font-size: 14px; margin-bottom: 10px; }
-.bz-details-demande {
-  display: flex; justify-content: space-between; font-size: 14px;
-  margin: 14px 0; font-weight: 600;
-}
+li { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; }
+li.rien { display: block; }
+li.rien .actions { margin-top: 16px; }
+.quoi { display: flex; flex-direction: column; gap: 6px; }
+h2 span { font-weight: 500; }
+@media (max-width: 820px) { li { grid-template-columns: 64px minmax(0, 1fr); } li > .actions { grid-column: 1 / -1; margin-top: 8px; } li > .actions .btn { flex: 1; } }

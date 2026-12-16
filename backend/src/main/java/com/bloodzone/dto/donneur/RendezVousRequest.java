@@ -1,14 +1,15 @@
 package com.bloodzone.dto.donneur;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
+import java.time.LocalDate;
+
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class RendezVousRequest {
@@ -22,4 +23,7 @@ public class RendezVousRequest {
 
     @NotBlank(message = "Le créneau horaire est obligatoire")
     private String creneauHoraire;
+
+    /** Vrai si le donneur vient du lien partagé par la famille. */
+    private boolean viaPartage;
 }

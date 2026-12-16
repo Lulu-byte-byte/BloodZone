@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "rendez_vous_dons")
@@ -43,6 +44,13 @@ public class RendezVousDon {
     @Column(nullable = false)
     @Builder.Default
     private StatutRendezVous statut = StatutRendezVous.PLANIFIE;
+
+    @Column(name = "date_creation")
+    private LocalDateTime dateCreation;
+
+    /** Vrai si le donneur est arrivé par le lien partagé. */
+    @Column(name = "via_partage")
+    private Boolean viaPartage;
 
     @OneToOne(mappedBy = "rendezVous", cascade = CascadeType.ALL, orphanRemoval = true)
     private Don don;

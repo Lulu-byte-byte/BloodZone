@@ -1,5 +1,6 @@
 package com.bloodzone.entity;
 
+import com.bloodzone.entity.enums.ObjetCode;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,6 +33,14 @@ public class CodeActivation {
     @Column(nullable = false)
     @Builder.Default
     private boolean utilise = false;
+
+    @Column(name = "tentatives")
+    private Integer tentatives;
+
+    /** Absent sur les anciens codes, qui servaient tous à l'activation. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "objet")
+    private ObjetCode objet;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "utilisateur_id", nullable = false)

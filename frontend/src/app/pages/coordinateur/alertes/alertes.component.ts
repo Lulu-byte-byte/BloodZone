@@ -1,45 +1,37 @@
 import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CoordinateurService } from '../../../core/services/coordinateur.service';
 import { GROUPES_SANGUINS } from '../../../core/models/modeles';
+import { messageErreur, pluriel } from '../../../core/outils';
+import { CoordinateurService } from '../../../core/services/coordinateur.service';
 
 @Component({
   selector: 'bz-coordinateur-alertes',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [],
   templateUrl: './alertes.component.html',
   styleUrl: './alertes.component.scss'
 })
 export class AlertesComponent {
-  private fb = inject(FormBuilder);
-  private coordinateurService = inject(CoordinateurService);
-
-  groupesSanguins = ['TOUS', ...GROUPES_SANGUINS];
-  envoiEnCours = signal(false);
+  private service = inject(CoordinateurService);
+  groupes = GROUPES_SANGUINS;
+  groupe = signal('TOUS');
+  message = signal('');
+  envoi = signal(false);
   succes = signal<string | null>(null);
+  erreur = signal<string | null>(null);
 
-  formulaire = this.fb.group({
-    groupeSanguin: ['TOUS', Validators.required],
-    message: ['', Validators.required]
-  });
-
-  envoyer() {
-    if (this.formulaire.invalid) {
-      this.formulaire.markAllAsTouched();
-      return;
-    }
-    this.envoiEnCours.set(true);
+  envoyer(evenement: Event) {
+    evenement.preventDefault();
     this.succes.set(null);
-    const v = this.formulaire.getRawValue();
-
-    this.coordinateurService.diffuserAlerte(v.groupeSanguin!, v.message!).subscribe({
-      next: () => {
-        this.envoiEnCours.set(false);
-        this.succes.set('Alerte diffusée avec succès.');
-        this.formulaire.reset({ groupeSanguin: 'TOUS', message: '' });
+    if (!this.message().trim()) return this.erreur.set('Écrivez votre message.');
+    this.erreur.set(null);
+    this.envoi.set(true);
+    this.service.diffuserAlerte(this.groupe(), this.message()).subscribe({
+      next: (r) => {
+        this.envoi.set(false);
+        this.succes.set(r.destinataires ? `Message envoyé à ${pluriel(r.destinataires, 'donneur')}.` : 'Aucun donneur actif dans ce groupe.');
+        if (r.destinataires) this.message.set('');
       },
-      error: () => this.envoiEnCours.set(false)
+      error: (e) => { this.envoi.set(false); this.erreur.set(messageErreur(e)); }
     });
   }
 }

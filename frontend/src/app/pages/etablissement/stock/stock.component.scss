@@ -1,16 +1,12 @@
-.bz-en-tete-page { margin-bottom: 24px; }
-.bz-grille-form-stock {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
-}
-.bz-carte-stock { text-align: center; }
-.bz-groupe-stock {
-  display: block; font-size: 24px; font-weight: 700;
-  margin-bottom: 10px;
-}
-.bz-carte-stock input {
-  width: 100%; text-align: center; padding: 10px; border-radius: var(--rayon-bouton);
-  border: 1px solid var(--marine); margin-bottom: 10px; font-weight: 700;
-}
-.bz-maj-le { font-size: 14px; margin-top: 8px; }
+table { max-width: 680px; }
+.groupe { font-size: 22px; }
+.pas { display: flex; }
+.pas button, .pas input { height: 46px; border: 1px solid var(--marine); background: var(--blanc); text-align: center; }
+.pas button { width: 46px; font-size: 22px; cursor: pointer; }
+.pas button:first-child { border-radius: 6px 0 0 6px; }
+.pas button:last-child { border-radius: 0 6px 6px 0; }
+.pas button:hover:not(:disabled) { background: var(--marine); color: var(--blanc); }
+.pas button:disabled { opacity: .4; }
+.pas input { width: 72px; border-width: 1px 0; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
+.pas input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+@media (max-width: 480px) { .date { font-size: 15px; } }

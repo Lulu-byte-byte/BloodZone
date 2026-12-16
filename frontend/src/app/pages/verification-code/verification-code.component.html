@@ -1,33 +1,11 @@
-<div class="bz-page-auth">
-  <div class="bz-carte bz-carte-auth">
-    <div class="bz-marque-auth">
-      <span class="bz-goutte"></span>
-      <span>BloodZone</span>
-    </div>
-    <h1>Vérifiez votre email</h1>
-    <p class="bz-sous-titre">Un code d'activation a été envoyé à <b>{{ email() }}</b>. Saisissez-le ci-dessous pour activer votre compte.</p>
-
-    @if (erreur()) {
-      <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
-    }
-    @if (succes()) {
-      <div class="bz-alerte bz-alerte--succes">{{ succes() }}</div>
-    }
-
-    <form [formGroup]="formulaire" (ngSubmit)="soumettre()">
-      <div class="bz-champ">
-        <label>Code d'activation</label>
-        <input type="text" formControlName="code" placeholder="123456" maxlength="6" class="bz-champ-code">
-      </div>
-      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="chargement()">
-        {{ chargement() ? 'Vérification…' : 'Activer mon compte' }}
-      </button>
-    </form>
-
-    <button type="button" class="bz-bouton bz-bouton--fantome bz-bouton-large" (click)="renvoyer()" [disabled]="renvoiEnCours()">
-      {{ renvoiEnCours() ? 'Envoi…' : 'Je n\'ai pas reçu de code — renvoyer' }}
-    </button>
-
-    <p class="bz-lien-bas"><a routerLink="/connexion">Retour à la connexion</a></p>
-  </div>
-</div>
+<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
+<main class="etroit">
+  <div class="intro"><h1>Vérifiez votre email</h1><p>Nous avons envoyé un code à 6 chiffres à <b>{{ email }}</b>. Regardez aussi dans les courriers indésirables.</p></div>
+  @if (info()) { <p class="message message--ok" role="status">{{ info() }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <form class="formulaire" (submit)="soumettre($event, code.value)">
+    <div class="champ"><label for="code">Code</label><input #code id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+    <button class="btn btn--agir btn--large" [disabled]="envoi()">Activer mon compte</button>
+  </form>
+  <button type="button" class="lien" (click)="renvoyer()">Renvoyer un code</button>
+</main>

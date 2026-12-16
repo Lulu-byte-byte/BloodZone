@@ -1,12 +1,7 @@
 package com.bloodzone.security;
 
-import com.bloodzone.entity.ProfilDonneur;
 import com.bloodzone.entity.Utilisateur;
-import com.bloodzone.entity.enums.MethodeConnexion;
-import com.bloodzone.entity.enums.Role;
-import com.bloodzone.repository.ProfilDonneurRepository;
-import com.bloodzone.repository.UtilisateurRepository;
-import jakarta.servlet.ServletException;
+import com.bloodzone.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -17,56 +12,34 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationSu
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 
 /**
- * Gère la redirection après une connexion Google réussie : crée le compte
- * donneur s'il n'existe pas encore, puis redirige vers le frontend avec un jeton JWT.
+ * Après une connexion Google réussie, applique les mêmes règles que la connexion par mot de passe,
+ * puis revient au frontend avec un jeton ou l'explication du refus.
  */
 @Component
 @RequiredArgsConstructor
 public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
-    private final UtilisateurRepository utilisateurRepository;
-    private final ProfilDonneurRepository profilDonneurRepository;
-    private final JwtService jwtService;
+    private final AuthService authService;
 
     @Value("${app.frontend.url}")
     private String frontendUrl;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-                                         Authentication authentication) throws IOException, ServletException {
+                                         Authentication authentication) throws IOException {
+        OAuth2User profilGoogle = (OAuth2User) authentication.getPrincipal();
+        Utilisateur utilisateur = authService.utilisateurGoogle(profilGoogle.getAttribute("email"), profilGoogle.getAttribute("name"));
 
-        OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
-        String email = oAuth2User.getAttribute("email");
-        String nom = oAuth2User.getAttribute("name");
-
-        Utilisateur utilisateur = utilisateurRepository.findByEmail(email).orElseGet(() -> {
-            Utilisateur nouveau = Utilisateur.builder()
-                    .nom(nom != null ? nom : email)
-                    .email(email)
-                    .motDePasse("")
-                    .methodeConnexion(MethodeConnexion.GOOGLE)
-                    .role(Role.DONNEUR)
-                    .compteActif(true)
-                    .dateCreation(LocalDateTime.now())
-                    .build();
-            Utilisateur enregistre = utilisateurRepository.save(nouveau);
-            ProfilDonneur profil = ProfilDonneur.builder()
-                    .utilisateur(enregistre)
-                    .build();
-            profilDonneurRepository.save(profil);
-            return enregistre;
-        });
-
-        utilisateur.setDerniereConnexion(LocalDateTime.now());
-        utilisateurRepository.save(utilisateur);
-
-        UtilisateurPrincipal principal = new UtilisateurPrincipal(utilisateur);
-        String token = jwtService.genererToken(principal);
-
-        String redirectUrl = frontendUrl + "/connexion-google-succes?token=" + token;
-        getRedirectStrategy().sendRedirect(request, response, redirectUrl);
+        Optional<String> refus = authService.motifRefus(utilisateur);
+        // Après « # », la valeur n'est jamais envoyée à un serveur ni écrite dans ses journaux
+        String retour = refus.isPresent()
+                ? "/connexion?erreur=" + URLEncoder.encode(refus.get(), StandardCharsets.UTF_8)
+                : "/connexion-google-succes#token=" + authService.ouvrirSession(utilisateur).getToken();
+        getRedirectStrategy().sendRedirect(request, response, frontendUrl + retour);
     }
 }

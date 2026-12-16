@@ -1,0 +1,9 @@
+.bandeau { background: var(--rouge); color: var(--blanc); padding: 18px max(20px, calc((100vw - 460px) / 2)) 26px; }
+.bandeau.close { background: var(--bleu); }
+.bandeau .goutte { background: var(--blanc); }
+.bandeau a:hover { color: var(--blanc); }
+.bandeau > div { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-top: 22px; }
+.bandeau .groupe { font-size: 62px; line-height: .95; }
+.cle { font-size: 19px; }
+.lieu { border-top: 2px solid var(--marine); padding-top: 20px; gap: 6px; }
+.conseils { list-style: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

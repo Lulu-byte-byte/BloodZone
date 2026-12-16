@@ -47,5 +47,8 @@ public class Don {
     @Enumerated(EnumType.STRING)
     @Column(name = "statut_validation", nullable = false)
     @Builder.Default
-    private StatutValidationDon statutValidation = StatutValidationDon.VALIDE;
+    private StatutValidationDon statutValidation = StatutValidationDon.EN_ANALYSE;
+
+    @Column(name = "date_analyse")
+    private LocalDate dateAnalyse;
 }
