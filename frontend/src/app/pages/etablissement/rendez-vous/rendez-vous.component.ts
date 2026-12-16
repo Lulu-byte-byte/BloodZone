@@ -57,10 +57,10 @@ export class RendezVousComponent implements OnInit {
 
   classeStatut(statut: string): string {
     switch (statut) {
-      case 'PLANIFIE': return 'bz-badge--ambre';
-      case 'CONFIRME': return 'bz-badge--violet';
-      case 'EFFECTUE': return 'bz-badge--sarcelle';
-      default: return 'bz-badge--gris';
+      case 'PLANIFIE': return 'bz-badge--neutre';
+      case 'CONFIRME': return 'bz-badge--confirme';
+      case 'EFFECTUE': return 'bz-badge--marine';
+      default: return 'bz-badge--inactif';
     }
   }
 }

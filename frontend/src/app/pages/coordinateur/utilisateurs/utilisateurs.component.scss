@@ -1,9 +1,8 @@
 .bz-en-tete-page { margin-bottom: 20px; }
-.bz-en-tete-page p { color: var(--texte-doux); }
-.bz-filtres-role { display: flex; gap: 8px; margin-bottom: 20px; }
+.bz-filtres-role { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .bz-filtres-role button {
-  border: 2px solid var(--bordure); background: white; padding: 8px 16px;
-  border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--texte-doux);
+  border: 1px solid var(--marine); background: var(--blanc); padding: 8px 16px;
+  border-radius: var(--rayon-bouton); min-height: 44px; color: var(--marine); font-weight: 700; font-size: 14px; cursor: pointer;
 }
-.bz-filtre-actif { border-color: var(--rouge) !important; color: var(--rouge) !important; }
+.bz-filtre-actif { background: var(--marine) !important; color: var(--blanc) !important; }
 .bz-actions-table { display: flex; gap: 8px; flex-wrap: wrap; }

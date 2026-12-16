@@ -1,13 +1,12 @@
 .bz-en-tete-page { margin-bottom: 24px; }
-.bz-en-tete-page p { color: var(--texte-doux); }
 .bz-graphique-repartition {
   display: flex; align-items: flex-end; gap: 18px; height: 200px; margin-top: 20px; padding: 0 6px;
 }
 .bz-barre-groupe { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
 .bz-barre {
-  width: 100%; max-width: 42px; border-radius: 10px 10px 4px 4px;
-  background: linear-gradient(180deg, var(--corail), var(--rouge));
+  width: 100%; max-width: 42px; border-radius: 4px 4px 0 0;
+  background: var(--marine);
   min-height: 6px;
 }
-.bz-barre-valeur { font-weight: 700; font-size: 13px; margin-top: 8px; }
-.bz-barre-libelle { font-size: 11.5px; color: var(--texte-doux); margin-top: 2px; }
+.bz-barre-valeur { font-weight: 700; font-size: 14px; margin-top: 8px; }
+.bz-barre-libelle { font-size: 14px; margin-top: 2px; }

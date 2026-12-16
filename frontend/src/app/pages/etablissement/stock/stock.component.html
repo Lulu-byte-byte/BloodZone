@@ -11,7 +11,7 @@
       <div class="bz-carte bz-carte-stock">
         <span class="bz-groupe-stock">{{ s.groupeSanguin }}</span>
         <input type="number" min="0" [(ngModel)]="valeursSaisies[s.groupeSanguin]">
-        <button class="bz-bouton bz-bouton--sarcelle" (click)="enregistrer(s)" [disabled]="enregistrementId() === s.id">
+        <button class="bz-bouton bz-bouton--secondaire" (click)="enregistrer(s)" [disabled]="enregistrementId() === s.id">
           {{ enregistrementId() === s.id ? '…' : 'Mettre à jour' }}
         </button>
         <div class="bz-maj-le">Mis à jour le {{ s.dateMiseAJour | date:'dd/MM/yyyy à HH:mm' }}</div>

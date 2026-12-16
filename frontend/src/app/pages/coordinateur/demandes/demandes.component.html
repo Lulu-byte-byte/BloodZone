@@ -23,12 +23,12 @@
       <tbody>
         @for (d of demandes(); track d.id) {
           <tr>
-            <td>{{ d.nomEtablissement }} <span style="color:var(--texte-doux);font-size:12px;">— {{ d.villeEtablissement }}</span></td>
-            <td><span class="bz-badge bz-badge--rouge">{{ d.groupeSanguinRecherche }}</span></td>
+            <td>{{ d.nomEtablissement }} <span style="font-size:14px;">— {{ d.villeEtablissement }}</span></td>
+            <td><span class="bz-badge bz-badge--marine">{{ d.groupeSanguinRecherche }}</span></td>
             <td>{{ d.quantiteNecessaire }}</td>
             <td>{{ d.niveauUrgence }}</td>
             <td>{{ d.dateLimite | date:'dd/MM/yyyy' }}</td>
-            <td><span class="bz-badge" [ngClass]="d.statut === 'OUVERTE' ? 'bz-badge--sarcelle' : 'bz-badge--gris'">{{ d.statut }}</span></td>
+            <td><span class="bz-badge" [ngClass]="d.statut === 'OUVERTE' ? 'bz-badge--confirme' : 'bz-badge--inactif'">{{ d.statut }}</span></td>
           </tr>
         }
       </tbody>

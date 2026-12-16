@@ -1,5 +1,4 @@
 .bz-en-tete-page { margin-bottom: 24px; }
-.bz-en-tete-page p { color: var(--texte-doux); }
 .bz-grille-form-stock {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -7,11 +6,11 @@
 }
 .bz-carte-stock { text-align: center; }
 .bz-groupe-stock {
-  display: block; font-family: var(--police-titre); font-size: 24px; font-weight: 700;
-  color: var(--rouge); margin-bottom: 10px;
+  display: block; font-size: 24px; font-weight: 700;
+  margin-bottom: 10px;
 }
 .bz-carte-stock input {
-  width: 100%; text-align: center; padding: 10px; border-radius: 10px;
-  border: 2px solid var(--bordure); margin-bottom: 10px; font-weight: 700;
+  width: 100%; text-align: center; padding: 10px; border-radius: var(--rayon-bouton);
+  border: 1px solid var(--marine); margin-bottom: 10px; font-weight: 700;
 }
-.bz-maj-le { font-size: 11px; color: var(--texte-doux); margin-top: 8px; }
+.bz-maj-le { font-size: 14px; margin-top: 8px; }

@@ -14,7 +14,7 @@ import { ProfilService } from '../../core/services/profil.service';
   `,
   styles: [`
     .bz-attente { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
-    .bz-spinner { width: 42px; height: 42px; border: 5px solid var(--bordure); border-top-color: var(--rouge); border-radius: 50%; animation: tourner 0.8s linear infinite; }
+    .bz-spinner { width: 42px; height: 42px; border: 5px solid var(--marine); border-top-color: var(--rouge); border-radius: 50%; animation: tourner 0.8s linear infinite; }
     @keyframes tourner { to { transform: rotate(360deg); } }
   `]
 })

@@ -10,20 +10,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--police-titre);
   font-size: 22px;
   font-weight: 700;
-  color: var(--marine);
-}
-.bz-goutte {
-  width: 16px;
-  height: 20px;
-  background: linear-gradient(135deg, var(--rouge), var(--corail));
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(45deg);
 }
 .bz-entete-liens { display: flex; align-items: center; gap: 18px; }
-.bz-entete-liens a:not(.bz-bouton) { color: var(--marine); font-weight: 600; text-decoration: none; }
+.bz-entete-liens a:not(.bz-bouton) { font-weight: 600; text-decoration: none; }
 
 .bz-heros {
   display: flex;
@@ -38,7 +29,6 @@
   margin: 16px 0;
 }
 .bz-heros-texte p {
-  color: var(--texte-doux);
   font-size: 16px;
   max-width: 52ch;
 }
@@ -53,21 +43,14 @@
 .bz-mini-carte {
   border-radius: 10px;
   padding: 18px 22px;
-  background: #FFFFFF;
-  border: 1px solid var(--bordure);
-  border-left: 4px solid var(--accent, var(--rouge));
-  box-shadow: none;
+  background: var(--blanc);
+  border: 1px solid var(--marine);
 }
-.bz-mini-carte--1 { --accent: var(--rouge); }
-.bz-mini-carte--2 { --accent: var(--sarcelle); }
-.bz-mini-carte--3 { --accent: var(--violet); }
 .bz-mini-valeur {
-  font-family: var(--police-titre);
   font-size: 24px;
   font-weight: 700;
-  color: var(--marine);
 }
-.bz-mini-libelle { font-size: 13px; color: var(--texte-doux); }
+.bz-mini-libelle { font-size: 14px; }
 
 .bz-roles {
   display: grid;
@@ -76,16 +59,23 @@
   padding: 0 6vw 70px 6vw;
 }
 .bz-role-carte {
-  border-top: 5px solid transparent;
-  background: #FFFFFF;
+  background: var(--blanc);
   padding: 26px 24px;
-  transition: transform .15s ease;
 }
-.bz-role-carte:hover { transform: translateY(-3px); }
 .bz-pied {
   text-align: center;
   padding: 26px;
-  color: var(--texte-doux);
-  font-size: 13px;
-  border-top: 1px solid var(--bordure);
+  font-size: 14px;
+  border-top: 1px solid var(--marine);
+}
+
+@media (max-width: 480px) {
+  .bz-entete { padding: 14px 20px; }
+  .bz-marque { font-size: 19px; }
+  .bz-entete-liens { gap: 14px; }
+  .bz-entete-liens .bz-bouton { padding: 8px 14px; }
+  .bz-heros { gap: 30px; padding: 24px 20px 40px; }
+  .bz-heros-texte, .bz-heros-carte { flex-basis: 100%; }
+  .bz-heros-actions .bz-bouton { width: 100%; }
+  .bz-roles { padding: 0 20px 40px; }
 }

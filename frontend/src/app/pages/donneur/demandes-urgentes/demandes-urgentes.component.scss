@@ -1,14 +1,13 @@
 .bz-en-tete-page { margin-bottom: 24px; }
-.bz-en-tete-page p { color: var(--texte-doux); }
 .bz-liste-demandes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 18px;
 }
 .bz-carte-demande-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.bz-groupe { font-family: var(--police-titre); font-size: 22px; font-weight: 700; color: var(--rouge); }
-.bz-ville { color: var(--texte-doux); font-size: 13px; margin-bottom: 10px; }
+.bz-groupe { font-size: 22px; font-weight: 700; color: var(--rouge); }
+.bz-ville { font-size: 14px; margin-bottom: 10px; }
 .bz-details-demande {
-  display: flex; justify-content: space-between; font-size: 12.5px; color: var(--texte-doux);
+  display: flex; justify-content: space-between; font-size: 14px;
   margin: 14px 0; font-weight: 600;
 }

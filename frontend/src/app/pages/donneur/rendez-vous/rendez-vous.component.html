@@ -17,7 +17,7 @@
       <div class="bz-champ">
         <label>Identifiant de l'établissement</label>
         <input type="number" formControlName="profilEtablissementId">
-        <span style="font-size:12px;color:var(--texte-doux);">Astuce : cliquez sur « Prendre rendez-vous » depuis une demande urgente pour pré-remplir ce champ automatiquement.</span>
+        <span style="font-size:14px;">Astuce : cliquez sur « Prendre rendez-vous » depuis une demande urgente pour pré-remplir ce champ automatiquement.</span>
       </div>
       <div class="bz-champ">
         <label>Date souhaitée</label>
@@ -45,7 +45,7 @@
             <div class="bz-detail-rdv">{{ rdv.dateRendezVous | date:'dd/MM/yyyy' }} — {{ rdv.creneauHoraire }}</div>
           </div>
           <div class="bz-actions-ligne">
-            <span class="bz-badge bz-badge--sarcelle">{{ rdv.statut }}</span>
+            <span class="bz-badge bz-badge--confirme">{{ rdv.statut }}</span>
             <button class="bz-bouton bz-bouton--fantome" (click)="demanderAnnulation(rdv.id)">Annuler</button>
           </div>
         </div>

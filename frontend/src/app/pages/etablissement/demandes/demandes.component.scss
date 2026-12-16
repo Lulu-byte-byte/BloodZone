@@ -1,12 +1,11 @@
 .bz-en-tete-page { margin-bottom: 24px; }
-.bz-en-tete-page p { color: var(--texte-doux); }
 .bz-mise-en-page-demandes {
   display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;
 }
 .bz-bouton-large { width: 100%; margin-top: 6px; }
 .bz-ligne-demande {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  padding: 12px 0; border-top: 1px solid var(--bordure); font-size: 13.5px;
+  padding: 12px 0; border-top: 1px solid var(--marine); font-size: 14px;
 }
 .bz-groupe-mini {
   display: inline-block; font-weight: 700; color: var(--rouge); margin-right: 10px;

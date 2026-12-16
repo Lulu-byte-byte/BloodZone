@@ -29,16 +29,16 @@
             <td><span class="bz-badge" [ngClass]="classeStatut(rdv.statut)">{{ rdv.statut }}</span></td>
             <td>
               @if (rdv.statut === 'CONFIRME') {
-                <input type="number" [(ngModel)]="quantitesSaisies[rdv.id]" style="width:80px;padding:6px;border-radius:8px;border:2px solid var(--bordure);">
+                <input type="number" [(ngModel)]="quantitesSaisies[rdv.id]" style="width:80px;padding:6px;border-radius:8px;border:1px solid var(--marine);">
               } @else {
                 <span>—</span>
               }
             </td>
             <td>
               @if (rdv.statut === 'PLANIFIE') {
-                <button class="bz-bouton bz-bouton--violet" (click)="confirmer(rdv)" [disabled]="actionEnCoursId() === rdv.id">Confirmer</button>
+                <button class="bz-bouton bz-bouton--confirmer" (click)="confirmer(rdv)" [disabled]="actionEnCoursId() === rdv.id">Confirmer</button>
               } @else if (rdv.statut === 'CONFIRME') {
-                <button class="bz-bouton bz-bouton--sarcelle" (click)="enregistrerDon(rdv)" [disabled]="actionEnCoursId() === rdv.id">Enregistrer le don</button>
+                <button class="bz-bouton bz-bouton--confirmer" (click)="enregistrerDon(rdv)" [disabled]="actionEnCoursId() === rdv.id">Enregistrer le don</button>
               } @else {
                 <span>—</span>
               }

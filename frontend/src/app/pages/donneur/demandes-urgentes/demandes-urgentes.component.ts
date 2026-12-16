@@ -26,9 +26,9 @@ export class DemandesUrgentesComponent implements OnInit {
 
   classeBadgeUrgence(niveau: string): string {
     switch (niveau) {
-      case 'ELEVEE': return 'bz-badge--rouge';
-      case 'MOYENNE': return 'bz-badge--ambre';
-      default: return 'bz-badge--sarcelle';
+      case 'ELEVEE': return 'bz-badge--urgent';
+      case 'MOYENNE': return 'bz-badge--marine';
+      default: return 'bz-badge--neutre';
     }
   }
 

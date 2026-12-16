@@ -57,7 +57,7 @@
             <span>{{ d.quantiteNecessaire }} poche(s) — avant le {{ d.dateLimite | date:'dd/MM/yyyy' }}</span>
           </div>
           <div class="bz-actions-ligne">
-            <span class="bz-badge" [ngClass]="d.statut === 'OUVERTE' ? 'bz-badge--sarcelle' : 'bz-badge--gris'">{{ d.statut }}</span>
+            <span class="bz-badge" [ngClass]="d.statut === 'OUVERTE' ? 'bz-badge--confirme' : 'bz-badge--inactif'">{{ d.statut }}</span>
             @if (d.statut === 'OUVERTE') {
               <button class="bz-bouton bz-bouton--fantome" (click)="demanderCloture(d.id)">Clôturer</button>
             }

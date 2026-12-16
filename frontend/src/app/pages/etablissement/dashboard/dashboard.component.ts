@@ -25,8 +25,8 @@ export class EtablissementDashboardComponent implements OnInit {
   }
 
   niveauStock(quantite: number): string {
-    if (quantite < 5) return 'bz-badge--rouge';
-    if (quantite < 15) return 'bz-badge--ambre';
-    return 'bz-badge--sarcelle';
+    if (quantite < 5) return 'bz-badge--urgent';
+    if (quantite < 15) return 'bz-badge--neutre';
+    return 'bz-badge--confirme';
   }
 }

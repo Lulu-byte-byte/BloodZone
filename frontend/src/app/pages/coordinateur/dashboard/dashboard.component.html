@@ -7,19 +7,19 @@
   <p>Chargement…</p>
 } @else if (donnees()) {
   <div class="bz-grille-stats">
-    <div class="bz-stat bz-stat--1">
+    <div class="bz-stat">
       <div class="valeur">{{ donnees()!.totalDonneurs }}</div>
       <div class="libelle">Donneurs inscrits</div>
     </div>
-    <div class="bz-stat bz-stat--2">
+    <div class="bz-stat">
       <div class="valeur">{{ donnees()!.totalEtablissementsActifs }}</div>
       <div class="libelle">Établissements actifs</div>
     </div>
-    <div class="bz-stat bz-stat--3">
+    <div class="bz-stat">
       <div class="valeur">{{ donnees()!.totalDonsReseau }}</div>
       <div class="libelle">Dons effectués (année en cours)</div>
     </div>
-    <div class="bz-stat bz-stat--4">
+    <div class="bz-stat" [class.bz-stat--manque]="donnees()!.demandesUrgentesOuvertes > 0">
       <div class="valeur">{{ donnees()!.demandesUrgentesOuvertes }}</div>
       <div class="libelle">Demandes urgentes ouvertes</div>
     </div>

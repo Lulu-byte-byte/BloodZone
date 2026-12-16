@@ -7,15 +7,15 @@
   <p>Chargement…</p>
 } @else if (donnees()) {
   <div class="bz-grille-stats">
-    <div class="bz-stat bz-stat--1">
+    <div class="bz-stat" [class.bz-stat--manque]="donnees()!.demandesUrgentesActives > 0">
       <div class="valeur">{{ donnees()!.demandesUrgentesActives }}</div>
       <div class="libelle">Demandes urgentes actives</div>
     </div>
-    <div class="bz-stat bz-stat--2">
+    <div class="bz-stat">
       <div class="valeur">{{ donnees()!.rendezVousSemaine }}</div>
       <div class="libelle">Rendez-vous cette semaine</div>
     </div>
-    <div class="bz-stat bz-stat--4">
+    <div class="bz-stat">
       <div class="valeur">{{ donnees()!.donsCollectesMois }}</div>
       <div class="libelle">Dons collectés ce mois-ci</div>
     </div>
@@ -39,6 +39,6 @@
 
   <div class="bz-actions-rapides">
     <a routerLink="/etablissement/demandes" class="bz-bouton bz-bouton--principal">Publier une demande urgente</a>
-    <a routerLink="/etablissement/rendez-vous" class="bz-bouton bz-bouton--violet">Voir les rendez-vous</a>
+    <a routerLink="/etablissement/rendez-vous" class="bz-bouton bz-bouton--secondaire">Voir les rendez-vous</a>
   </div>
 }

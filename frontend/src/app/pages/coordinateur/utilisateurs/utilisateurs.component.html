@@ -31,21 +31,21 @@
             <td>{{ u.email }}</td>
             <td>{{ u.role }}</td>
             <td>
-              <span class="bz-badge" [ngClass]="u.compteActif ? 'bz-badge--sarcelle' : 'bz-badge--gris'">
+              <span class="bz-badge" [ngClass]="u.compteActif ? 'bz-badge--confirme' : 'bz-badge--inactif'">
                 {{ u.compteActif ? 'Actif' : 'Inactif' }}
               </span>
             </td>
             <td>
               @if (u.statutValidationEtablissement) {
                 <span class="bz-badge"
-                  [ngClass]="u.statutValidationEtablissement === 'VALIDE' ? 'bz-badge--sarcelle' : u.statutValidationEtablissement === 'REJETE' ? 'bz-badge--rouge' : 'bz-badge--ambre'">
+                  [ngClass]="u.statutValidationEtablissement === 'VALIDE' ? 'bz-badge--confirme' : u.statutValidationEtablissement === 'REJETE' ? 'bz-badge--urgent' : 'bz-badge--neutre'">
                   {{ u.statutValidationEtablissement }}
                 </span>
               } @else { <span>—</span> }
             </td>
             <td class="bz-actions-table">
               @if (u.statutValidationEtablissement === 'EN_ATTENTE') {
-                <button class="bz-bouton bz-bouton--sarcelle" (click)="valider(u.id)">Valider</button>
+                <button class="bz-bouton bz-bouton--confirmer" (click)="valider(u.id)">Valider</button>
                 <button class="bz-bouton bz-bouton--fantome" (click)="rejeter(u.id)">Rejeter</button>
               }
               @if (u.compteActif && u.role !== 'COORDINATEUR') {
