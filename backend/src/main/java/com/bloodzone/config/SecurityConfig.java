@@ -2,7 +2,7 @@ package com.bloodzone.config;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import com.bloodzone.security.JwtAuthFilter;
 import com.bloodzone.security.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
@@ -51,8 +51,7 @@ public class SecurityConfig {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(utilisateurDetailsService);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(utilisateurDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }
@@ -76,7 +75,7 @@ public class SecurityConfig {
             )
             // Sans cela, une session expirée renvoyait vers Google au lieu d'un 401 que le frontend sait traiter
             .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
-                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**"))
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                 // 403 direct : passer par la page d'erreur le transformait en 401, et le frontend déconnectait l'utilisateur
                 .accessDeniedHandler((requete, reponse, refus) -> reponse.setStatus(HttpStatus.FORBIDDEN.value())))
             .headers(headers -> headers

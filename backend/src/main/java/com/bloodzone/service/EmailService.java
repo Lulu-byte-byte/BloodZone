@@ -4,7 +4,7 @@ import com.bloodzone.entity.HistoriqueEmail;
 import com.bloodzone.entity.enums.StatutEmail;
 import com.bloodzone.entity.enums.TypeEmail;
 import com.bloodzone.repository.HistoriqueEmailRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
