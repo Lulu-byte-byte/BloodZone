@@ -23,7 +23,7 @@ Ces valeurs doivent être validées par la banque de sang partenaire avant tout 
 
 ## Technique
 
-Spring Boot 3.3 (Java 17), PostgreSQL, JWT et connexion Google, Angular 21 (Node 22).
+Spring Boot 4.2 (Java 17), PostgreSQL, JWT et connexion Google, Angular 21 (Node 22).
 
 ## Démarrer en local
 

@@ -7,7 +7,7 @@ import com.bloodzone.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -17,14 +17,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Au démarrage :
+ * Au démarrage, avant que le serveur accepte la première requête :
  * 1) désactive les comptes de démonstration qui ont encore leur mot de passe public,
  * 2) crée le premier coordinateur à partir des variables d'environnement.
  */
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class ComptesInitializer implements CommandLineRunner {
+public class ComptesInitializer implements SmartInitializingSingleton {
 
     private static final int LONGUEUR_MIN_MOT_DE_PASSE = 12;
 
@@ -45,7 +45,7 @@ public class ComptesInitializer implements CommandLineRunner {
     private String motDePasseCoordinateur;
 
     @Override
-    public void run(String... args) {
+    public void afterSingletonsInstantiated() {
         COMPTES_DEMO.forEach(this::desactiverSiMotDePassePublic);
         creerCoordinateur();
     }

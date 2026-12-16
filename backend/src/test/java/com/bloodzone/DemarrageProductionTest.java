@@ -63,7 +63,7 @@ class DemarrageProductionTest {
 
             depot.save(compte("coordinateur@bloodzone.fr", encodeur.encode("Coordo123!")));
             depot.save(compte("donneur@bloodzone.fr", encodeur.encode("mot-de-passe-change")));
-            ctx.getBean(ComptesInitializer.class).run();
+            ctx.getBean(ComptesInitializer.class).afterSingletonsInstantiated();
 
             var demo = depot.findByEmail("coordinateur@bloodzone.fr").orElseThrow();
             assertThat(demo.isCompteActif()).isFalse();
