@@ -18,6 +18,7 @@ export class RendezVousComponent implements OnInit {
   chargement = signal(true);
   quantitesSaisies: Record<number, number> = {};
   actionEnCoursId = signal<number | null>(null);
+  erreur = signal<string | null>(null);
 
   ngOnInit() {
     this.charger();
@@ -44,6 +45,7 @@ export class RendezVousComponent implements OnInit {
   }
 
   enregistrerDon(rdv: RendezVous) {
+    this.erreur.set(null);
     this.actionEnCoursId.set(rdv.id);
     const quantite = this.quantitesSaisies[rdv.id] ?? 450;
     this.etablissementService.enregistrerDon(rdv.id, quantite).subscribe({
@@ -51,7 +53,10 @@ export class RendezVousComponent implements OnInit {
         this.rendezVous.update((liste) => liste.map((r) => (r.id === rdv.id ? { ...r, statut: 'EFFECTUE' } : r)));
         this.actionEnCoursId.set(null);
       },
-      error: () => this.actionEnCoursId.set(null)
+      error: (err) => {
+        this.actionEnCoursId.set(null);
+        this.erreur.set(err?.error?.message ?? 'Impossible d\'enregistrer ce don');
+      }
     });
   }
 

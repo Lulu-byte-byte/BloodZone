@@ -1,0 +1,89 @@
+package com.bloodzone.config;
+
+import com.bloodzone.entity.Utilisateur;
+import com.bloodzone.entity.enums.MethodeConnexion;
+import com.bloodzone.entity.enums.Role;
+import com.bloodzone.repository.UtilisateurRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * En production uniquement :
+ * 1) désactive les comptes de démonstration qui ont encore leur mot de passe public,
+ * 2) crée le premier coordinateur à partir des variables d'environnement.
+ */
+@Component
+@Profile("prod")
+@RequiredArgsConstructor
+@Slf4j
+public class ComptesProductionInitializer implements CommandLineRunner {
+
+    private static final int LONGUEUR_MIN_MOT_DE_PASSE = 12;
+
+    /** Identifiants publiés dans le README et l'historique Git : considérés comme compromis. */
+    private static final Map<String, String> COMPTES_DEMO = Map.of(
+            "coordinateur@bloodzone.fr", "Coordo123!",
+            "donneur@bloodzone.fr", "Donneur123!",
+            "etablissement@bloodzone.fr", "Etablissement123!");
+
+    private final UtilisateurRepository utilisateurRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.coordinateur.email:}")
+    private String emailCoordinateur;
+
+    @Value("${app.coordinateur.mot-de-passe:}")
+    private String motDePasseCoordinateur;
+
+    @Override
+    public void run(String... args) {
+        COMPTES_DEMO.forEach(this::desactiverSiMotDePassePublic);
+        creerCoordinateur();
+    }
+
+    private void desactiverSiMotDePassePublic(String email, String motDePassePublic) {
+        utilisateurRepository.findByEmail(email)
+                .filter(u -> passwordEncoder.matches(motDePassePublic, u.getMotDePasse()))
+                .ifPresent(u -> {
+                    // Le mot de passe est aussi remplacé : un compte inactif peut être réactivé par code email
+                    u.setMotDePasse(passwordEncoder.encode(UUID.randomUUID().toString()));
+                    u.setCompteActif(false);
+                    utilisateurRepository.save(u);
+                    log.warn("Compte de démonstration désactivé : {}", email);
+                });
+    }
+
+    private void creerCoordinateur() {
+        if (emailCoordinateur.isBlank() || motDePasseCoordinateur.isBlank()) {
+            log.warn("COORDINATEUR_EMAIL ou COORDINATEUR_MOT_DE_PASSE absent : aucun coordinateur créé");
+            return;
+        }
+        if (utilisateurRepository.existsByEmail(emailCoordinateur)) {
+            log.info("Un compte existe déjà pour COORDINATEUR_EMAIL : aucun coordinateur créé");
+            return;
+        }
+        if (motDePasseCoordinateur.length() < LONGUEUR_MIN_MOT_DE_PASSE) {
+            throw new IllegalStateException("COORDINATEUR_MOT_DE_PASSE doit contenir au moins "
+                    + LONGUEUR_MIN_MOT_DE_PASSE + " caractères");
+        }
+        utilisateurRepository.save(Utilisateur.builder()
+                .nom("Coordinateur")
+                .email(emailCoordinateur)
+                .motDePasse(passwordEncoder.encode(motDePasseCoordinateur))
+                .methodeConnexion(MethodeConnexion.EMAIL)
+                .role(Role.COORDINATEUR)
+                .compteActif(true)
+                .dateCreation(LocalDateTime.now())
+                .build());
+        log.info("Compte coordinateur créé");
+    }
+}

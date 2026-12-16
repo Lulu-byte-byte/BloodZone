@@ -12,7 +12,6 @@ server:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:cle-secrete-de-developpement-blood-zone-changer-en-production-1234567890}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
@@ -27,6 +26,11 @@ springdoc:
     path: /v3/api-docs
 
 ---
+app:
+  jwt:
+    # Clé de développement uniquement, jamais utilisée en production
+    secret: ${JWT_SECRET:cle-secrete-de-developpement-blood-zone-changer-en-production-1234567890}
+
 spring:
   config:
     activate:
@@ -69,6 +73,14 @@ spring:
             redirect-uri: "http://localhost:8080/api/auth/callback-google"
 
 ---
+app:
+  jwt:
+    # Obligatoire : sans cette variable, l'application refuse de démarrer
+    secret: ${JWT_SECRET}
+  coordinateur:
+    email: ${COORDINATEUR_EMAIL:}
+    mot-de-passe: ${COORDINATEUR_MOT_DE_PASSE:}
+
 spring:
   config:
     activate:

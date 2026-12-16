@@ -3,6 +3,10 @@
   <p>Confirmez les rendez-vous planifiés et enregistrez les dons effectués.</p>
 </div>
 
+@if (erreur()) {
+  <div class="bz-alerte bz-alerte--erreur" role="alert">{{ erreur() }}</div>
+}
+
 @if (chargement()) {
   <p>Chargement…</p>
 } @else if (rendezVous().length === 0) {

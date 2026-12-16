@@ -208,7 +208,11 @@ public class EtablissementService {
         }
 
         ProfilDonneur donneur = rdv.getProfilDonneur();
-        GroupeSanguin groupe = donneur.getGroupeSanguin() != null ? donneur.getGroupeSanguin() : GroupeSanguin.O_POSITIF;
+        GroupeSanguin groupe = donneur.getGroupeSanguin();
+        if (groupe == null) {
+            // Ne jamais supposer un groupe : une poche mal étiquetée met un patient en danger
+            throw new RegleMetierException("Groupe sanguin du donneur inconnu : il doit être renseigné dans son profil avant d'enregistrer le don");
+        }
 
         Don don = Don.builder()
                 .rendezVous(rdv)

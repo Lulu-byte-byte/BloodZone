@@ -54,7 +54,7 @@ Application disponible sur `http://localhost:4200`, configurée pour appeler `ht
 
 ## Comptes de test
 
-Créés automatiquement au premier démarrage du backend (profil `local`) :
+Créés automatiquement au premier démarrage du backend, uniquement avec le profil `local`. En production, ils ne sont pas créés, et ceux qui existent déjà avec ces mots de passe publics sont désactivés au démarrage :
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
@@ -70,7 +70,8 @@ Créés automatiquement au premier démarrage du backend (profil `local`) :
 |---|---|
 | `DATABASE_URL` | URL JDBC PostgreSQL |
 | `DATABASE_USERNAME` / `DATABASE_PASSWORD` | Identifiants PostgreSQL |
-| `JWT_SECRET` | Clé secrète de signature des jetons |
+| `JWT_SECRET` | Clé secrète de signature des jetons, 32 caractères minimum. Obligatoire : l'application ne démarre pas sans elle |
+| `COORDINATEUR_EMAIL` / `COORDINATEUR_MOT_DE_PASSE` | Premier compte coordinateur, créé au démarrage s'il n'existe pas (mot de passe : 12 caractères minimum) |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | Identifiants SMTP |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Identifiants OAuth2 Google |
 | `FRONTEND_URL` | URL publique du frontend (redirection après connexion Google) |
@@ -113,6 +114,8 @@ fly secrets set \
   DATABASE_USERNAME="<utilisateur>" \
   DATABASE_PASSWORD="<mot-de-passe>" \
   JWT_SECRET="$(openssl rand -hex 32)" \
+  COORDINATEUR_EMAIL="<votre-email>" \
+  COORDINATEUR_MOT_DE_PASSE="<mot-de-passe-fort>" \
   MAIL_USERNAME="<votre-email>" \
   MAIL_PASSWORD="<mot-de-passe-application>" \
   GOOGLE_CLIENT_ID="<client-id>" \

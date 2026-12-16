@@ -5,6 +5,7 @@ import com.bloodzone.entity.enums.*;
 import com.bloodzone.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -14,9 +15,10 @@ import java.time.LocalDateTime;
 /**
  * Crée trois comptes de démonstration (un par rôle) au premier démarrage,
  * pour permettre de tester rapidement l'application sans passer par l'inscription.
- * Mots de passe : voir README.
+ * Mots de passe : voir README. Ils sont publics : ces comptes ne doivent exister qu'en local.
  */
 @Component
+@Profile("local")
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
