@@ -1,5 +1,7 @@
 package com.bloodzone.service;
 
+import com.bloodzone.exception.TropDeTentativesException;
+import com.bloodzone.security.LimiteurConnexions;
 import com.bloodzone.dto.auth.*;
 import com.bloodzone.entity.*;
 import com.bloodzone.entity.enums.*;
@@ -37,7 +39,11 @@ public class AuthService {
     private final EmailService emailService;
     private final JwtService jwtService;
     private final NotificationService notificationService;
+    private final LimiteurConnexions limiteur;
+    private final JournalService journal;
     private final Clock horloge;
+
+    private volatile String empreinteFactice;
 
     @Transactional
     public MessageResponse inscrire(InscriptionRequest req) {
@@ -114,7 +120,7 @@ public class AuthService {
                 .utilisateur(utilisateur)
                 .build());
         emailService.envoyerCode(utilisateur.getEmail(), utilisateur.getNom(), code, expiration,
-                objet == ObjetCode.ACTIVATION ? TypeEmail.ACTIVATION : TypeEmail.MOT_DE_PASSE);
+                TypeEmail.valueOf(objet.name()));
     }
 
     private void consommerCode(Utilisateur utilisateur, ObjetCode objet, String saisi) {
@@ -174,27 +180,69 @@ public class AuthService {
         consommerCode(utilisateur, ObjetCode.MOT_DE_PASSE, req.getCode());
         utilisateur.setMotDePasse(passwordEncoder.encode(req.getMotDePasse()));
         utilisateur.setCompteActif(true); // le code prouve que l'adresse lui appartient
+        utilisateur.revoquerSessions();   // un voleur déjà connecté est mis dehors
         utilisateurRepository.save(utilisateur);
+        limiteur.reussite(utilisateur.getEmail());
+        journal.noter(ActionSecurite.MOT_DE_PASSE_MODIFIE, utilisateur.getEmail(), null);
         return new MessageResponse("Mot de passe modifié. Vous pouvez vous connecter.");
     }
 
     // ---------------------------------------------------------------- Connexion
 
-    @Transactional
-    public AuthResponse connecter(ConnexionRequest req) {
-        Utilisateur utilisateur = utilisateurRepository.findByEmailIgnoreCase(req.getEmail().trim())
-                .orElseThrow(() -> new BadCredentialsException("Email ou mot de passe incorrect"));
-        if (utilisateur.getMethodeConnexion() == MethodeConnexion.GOOGLE) {
+    /** noRollbackFor : le journal et le code envoyé doivent survivre à un refus. */
+    @Transactional(noRollbackFor = {RegleMetierException.class, BadCredentialsException.class})
+    public AuthResponse connecter(ConnexionRequest req, String adresse) {
+        Utilisateur utilisateur = verifierMotDePasse(req.getEmail().trim(), req.getMotDePasse(), adresse);
+        if (utilisateur.getRole() != Role.COORDINATEUR) return ouvrirSession(utilisateur);
+
+        // Le coordinateur contrôle tout le réseau : un mot de passe volé ne doit pas suffire
+        if (req.getCode() == null || req.getCode().isBlank()) {
+            if (!codeTropRecent(utilisateur, ObjetCode.CONNEXION)) envoyerCode(utilisateur, ObjetCode.CONNEXION);
+            return AuthResponse.builder().codeRequis(true).email(utilisateur.getEmail()).build();
+        }
+        consommerCode(utilisateur, ObjetCode.CONNEXION, req.getCode());
+        journal.noter(ActionSecurite.CONNEXION_COORDINATEUR, utilisateur.getEmail(), null);
+        return ouvrirSession(utilisateur);
+    }
+
+    private Utilisateur verifierMotDePasse(String email, String motDePasse, String adresse) {
+        limiteur.verifier(email, adresse);
+        Optional<Utilisateur> trouve = utilisateurRepository.findByEmailIgnoreCase(email);
+        if (trouve.isPresent() && trouve.get().getMethodeConnexion() == MethodeConnexion.GOOGLE) {
             throw new RegleMetierException("Ce compte utilise la connexion Google");
         }
-        // Le mot de passe d'abord : l'état du compte n'est révélé qu'à son propriétaire
-        if (!passwordEncoder.matches(req.getMotDePasse(), utilisateur.getMotDePasse())) {
+        // Calcul fait même si le compte n'existe pas : le temps de réponse ne révèle pas qui est inscrit
+        boolean correct = passwordEncoder.matches(motDePasse, trouve.map(Utilisateur::getMotDePasse).orElseGet(this::empreinteFactice));
+        if (trouve.isEmpty() || !correct) {
+            limiteur.echec(email, adresse);
+            try {
+                limiteur.verifier(email, adresse);
+            } catch (TropDeTentativesException bloque) {
+                trouve.ifPresent(u -> journal.noter(ActionSecurite.CONNEXION_BLOQUEE, u.getEmail(), null));
+            }
             throw new BadCredentialsException("Email ou mot de passe incorrect");
         }
+        Utilisateur utilisateur = trouve.get();
+        // Le mot de passe d'abord : l'état du compte n'est révélé qu'à son propriétaire
         motifRefus(utilisateur).ifPresent(motif -> {
             throw new RegleMetierException(motif);
         });
-        return ouvrirSession(utilisateur);
+        limiteur.reussite(email);
+        return utilisateur;
+    }
+
+    private String empreinteFactice() {
+        if (empreinteFactice == null) empreinteFactice = passwordEncoder.encode("aucun-compte");
+        return empreinteFactice;
+    }
+
+    @Transactional
+    public MessageResponse deconnecterPartout(Utilisateur courant) {
+        Utilisateur utilisateur = utilisateurRepository.findById(courant.getId()).orElseThrow();
+        utilisateur.revoquerSessions();
+        utilisateurRepository.save(utilisateur);
+        journal.noter(ActionSecurite.APPAREILS_DECONNECTES, utilisateur.getEmail(), null);
+        return new MessageResponse("Tous vos appareils sont déconnectés.");
     }
 
     /** Règle commune à la connexion par mot de passe et par Google. */

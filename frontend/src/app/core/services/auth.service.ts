@@ -47,7 +47,9 @@ export class AuthService {
   }
 
   connecter(req: ConnexionRequest): Observable<Utilisateur> {
-    return this.http.post<Utilisateur>(`${this.base}/connexion`, req).pipe(tap((u) => this.enregistrer(u)));
+    return this.http.post<Utilisateur>(`${this.base}/connexion`, req).pipe(
+      tap((u) => { if (!u.codeRequis) this.enregistrer(u); })
+    );
   }
 
   enregistrer(utilisateur: Utilisateur) {
@@ -93,6 +95,10 @@ export class AuthService {
     localStorage.removeItem(CLE_STOCKAGE);
     this.utilisateur.set(null);
     this.router.navigateByUrl(destination);
+  }
+
+  deconnecterPartout(): Observable<unknown> {
+    return this.http.post(`${environment.apiUrl}/profil/deconnexion-partout`, {}).pipe(tap(() => this.deconnecter('/connexion')));
   }
 
   urlConnexionGoogle(): string {

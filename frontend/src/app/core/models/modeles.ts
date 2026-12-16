@@ -5,6 +5,7 @@ export interface Utilisateur {
   email: string;
   role: Role;
   token: string;
+  codeRequis?: boolean;
 }
 
 export interface InscriptionRequest {
@@ -22,6 +23,15 @@ export interface InscriptionRequest {
 export interface ConnexionRequest {
   email: string;
   motDePasse: string;
+  code?: string;
+}
+
+export interface EvenementSecurite {
+  id: number;
+  date: string;
+  action: string;
+  auteur: string;
+  cible: string | null;
 }
 
 export interface ProfilResponse {

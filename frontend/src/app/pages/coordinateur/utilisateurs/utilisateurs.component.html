@@ -27,6 +27,13 @@
         } @empty { <tr><td colspan="5">Aucun compte ne correspond.</td></tr> }
       </tbody></table>
     </section>
+    @if (journal().length) {
+      <section class="bloc"><h2>Journal de sécurité</h2>
+        <table class="fiches"><thead><tr><th>Date</th><th>Action</th><th>Par</th><th>Concerne</th></tr></thead><tbody>
+          @for (e of journal(); track e.id) { <tr><td>{{ e.date | date: "d MMM 'à' H'h'mm" }}</td><td [class.rouge]="e.action === 'CONNEXION_BLOQUEE'"><b>{{ libelles[e.action] }}</b></td><td>{{ e.auteur }}</td><td>{{ e.cible }}</td></tr> }
+        </tbody></table>
+      </section>
+    }
   } @else if (!erreur()) { <p role="status">Chargement…</p> }
 </div>
 <bz-confirm-dialog [ouvert]="!!aSuspendre()" titre="Suspendre ce compte ?" [message]="(aSuspendre()?.nomEtablissement ?? aSuspendre()?.nom) + ' sera déconnecté tout de suite. Vous pourrez rétablir son accès.'" texteConfirmer="Suspendre" (confirmer)="changer(aSuspendre()!, 'desactiver')" (annuler)="aSuspendre.set(null)" />

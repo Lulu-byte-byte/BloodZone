@@ -53,6 +53,10 @@ export class ProfilComponent implements OnInit {
     this.suivre(this.service.mettreAJour({ ...v, dateNaissance: v.dateNaissance || null, dateDernierDon: v.dateDernierDon || null }), 'Profil enregistré.');
   }
 
+  partout() {
+    this.auth.deconnecterPartout().subscribe({ error: (e) => this.erreur.set(messageErreur(e)) });
+  }
+
   async choisirPhoto(champ: HTMLInputElement) {
     const fichier = champ.files?.[0];
     champ.value = '';

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { UtilisateurAdmin } from '../../../core/models/modeles';
+import { EvenementSecurite, UtilisateurAdmin } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
 import { CoordinateurService } from '../../../core/services/coordinateur.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -23,6 +23,18 @@ export class UtilisateursComponent implements OnInit {
   utilisateurs = signal<UtilisateurAdmin[] | null>(null);
   filtre = signal('TOUS');
   recherche = signal('');
+  journal = signal<EvenementSecurite[]>([]);
+  libelles: Record<string, string> = {
+    CONNEXION_COORDINATEUR: 'Connexion du coordinateur',
+    CONNEXION_BLOQUEE: 'Trop de mots de passe faux',
+    MOT_DE_PASSE_MODIFIE: 'Mot de passe modifié',
+    APPAREILS_DECONNECTES: 'Appareils déconnectés',
+    ETABLISSEMENT_VALIDE: 'Établissement accepté',
+    ETABLISSEMENT_REFUSE: 'Établissement refusé',
+    COMPTE_SUSPENDU: 'Compte suspendu',
+    COMPTE_RETABLI: 'Compte rétabli',
+    ALERTE_DIFFUSEE: 'Alerte envoyée'
+  };
   aSuspendre = signal<UtilisateurAdmin | null>(null);
   erreur = signal<string | null>(null);
 
@@ -40,6 +52,7 @@ export class UtilisateursComponent implements OnInit {
 
   private charger() {
     this.service.utilisateurs().subscribe({ next: (l) => this.utilisateurs.set(l), error: (e) => this.erreur.set(messageErreur(e)) });
+    this.service.journal().subscribe({ next: (l) => this.journal.set(l), error: () => undefined });
   }
 
   etat(u: UtilisateurAdmin): string {

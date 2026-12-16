@@ -49,6 +49,10 @@ public class Utilisateur {
     @Column(name = "suspendu")
     private Boolean suspendu;
 
+    /** Augmenter ce nombre rend inutilisables tous les jetons déjà émis. */
+    @Column(name = "version_sessions")
+    private Integer versionSessions;
+
     @Column(name = "date_creation", nullable = false)
     private LocalDateTime dateCreation;
 
@@ -71,6 +75,14 @@ public class Utilisateur {
 
     public boolean estSuspendu() {
         return Boolean.TRUE.equals(suspendu);
+    }
+
+    public int versionDesSessions() {
+        return versionSessions == null ? 0 : versionSessions;
+    }
+
+    public void revoquerSessions() {
+        versionSessions = versionDesSessions() + 1;
     }
 
     public boolean peutSeConnecter() {

@@ -12,6 +12,11 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Adresse réelle du visiteur derrière le proxy de Render
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
 
 app:
   jwt:
@@ -58,10 +63,6 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password:
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -91,6 +92,13 @@ spring:
             redirect-uri: "http://localhost:8080/api/auth/callback-google"
 
 ---
+# La documentation de l'API reste réservée au développement
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 app:
   jwt:
     # Obligatoire : sans cette variable, l'application refuse de démarrer

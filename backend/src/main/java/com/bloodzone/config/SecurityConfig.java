@@ -67,7 +67,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/auth/**", "/api/public/**",
                     "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html",
-                    "/h2-console/**", "/oauth2/**"
+                    "/oauth2/**"
                 ).permitAll()
                 .requestMatchers("/api/donneur/**").hasRole("DONNEUR")
                 .requestMatchers("/api/etablissement/**").hasRole("ETABLISSEMENT")
@@ -77,7 +77,9 @@ public class SecurityConfig {
             // Sans cela, une session expirée renvoyait vers Google au lieu d'un 401 que le frontend sait traiter
             .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**")))
-            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+            .headers(headers -> headers
+                .frameOptions(frame -> frame.deny())
+                .contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'none'; base-uri 'none'; object-src 'none'")))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
             .oauth2Login(oauth2 -> oauth2

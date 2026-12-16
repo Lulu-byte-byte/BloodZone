@@ -59,16 +59,21 @@ public class EmailService {
     private String frontendUrl;
 
     public void envoyerCode(String destinataire, String nom, String code, LocalDateTime expiration, TypeEmail type) {
-        boolean activation = type == TypeEmail.ACTIVATION;
         Context contexte = new Context();
         contexte.setVariable("nom", nom);
         contexte.setVariable("code", code);
         contexte.setVariable("expiration", expiration.format(FORMAT));
-        contexte.setVariable("intro", activation
-                ? "Voici le code pour activer votre compte BloodZone :"
-                : "Voici le code pour choisir un nouveau mot de passe :");
+        contexte.setVariable("intro", switch (type) {
+            case ACTIVATION -> "Voici le code pour activer votre compte BloodZone :";
+            case CONNEXION -> "Voici le code pour terminer votre connexion :";
+            default -> "Voici le code pour choisir un nouveau mot de passe :";
+        });
         if ("journal".equals(mode)) log.info("Code {} pour {} : {}", type, destinataire, code);
-        envoyer(destinataire, activation ? "Votre code d'activation BloodZone" : "Votre nouveau mot de passe BloodZone",
+        envoyer(destinataire, switch (type) {
+                    case ACTIVATION -> "Votre code d'activation BloodZone";
+                    case CONNEXION -> "Votre code de connexion BloodZone";
+                    default -> "Votre nouveau mot de passe BloodZone";
+                },
                 templateEngine.process("email-code", contexte), type);
     }
 

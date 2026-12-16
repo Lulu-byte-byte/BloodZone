@@ -1,5 +1,6 @@
 package com.bloodzone.security;
 
+import com.bloodzone.entity.enums.Role;
 import com.bloodzone.entity.Utilisateur;
 import com.bloodzone.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +36,9 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         OAuth2User profilGoogle = (OAuth2User) authentication.getPrincipal();
         Utilisateur utilisateur = authService.utilisateurGoogle(profilGoogle.getAttribute("email"), profilGoogle.getAttribute("name"));
 
-        Optional<String> refus = authService.motifRefus(utilisateur);
+        Optional<String> refus = utilisateur.getRole() == Role.COORDINATEUR
+                ? Optional.of("Le coordinateur se connecte avec son mot de passe et un code")
+                : authService.motifRefus(utilisateur);
         // Après « # », la valeur n'est jamais envoyée à un serveur ni écrite dans ses journaux
         String retour = refus.isPresent()
                 ? "/connexion?erreur=" + URLEncoder.encode(refus.get(), StandardCharsets.UTF_8)

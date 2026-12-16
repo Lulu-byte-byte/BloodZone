@@ -35,6 +35,7 @@ public class CoordinateurService {
     private final NotificationService notificationService;
     private final SuiviDemandeService suiviDemandeService;
     private final EligibiliteService eligibiliteService;
+    private final JournalService journal;
     private final Clock horloge;
 
     @Transactional(readOnly = true)
@@ -132,43 +133,47 @@ public class CoordinateurService {
     }
 
     @Transactional
-    public void validerEtablissement(Long utilisateurId) {
+    public void validerEtablissement(Utilisateur auteur, Long utilisateurId) {
         ProfilEtablissement profil = etablissementDe(utilisateurId);
         profil.setStatutValidation(StatutValidation.VALIDE);
         profilEtablissementRepository.save(profil);
+        journal.noter(ActionSecurite.ETABLISSEMENT_VALIDE, auteur.getEmail(), profil.getNomEtablissement());
         notificationService.creer(profil.getUtilisateur(),
                 "Bienvenue ! Votre établissement est validé. Commencez par saisir votre stock de sang.",
                 TypeNotification.INFO, "/etablissement/stock");
     }
 
     @Transactional
-    public void rejeterEtablissement(Long utilisateurId) {
+    public void rejeterEtablissement(Utilisateur auteur, Long utilisateurId) {
         ProfilEtablissement profil = etablissementDe(utilisateurId);
         if (profil.getStatutValidation() == StatutValidation.VALIDE) {
             throw new RegleMetierException("Cet établissement est déjà validé. Suspendez son compte si nécessaire.");
         }
         profil.setStatutValidation(StatutValidation.REJETE);
         profilEtablissementRepository.save(profil);
+        journal.noter(ActionSecurite.ETABLISSEMENT_REFUSE, auteur.getEmail(), profil.getNomEtablissement());
     }
 
     @Transactional
-    public void desactiverUtilisateur(Long utilisateurId) {
-        changerSuspension(utilisateurId, true);
+    public void desactiverUtilisateur(Utilisateur auteur, Long utilisateurId) {
+        changerSuspension(auteur, utilisateurId, true);
     }
 
     @Transactional
-    public void reactiverUtilisateur(Long utilisateurId) {
-        changerSuspension(utilisateurId, false);
+    public void reactiverUtilisateur(Utilisateur auteur, Long utilisateurId) {
+        changerSuspension(auteur, utilisateurId, false);
     }
 
-    private void changerSuspension(Long utilisateurId, boolean suspendu) {
+    private void changerSuspension(Utilisateur auteur, Long utilisateurId, boolean suspendu) {
         Utilisateur utilisateur = utilisateurRepository.findById(utilisateurId)
                 .orElseThrow(() -> new RessourceNonTrouveeException("Utilisateur introuvable"));
         if (utilisateur.getRole() == Role.COORDINATEUR) {
             throw new RegleMetierException("Un compte coordinateur ne peut pas être suspendu");
         }
         utilisateur.setSuspendu(suspendu);
+        if (suspendu) utilisateur.revoquerSessions();
         utilisateurRepository.save(utilisateur);
+        journal.noter(suspendu ? ActionSecurite.COMPTE_SUSPENDU : ActionSecurite.COMPTE_RETABLI, auteur.getEmail(), utilisateur.getEmail());
     }
 
     @Transactional(readOnly = true)
@@ -177,12 +182,13 @@ public class CoordinateurService {
     }
 
     @Transactional
-    public AlerteResponse diffuserAlerte(AlerteRequest req) {
+    public AlerteResponse diffuserAlerte(Utilisateur auteur, AlerteRequest req) {
         List<ProfilDonneur> donneurs = "TOUS".equalsIgnoreCase(req.getGroupeSanguin())
                 ? profilDonneurRepository.findAll()
                 : profilDonneurRepository.findByGroupeSanguinIn(List.of(ProfilService.mapGroupeSanguin(req.getGroupeSanguin())));
         List<ProfilDonneur> actifs = donneurs.stream().filter(d -> d.getUtilisateur().peutSeConnecter()).toList();
         actifs.forEach(d -> notificationService.creer(d.getUtilisateur(), req.getMessage().trim(), TypeNotification.ALERTE_GENERALE));
+        journal.noter(ActionSecurite.ALERTE_DIFFUSEE, auteur.getEmail(), actifs.size() + " donneur(s)");
         return new AlerteResponse(actifs.size());
     }
 }

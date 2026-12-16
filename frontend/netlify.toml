@@ -3,7 +3,21 @@ base = "frontend"
 command = "npm run build"
 publish = "dist/blood-zone-frontend/browser"
 
+[build.environment]
+NODE_VERSION = "22"
+
 [[redirects]]
 from = "/*"
 to = "/index.html"
 status = 200
+
+# Si l'adresse du backend change, la modifier aussi dans connect-src
+[[headers]]
+for = "/*"
+  [headers.values]
+  Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://bloodzone.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Strict-Transport-Security = "max-age=31536000"
+  X-Content-Type-Options = "nosniff"
+  X-Frame-Options = "DENY"
+  Referrer-Policy = "strict-origin-when-cross-origin"
+  Permissions-Policy = "camera=(), microphone=(), geolocation=()"

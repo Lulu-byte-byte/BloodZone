@@ -23,7 +23,7 @@ Ces valeurs doivent être validées par la banque de sang partenaire avant tout 
 
 ## Technique
 
-Spring Boot 3.3 (Java 17), PostgreSQL, JWT et connexion Google, Angular 18.
+Spring Boot 3.3 (Java 17), PostgreSQL, JWT et connexion Google, Angular 21 (Node 22).
 
 ## Démarrer en local
 
@@ -52,6 +52,14 @@ cd frontend && npm install && npm start  # http://localhost:4200
 L'adresse du backend utilisée par le frontend est dans `frontend/src/environments/environment.prod.ts`.
 
 Au premier démarrage, Hibernate ajoute les nouvelles colonnes et `migration-v2.sql` assouplit les anciennes contraintes de statut. Sauvegardez la base avant.
+
+## Sécurité
+
+- 5 mots de passe faux bloquent le visiteur 15 minutes. Le compteur est en mémoire : avec plusieurs instances, il faudra le partager.
+- Le coordinateur se connecte avec son mot de passe **et** un code reçu par email. Avec `EMAIL_MODE=journal`, le code apparaît dans les journaux du serveur.
+- Changer son mot de passe, être suspendu ou « Déconnecter tous mes appareils » annule les sessions ouvertes.
+- Les actions sensibles sont visibles par le coordinateur dans « Comptes », sous « Journal de sécurité ».
+- Swagger est désactivé en production. Les en-têtes du frontend sont dans `netlify.toml` et `nginx.conf` : si l'adresse du backend change, modifiez aussi `connect-src`.
 
 ## Tests
 

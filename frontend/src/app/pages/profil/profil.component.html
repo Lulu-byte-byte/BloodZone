@@ -49,6 +49,6 @@
       }
       <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}</button>
     </form>
-    <div><button type="button" class="lien" (click)="auth.deconnecter()">Se déconnecter</button></div>
+    <div class="actions"><button type="button" class="lien" (click)="auth.deconnecter()">Se déconnecter</button><button type="button" class="lien" (click)="partout()">Déconnecter tous mes appareils</button></div>
   </div>
 } @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }

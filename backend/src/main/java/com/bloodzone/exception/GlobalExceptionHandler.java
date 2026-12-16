@@ -28,6 +28,11 @@ public class GlobalExceptionHandler {
         return construire(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
+    @ExceptionHandler(TropDeTentativesException.class)
+    public ResponseEntity<ErreurReponse> gererTropDeTentatives(TropDeTentativesException ex) {
+        return construire(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
     @ExceptionHandler(RessourceNonTrouveeException.class)
     public ResponseEntity<ErreurReponse> gererRessourceNonTrouvee(RessourceNonTrouveeException ex) {
         return construire(HttpStatus.NOT_FOUND, ex.getMessage());

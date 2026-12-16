@@ -1,5 +1,6 @@
 package com.bloodzone.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import com.bloodzone.dto.auth.*;
 import com.bloodzone.service.AuthService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,8 +33,8 @@ public class AuthController {
     }
 
     @PostMapping("/connexion")
-    public ResponseEntity<AuthResponse> connexion(@Valid @RequestBody ConnexionRequest req) {
-        return ResponseEntity.ok(authService.connecter(req));
+    public ResponseEntity<AuthResponse> connexion(@Valid @RequestBody ConnexionRequest req, HttpServletRequest requete) {
+        return ResponseEntity.ok(authService.connecter(req, requete.getRemoteAddr()));
     }
 
     @PostMapping("/deconnexion")

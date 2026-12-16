@@ -14,9 +14,11 @@ export class ConnexionComponent implements OnInit {
   auth = inject(AuthService);
   formulaire = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    motDePasse: ['', Validators.required]
+    motDePasse: ['', Validators.required],
+    code: ''
   });
   private route = inject(ActivatedRoute);
+  codeDemande = signal(false);
   envoi = signal(false);
   info = signal<string | null>(null);
   erreur = signal<string | null>(null);
@@ -39,7 +41,12 @@ export class ConnexionComponent implements OnInit {
     this.envoi.set(true);
     this.erreur.set(null);
     this.auth.connecter(this.formulaire.getRawValue()).subscribe({
-      next: () => this.auth.ouvrirEspace(),
+      next: (u) => {
+        if (!u.codeRequis) return this.auth.ouvrirEspace();
+        this.envoi.set(false);
+        this.codeDemande.set(true);
+        this.info.set('Un code vient d\'être envoyé à votre adresse email.');
+      },
       error: (e) => {
         this.envoi.set(false);
         this.erreur.set(messageErreur(e));

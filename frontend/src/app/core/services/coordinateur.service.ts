@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DemandeUrgente, TableauDeBordCoordinateur, UtilisateurAdmin } from '../models/modeles';
+import { DemandeUrgente, EvenementSecurite, TableauDeBordCoordinateur, UtilisateurAdmin } from '../models/modeles';
 
 @Injectable({ providedIn: 'root' })
 export class CoordinateurService {
@@ -23,6 +23,10 @@ export class CoordinateurService {
 
   changerAcces(id: number, action: 'desactiver' | 'reactiver'): Observable<void> {
     return this.http.put<void>(`${this.base}/utilisateurs/${id}/${action}`, {});
+  }
+
+  journal(): Observable<EvenementSecurite[]> {
+    return this.http.get<EvenementSecurite[]>(`${this.base}/journal`);
   }
 
   demandes(): Observable<DemandeUrgente[]> {
