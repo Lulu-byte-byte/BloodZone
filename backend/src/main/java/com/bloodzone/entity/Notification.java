@@ -32,6 +32,10 @@ public class Notification {
     @Column(nullable = false)
     private TypeNotification type;
 
+    /** Page de l'application à ouvrir, par exemple /donneur/rendez-vous. */
+    @Column(name = "lien")
+    private String lien;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean lue = false;

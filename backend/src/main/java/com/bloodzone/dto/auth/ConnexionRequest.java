@@ -15,4 +15,7 @@ public class ConnexionRequest {
 
     @NotBlank(message = "Le mot de passe est obligatoire")
     private String motDePasse;
+
+    /** Second facteur, demandé aux coordinateurs. */
+    private String code;
 }

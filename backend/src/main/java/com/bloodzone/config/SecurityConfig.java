@@ -1,5 +1,8 @@
 package com.bloodzone.config;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import com.bloodzone.security.JwtAuthFilter;
 import com.bloodzone.security.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
@@ -35,8 +38,9 @@ public class SecurityConfig {
     @Value("${app.cors.origines-autorisees}")
     private String origines;
 
+    /** static : utilisé par AuthService, lui-même nécessaire à cette configuration. */
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    public static PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -47,8 +51,7 @@ public class SecurityConfig {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(utilisateurDetailsService);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(utilisateurDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }
@@ -61,16 +64,23 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                    "/api/auth/**",
+                    "/api/auth/**", "/api/public/**",
                     "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html",
-                    "/h2-console/**", "/oauth2/**"
+                    "/oauth2/**"
                 ).permitAll()
                 .requestMatchers("/api/donneur/**").hasRole("DONNEUR")
                 .requestMatchers("/api/etablissement/**").hasRole("ETABLISSEMENT")
                 .requestMatchers("/api/coordinateur/**").hasRole("COORDINATEUR")
                 .anyRequest().authenticated()
             )
-            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+            // Sans cela, une session expirée renvoyait vers Google au lieu d'un 401 que le frontend sait traiter
+            .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
+                // 403 direct : passer par la page d'erreur le transformait en 401, et le frontend déconnectait l'utilisateur
+                .accessDeniedHandler((requete, reponse, refus) -> reponse.setStatus(HttpStatus.FORBIDDEN.value())))
+            .headers(headers -> headers
+                .frameOptions(frame -> frame.deny())
+                .contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'none'; base-uri 'none'; object-src 'none'")))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
             .oauth2Login(oauth2 -> oauth2

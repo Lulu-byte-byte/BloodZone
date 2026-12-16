@@ -1,0 +1,20 @@
+@if (donnees(); as d) {
+  <div class="page">
+    <div class="intro"><h1>{{ titre() }}</h1>
+      @if (d.etablissementsEnAttente) { <p><a routerLink="/coordinateur/utilisateurs"><b class="rouge">{{ d.etablissementsEnAttente > 1 ? d.etablissementsEnAttente + ' établissements attendent' : '1 établissement attend' }} votre vérification</b></a></p> }
+    </div>
+    <dl class="faits">
+      <div><dt>des poches demandées ont été trouvées</dt><dd>{{ d.tauxCouverture === null ? '–' : d.tauxCouverture + ' %' }}</dd></div>
+      <div><dt>en général avant le premier donneur inscrit</dt><dd>{{ d.delaiMedianPremierDonneur === null ? '–' : duree(d.delaiMedianPremierDonneur) }}</dd></div>
+      <div><dt>rendez-vous venus d'un lien partagé</dt><dd>{{ d.donneursViaPartage }}</dd></div>
+      <div><dt>dons depuis janvier</dt><dd>{{ d.totalDonsReseau }}</dd></div>
+    </dl>
+    <section class="bloc"><h2>Donneurs et réserves par groupe</h2>
+      <div class="defile"><table><thead><tr><th>Groupe</th><th class="nombre">Donneurs</th><th class="nombre">Poches en réserve</th></tr></thead><tbody>
+        @for (g of groupes; track g) { <tr><td class="groupe">{{ g }}</td><td class="nombre">{{ d.repartitionParGroupeSanguin[g] }}</td><td class="nombre" [class.rouge]="!d.stockParGroupeSanguin[g]"><b>{{ d.stockParGroupeSanguin[g] }}</b></td></tr> }
+      </tbody></table></div>
+      <p>Donneurs actifs : {{ d.totalDonneurs }}, dont {{ d.donneursEligibles }} en mesure de donner aujourd'hui. Établissements vérifiés : {{ d.totalEtablissementsActifs }}.</p>
+    </section>
+    <section class="bloc"><h2>Dons par mois</h2><bz-barres-mois class="barres" [points]="d.donsParMois" /></section>
+  </div>
+} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }

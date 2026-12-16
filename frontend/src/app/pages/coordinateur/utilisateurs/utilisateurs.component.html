@@ -1,69 +1,39 @@
-<div class="bz-en-tete-page">
-  <h1>Utilisateurs</h1>
-  <p>Validez les établissements en attente et gérez l'ensemble des comptes du réseau.</p>
+<div class="page">
+  <h1>Comptes</h1>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  @if (utilisateurs()) {
+    @if (enAttente().length) {
+      <section class="bloc"><h2>À vérifier</h2><p>Appelez l'établissement avant de l'accepter : c'est ce qui rend les demandes fiables.</p>
+        <ul class="liste">
+          @for (u of enAttente(); track u.id) {
+            <li><div><h3>{{ u.nomEtablissement }}</h3><p>{{ u.ville }}. Responsable : {{ u.nom }}, {{ u.email }}</p>@if (u.telephone) { <p><a [href]="'tel:' + u.telephone">{{ u.telephone }}</a></p> }</div>
+            <div class="actions"><button type="button" class="btn btn--ok btn--mini" (click)="decider(u, 'valider')">Accepter</button><button type="button" class="lien" (click)="decider(u, 'rejeter')">Refuser</button></div></li>
+          }
+        </ul>
+      </section>
+    }
+    <section class="bloc">
+      <div class="filtres">
+        <div class="choix" role="group" aria-label="Filtrer les comptes">
+          @for (f of filtres; track f.valeur) { <button type="button" [attr.aria-pressed]="filtre() === f.valeur" (click)="filtre.set(f.valeur)">{{ f.libelle }}</button> }
+        </div>
+        <div class="champ"><label class="sr" for="r">Rechercher</label><input id="r" type="search" placeholder="Nom, email ou ville" (input)="recherche.set($any($event.target).value)"></div>
+      </div>
+      <table class="fiches"><thead><tr><th>Nom</th><th>Ville</th><th>Dernière connexion</th><th>État</th><th><span class="sr">Action</span></th></tr></thead><tbody>
+        @for (u of visibles(); track u.id) {
+          <tr><td class="pleine"><b>{{ u.nomEtablissement ?? u.nom }}</b><br><span class="petit">{{ u.email }}</span></td><td>{{ u.ville }}</td><td>{{ u.derniereConnexion ? (u.derniereConnexion | date: 'd MMM y') : 'Jamais' }}</td>
+          <td><span class="etat" [class.rouge]="u.suspendu" [class.bleu]="etat(u) === 'Actif'" [class.etat--plein]="etat(u) === 'Actif'">{{ etat(u) }}</span></td>
+          <td>@if (u.role !== 'COORDINATEUR') { <button type="button" class="lien" (click)="u.suspendu ? changer(u, 'reactiver') : aSuspendre.set(u)">{{ u.suspendu ? 'Rétablir' : 'Suspendre' }}</button> }</td></tr>
+        } @empty { <tr><td colspan="5">Aucun compte ne correspond.</td></tr> }
+      </tbody></table>
+    </section>
+    @if (journal().length) {
+      <section class="bloc"><h2>Journal de sécurité</h2>
+        <table class="fiches"><thead><tr><th>Date</th><th>Action</th><th>Par</th><th>Concerne</th></tr></thead><tbody>
+          @for (e of journal(); track e.id) { <tr><td>{{ e.date | date: "d MMM 'à' H'h'mm" }}</td><td [class.rouge]="e.action === 'CONNEXION_BLOQUEE'"><b>{{ libelles[e.action] }}</b></td><td>{{ e.auteur }}</td><td>{{ e.cible }}</td></tr> }
+        </tbody></table>
+      </section>
+    }
+  } @else if (!erreur()) { <p role="status">Chargement…</p> }
 </div>
-
-<div class="bz-filtres-role">
-  <button [class.bz-filtre-actif]="filtreRole() === 'TOUS'" (click)="filtreRole.set('TOUS')">Tous</button>
-  <button [class.bz-filtre-actif]="filtreRole() === 'DONNEUR'" (click)="filtreRole.set('DONNEUR')">Donneurs</button>
-  <button [class.bz-filtre-actif]="filtreRole() === 'ETABLISSEMENT'" (click)="filtreRole.set('ETABLISSEMENT')">Établissements</button>
-</div>
-
-@if (chargement()) {
-  <p>Chargement…</p>
-} @else {
-  <div class="bz-carte">
-    <table class="bz-table">
-      <thead>
-        <tr>
-          <th>Nom</th>
-          <th>Email</th>
-          <th>Rôle</th>
-          <th>Statut</th>
-          <th>Établissement</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (u of utilisateursFiltres; track u.id) {
-          <tr>
-            <td>{{ u.nom }}</td>
-            <td>{{ u.email }}</td>
-            <td>{{ u.role }}</td>
-            <td>
-              <span class="bz-badge" [ngClass]="u.compteActif ? 'bz-badge--sarcelle' : 'bz-badge--gris'">
-                {{ u.compteActif ? 'Actif' : 'Inactif' }}
-              </span>
-            </td>
-            <td>
-              @if (u.statutValidationEtablissement) {
-                <span class="bz-badge"
-                  [ngClass]="u.statutValidationEtablissement === 'VALIDE' ? 'bz-badge--sarcelle' : u.statutValidationEtablissement === 'REJETE' ? 'bz-badge--rouge' : 'bz-badge--ambre'">
-                  {{ u.statutValidationEtablissement }}
-                </span>
-              } @else { <span>—</span> }
-            </td>
-            <td class="bz-actions-table">
-              @if (u.statutValidationEtablissement === 'EN_ATTENTE') {
-                <button class="bz-bouton bz-bouton--sarcelle" (click)="valider(u.id)">Valider</button>
-                <button class="bz-bouton bz-bouton--fantome" (click)="rejeter(u.id)">Rejeter</button>
-              }
-              @if (u.compteActif && u.role !== 'COORDINATEUR') {
-                <button class="bz-bouton bz-bouton--danger" (click)="demanderDesactivation(u.id)">Désactiver</button>
-              }
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
-
-<bz-confirm-dialog
-  [ouvert]="idADesactiver() !== null"
-  titre="Désactiver ce compte ?"
-  message="L'utilisateur ne pourra plus se connecter tant que son compte reste désactivé."
-  texteConfirmer="Désactiver"
-  (confirmer)="confirmerDesactivation()"
-  (annuler)="idADesactiver.set(null)">
-</bz-confirm-dialog>
+<bz-confirm-dialog [ouvert]="!!aSuspendre()" titre="Suspendre ce compte ?" [message]="(aSuspendre()?.nomEtablissement ?? aSuspendre()?.nom) + ' sera déconnecté tout de suite. Vous pourrez rétablir son accès.'" texteConfirmer="Suspendre" (confirmer)="changer(aSuspendre()!, 'desactiver')" (annuler)="aSuspendre.set(null)" />

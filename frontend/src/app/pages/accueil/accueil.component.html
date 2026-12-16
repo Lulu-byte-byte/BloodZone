@@ -1,57 +1,79 @@
-<div class="bz-accueil">
-  <header class="bz-entete">
-    <div class="bz-marque">
-      <span class="bz-goutte"></span>
-      <span>BloodZone</span>
-    </div>
-    <nav class="bz-entete-liens">
-      <a routerLink="/connexion">Connexion</a>
-      <a routerLink="/inscription" class="bz-bouton bz-bouton--principal">S'inscrire</a>
-    </nav>
-  </header>
+<header class="public-tete">
+  <a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a>
+  <nav class="actions">
+    @if (auth.estConnecte()) {
+      <a class="btn btn--mini" [routerLink]="auth.accueilEspace()">Mon espace</a>
+    } @else {
+      <a routerLink="/connexion" class="lien-tete">Connexion</a>
+      <a class="btn btn--mini" routerLink="/inscription">S'inscrire</a>
+    }
+  </nav>
+</header>
 
-  <section class="bz-heros">
-    <div class="bz-heros-texte">
-      <span class="bz-badge bz-badge--rouge">Réseau de don de sang</span>
-      <h1>Chaque groupe sanguin compte. Chaque don sauve une vie.</h1>
-      <p>BloodZone connecte les donneurs, les hôpitaux et les banques de sang pour que jamais un besoin urgent ne reste sans réponse.</p>
-      <div class="bz-heros-actions">
-        <a routerLink="/inscription" class="bz-bouton bz-bouton--principal">Devenir donneur</a>
-        <a routerLink="/inscription" class="bz-bouton bz-bouton--sarcelle">Inscrire mon établissement</a>
-      </div>
+<main>
+  <section class="ouverture">
+    <div class="texte">
+      <h1>Votre proche a besoin de sang. Ne cherchez plus seul.</h1>
+      <p>L'hôpital vérifie la demande. Vous partagez un lien. Chacun voit combien de donneurs il manque, et la recherche s'arrête quand le compte est bon.</p>
+      <form class="code" (submit)="ouvrir($event, champ.value)">
+        <label for="code">Vous avez reçu un code de demande&nbsp;?</label>
+        <div>
+          <input #champ id="code" autocomplete="off" autocapitalize="characters" placeholder="Code à 10 caractères">
+          <button class="btn btn--agir">Voir la demande</button>
+        </div>
+      </form>
     </div>
-    <div class="bz-heros-carte">
-      <div class="bz-mini-carte bz-mini-carte--1">
-        <div class="bz-mini-valeur">O-</div>
-        <div class="bz-mini-libelle">Donneur universel</div>
-      </div>
-      <div class="bz-mini-carte bz-mini-carte--2">
-        <div class="bz-mini-valeur">90 jours</div>
-        <div class="bz-mini-libelle">Délai entre deux dons</div>
-      </div>
-      <div class="bz-mini-carte bz-mini-carte--3">
-        <div class="bz-mini-valeur">3 vies</div>
-        <div class="bz-mini-libelle">Sauvées par don, en moyenne</div>
-      </div>
-    </div>
+    <figure>
+      <bz-gouttes [total]="3" [recueillies]="1" [attendus]="1" [taille]="78" [legende]="false" />
+      <figcaption>
+        <span><b class="bleu">Pleine</b> : le don est fait</span>
+        <span><b class="bleu">Contour</b> : un donneur est attendu</span>
+        <span><b class="rouge">Pointillés</b> : il manque quelqu'un</span>
+      </figcaption>
+    </figure>
   </section>
 
-  <section class="bz-roles">
-    <div class="bz-carte bz-role-carte bz-role-carte--rouge">
-      <h3>Donneur</h3>
-      <p>Renseignez votre groupe sanguin, consultez les demandes urgentes qui vous concernent et prenez rendez-vous en quelques clics.</p>
+  @if (stats(); as s) {
+    @if (s.donneurs > 0 || s.etablissements > 0) {
+      <section class="reseau" aria-label="Le réseau aujourd'hui">
+        <dl class="faits">
+          <div><dt>{{ s.donneurs > 1 ? 'donneurs inscrits' : 'donneur inscrit' }}</dt><dd>{{ s.donneurs | number }}</dd></div>
+          <div><dt>{{ s.etablissements > 1 ? 'établissements vérifiés' : 'établissement vérifié' }}</dt><dd>{{ s.etablissements | number }}</dd></div>
+          <div><dt>{{ s.pochesRecueillies > 1 ? 'poches recueillies' : 'poche recueillie' }}</dt><dd>{{ s.pochesRecueillies | number }}</dd></div>
+          <div><dt>{{ s.demandesOuvertes > 1 ? 'demandes en cours' : 'demande en cours' }}</dt><dd [class.rouge]="s.demandesOuvertes">{{ s.demandesOuvertes | number }}</dd></div>
+        </dl>
+      </section>
+    }
+  }
+
+  <section class="qui">
+    <div>
+      <h2>Qui peut donner à qui&nbsp;?</h2>
+      <p>Choisissez votre groupe. La banque de sang refait toujours le test avant une transfusion.</p>
+      <div class="choix" role="group" aria-label="Votre groupe sanguin">
+        @for (g of groupes; track g) {
+          <button type="button" [attr.aria-pressed]="groupe() === g" (click)="groupe.set(g)">{{ g }}</button>
+        }
+      </div>
     </div>
-    <div class="bz-carte bz-role-carte bz-role-carte--sarcelle">
-      <h3>Établissement de santé</h3>
-      <p>Gérez votre stock, publiez des demandes urgentes et organisez vos collectes efficacement.</p>
-    </div>
-    <div class="bz-carte bz-role-carte bz-role-carte--violet">
-      <h3>Coordinateur</h3>
-      <p>Supervisez le réseau, validez les établissements et diffusez des alertes générales.</p>
-    </div>
+    <dl aria-live="polite">
+      <div><dt>{{ groupe() }} peut donner à</dt><dd>{{ donneA().join(', ') }}</dd></div>
+      <div><dt>{{ groupe() }} peut recevoir de</dt><dd>{{ recoitDe().join(', ') }}</dd></div>
+    </dl>
   </section>
 
-  <footer class="bz-pied">
-    <p>© {{ '2026' }} BloodZone — Ensemble, chaque don compte.</p>
-  </footer>
-</div>
+  <section class="demarche">
+    <h2>Si quelqu'un que vous aimez est hospitalisé</h2>
+    <ol>
+      <li><h3>Demandez à l'hôpital d'ouvrir la demande</h3><p>Lui seul peut le faire : c'est ce qui évite les fausses demandes. Le nom du patient n'apparaît jamais.</p></li>
+      <li><h3>Partagez le lien à vos proches</h3><p>Sur WhatsApp, par SMS ou dans votre église, votre tontine, votre quartier. Un seul lien suffit.</p></li>
+      <li><h3>Suivez les réponses</h3><p>Les donneurs choisissent leur heure. Quand plus personne ne manque, le lien le dit à tout le monde.</p></li>
+    </ol>
+    <p class="gratuit"><b>Le don est gratuit.</b> Si quelqu'un vous demande de l'argent contre du sang, prévenez l'hôpital.</p>
+  </section>
+
+  <section class="appels">
+    <div><h2>Vous voulez donner</h2><p>Inscrivez-vous : vous serez prévenu quand un patient proche de chez vous a besoin de votre groupe.</p><a class="btn" routerLink="/inscription">Devenir donneur</a></div>
+    <div><h2>Vous êtes un hôpital</h2><p>Suivez votre stock, publiez une demande et recevez des donneurs à l'heure. Votre compte est vérifié avant l'ouverture.</p><a class="btn" routerLink="/inscription" [queryParams]="{ type: 'etablissement' }">Inscrire mon établissement</a></div>
+  </section>
+</main>

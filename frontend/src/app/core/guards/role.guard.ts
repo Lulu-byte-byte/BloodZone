@@ -6,16 +6,6 @@ import { Role } from '../models/modeles';
 export function roleGuard(roleAutorise: Role): CanActivateFn {
   return () => {
     const auth = inject(AuthService);
-    const router = inject(Router);
-
-    if (!auth.estConnecte()) {
-      router.navigate(['/connexion']);
-      return false;
-    }
-    if (auth.role() !== roleAutorise) {
-      router.navigate(['/profil']);
-      return false;
-    }
-    return true;
+    return auth.role() === roleAutorise || inject(Router).parseUrl(auth.accueilEspace());
   };
 }

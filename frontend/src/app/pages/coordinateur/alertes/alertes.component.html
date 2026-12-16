@@ -1,28 +1,13 @@
-<div class="bz-en-tete-page">
-  <h1>Diffuser une alerte</h1>
-  <p>Envoyez une notification à tous les donneurs d'un groupe sanguin donné, ou à l'ensemble du réseau.</p>
-</div>
-
-@if (succes()) {
-  <div class="bz-alerte bz-alerte--succes">{{ succes() }}</div>
-}
-
-<div class="bz-carte" style="max-width:520px;">
-  <form [formGroup]="formulaire" (ngSubmit)="envoyer()">
-    <div class="bz-champ">
-      <label>Groupe sanguin ciblé</label>
-      <select formControlName="groupeSanguin">
-        @for (g of groupesSanguins; track g) {
-          <option [value]="g">{{ g === 'TOUS' ? 'Tous les groupes' : g }}</option>
-        }
-      </select>
-    </div>
-    <div class="bz-champ">
-      <label>Message</label>
-      <textarea rows="4" formControlName="message" placeholder="Rédigez votre message d'alerte"></textarea>
-    </div>
-    <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="envoiEnCours()">
-      {{ envoiEnCours() ? 'Diffusion…' : 'Diffuser l\'alerte' }}
-    </button>
+<div class="page">
+  <div class="intro"><h1>Prévenir les donneurs</h1><p>Pour une collecte ou une pénurie générale. Pour un patient précis, l'hôpital publie une demande.</p></div>
+  @if (succes()) { <p class="message message--ok" role="status">{{ succes() }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <form class="formulaire" (submit)="envoyer($event)">
+    <fieldset class="choix"><legend>À qui</legend>
+      <button type="button" [attr.aria-pressed]="groupe() === 'TOUS'" (click)="groupe.set('TOUS')">Tous les donneurs</button>
+      @for (g of groupes; track g) { <button type="button" [attr.aria-pressed]="groupe() === g" (click)="groupe.set(g)">{{ g }}</button> }
+    </fieldset>
+    <div class="champ"><label for="m">Message</label><textarea id="m" rows="5" maxlength="500" [value]="message()" (input)="message.set($any($event.target).value)"></textarea><span class="aide">{{ 500 - message().length }} caractères restants</span></div>
+    <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Envoi…' : 'Envoyer' }}</button>
   </form>
 </div>

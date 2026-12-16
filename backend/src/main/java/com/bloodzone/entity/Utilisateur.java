@@ -45,6 +45,14 @@ public class Utilisateur {
     @Builder.Default
     private boolean compteActif = false;
 
+    /** Suspendu par un coordinateur : seul un coordinateur peut lever la suspension. */
+    @Column(name = "suspendu")
+    private Boolean suspendu;
+
+    /** Augmenter ce nombre rend inutilisables tous les jetons déjà émis. */
+    @Column(name = "version_sessions")
+    private Integer versionSessions;
+
     @Column(name = "date_creation", nullable = false)
     private LocalDateTime dateCreation;
 
@@ -64,4 +72,20 @@ public class Utilisateur {
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Notification> notifications = new ArrayList<>();
+
+    public boolean estSuspendu() {
+        return Boolean.TRUE.equals(suspendu);
+    }
+
+    public int versionDesSessions() {
+        return versionSessions == null ? 0 : versionSessions;
+    }
+
+    public void revoquerSessions() {
+        versionSessions = versionDesSessions() + 1;
+    }
+
+    public boolean peutSeConnecter() {
+        return compteActif && !estSuspendu();
+    }
 }

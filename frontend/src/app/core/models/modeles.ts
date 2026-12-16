@@ -5,6 +5,7 @@ export interface Utilisateur {
   email: string;
   role: Role;
   token: string;
+  codeRequis?: boolean;
 }
 
 export interface InscriptionRequest {
@@ -22,6 +23,15 @@ export interface InscriptionRequest {
 export interface ConnexionRequest {
   email: string;
   motDePasse: string;
+  code?: string;
+}
+
+export interface EvenementSecurite {
+  id: number;
+  date: string;
+  action: string;
+  auteur: string;
+  cible: string | null;
 }
 
 export interface ProfilResponse {
@@ -32,78 +42,180 @@ export interface ProfilResponse {
   methodeConnexion: string;
   dateCreation: string;
   derniereConnexion: string | null;
-  groupeSanguin?: string;
-  dateNaissance?: string;
-  ville?: string;
-  telephone?: string;
-  dateDernierDon?: string;
-  nomEtablissement?: string;
-  typeEtablissement?: string;
-  adresse?: string;
-  statutValidation?: string;
+  photoMiseAJour: string | null;
+  groupeSanguin: string | null;
+  groupeVerifie: boolean;
+  alertesEmail: boolean;
+  dateNaissance: string | null;
+  dateDernierDon: string | null;
+  ville: string | null;
+  telephone: string | null;
+  nomEtablissement: string | null;
+  typeEtablissement: string | null;
+  adresse: string | null;
+  statutValidation: string | null;
 }
 
-export interface TableauDeBordDonneur {
-  totalDons: number;
-  eligibleMaintenant: boolean;
-  prochaineDateEligibilite: string | null;
-  viesSauvees: number;
-  demandesUrgentesActives: number;
-  groupeSanguin: string | null;
-}
+export type Urgence = 'ELEVEE' | 'MOYENNE' | 'FAIBLE';
 
 export interface DemandeUrgente {
   id: number;
   groupeSanguinRecherche: string;
+  groupesCompatibles: string[];
   quantiteNecessaire: number;
-  niveauUrgence: 'ELEVEE' | 'MOYENNE' | 'FAIBLE';
-  description: string;
+  donneursAttendus: number;
+  pochesRecueillies: number;
+  donneursManquants: number;
+  niveauUrgence: Urgence;
+  description: string | null;
   dateCreation: string;
   dateLimite: string;
+  dateCloture: string | null;
+  motifCloture: 'COMPLETE' | 'EXPIREE' | 'ETABLISSEMENT' | null;
   statut: 'OUVERTE' | 'CLOTUREE';
+  codePartage: string | null;
   nomEtablissement: string;
-  villeEtablissement: string;
+  villeEtablissement: string | null;
+  adresseEtablissement: string | null;
+  telephoneEtablissement: string | null;
   profilEtablissementId: number;
 }
+
+export interface DemandePublique {
+  id: number;
+  etablissementId: number;
+  code: string;
+  groupeSanguinRecherche: string;
+  groupesCompatibles: string[];
+  quantiteNecessaire: number;
+  donneursAttendus: number;
+  pochesRecueillies: number;
+  donneursManquants: number;
+  niveauUrgence: Urgence;
+  ouverte: boolean;
+  dateCreation: string;
+  dateLimite: string;
+  nomEtablissement: string;
+  villeEtablissement: string | null;
+  adresseEtablissement: string | null;
+  telephoneEtablissement: string | null;
+}
+
+export interface StatistiquesPubliques {
+  donneurs: number;
+  etablissements: number;
+  pochesRecueillies: number;
+  demandesOuvertes: number;
+}
+
+export interface NotificationApp {
+  id: number;
+  message: string;
+  type: string;
+  lien: string | null;
+  lue: boolean;
+  dateEnvoi: string;
+}
+
+export interface Etablissement {
+  id: number;
+  nom: string;
+  type: 'HOPITAL' | 'BANQUE_DE_SANG';
+  ville: string | null;
+  adresse: string | null;
+  telephone: string | null;
+}
+
+export interface Creneau {
+  heure: string;
+  placesRestantes: number;
+}
+
+export type StatutRendezVous = 'PLANIFIE' | 'CONFIRME' | 'EFFECTUE' | 'ANNULE' | 'ABSENT';
 
 export interface RendezVous {
   id: number;
   nomDonneur: string;
+  telephoneDonneur: string | null;
+  groupeSanguin: string | null;
+  groupeVerifie: boolean;
+  profilEtablissementId: number;
   nomEtablissement: string;
+  adresseEtablissement: string | null;
+  villeEtablissement: string | null;
+  demandeUrgenteId: number | null;
+  groupeDemande: string | null;
   dateRendezVous: string;
   creneauHoraire: string;
-  statut: 'PLANIFIE' | 'CONFIRME' | 'EFFECTUE' | 'ANNULE';
+  statut: StatutRendezVous;
 }
 
 export interface Don {
   id: number;
   dateDon: string;
+  dateAnalyse: string | null;
   quantiteMl: number;
   groupeSanguin: string;
-  statutValidation: string;
+  statutValidation: 'EN_ANALYSE' | 'VALIDE' | 'INVALIDE';
   nomEtablissement: string;
+  nomDonneur: string;
+}
+
+export interface PointMensuel {
+  mois: string;
+  valeur: number;
+}
+
+export interface TableauDeBordDonneur {
+  totalDons: number;
+  pochesValidees: number;
+  pochesEnAnalyse: number;
+  dateDernierDon: string | null;
+  eligibleMaintenant: boolean;
+  prochaineDateEligibilite: string | null;
+  motifIneligibilite: string | null;
+  demandesUrgentesActives: number;
+  groupeSanguin: string | null;
+  groupeVerifie: boolean;
+  receveursCompatibles: string[];
+  prochainRendezVous: RendezVous | null;
+}
+
+export interface StockSang {
+  id: number | null;
+  groupeSanguin: string;
+  quantitePoches: number;
+  dateMiseAJour: string | null;
 }
 
 export interface TableauDeBordEtablissement {
   stocks: StockSang[];
+  stockTotal: number;
+  groupesEnRupture: string[];
   demandesUrgentesActives: number;
+  rendezVousAujourdhui: number;
   rendezVousSemaine: number;
+  rendezVousAConfirmer: number;
+  donsEnAnalyse: number;
   donsCollectesMois: number;
-}
-
-export interface StockSang {
-  id: number;
-  groupeSanguin: string;
-  quantitePoches: number;
-  dateMiseAJour: string;
+  donsCollectesMoisPrecedent: number;
+  tauxPresence: number | null;
+  donsParMois: PointMensuel[];
 }
 
 export interface TableauDeBordCoordinateur {
   totalDonneurs: number;
+  donneursEligibles: number;
   totalEtablissementsActifs: number;
+  etablissementsEnAttente: number;
   totalDonsReseau: number;
   demandesUrgentesOuvertes: number;
+  tauxCouverture: number | null;
+  delaiMedianPremierDonneur: number | null;
+  donneursViaPartage: number;
   repartitionParGroupeSanguin: Record<string, number>;
+  stockParGroupeSanguin: Record<string, number>;
+  donsParMois: PointMensuel[];
 }
 
 export interface UtilisateurAdmin {
@@ -112,9 +224,21 @@ export interface UtilisateurAdmin {
   email: string;
   role: Role;
   compteActif: boolean;
+  suspendu: boolean;
   methodeConnexion: string;
   dateCreation: string;
-  statutValidationEtablissement: string | null;
+  derniereConnexion: string | null;
+  statutValidationEtablissement: 'EN_ATTENTE' | 'VALIDE' | 'REJETE' | null;
+  nomEtablissement: string | null;
+  ville: string | null;
+  telephone: string | null;
 }
 
 export const GROUPES_SANGUINS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+/** Principales villes du Cameroun, proposées à la saisie ; toute autre ville reste possible. */
+export const VILLES = [
+  'Bafang', 'Bafia', 'Bafoussam', 'Bamenda', 'Batouri', 'Bertoua', 'Buea', 'Douala', 'Dschang', 'Ebolowa', 'Edéa',
+  'Foumban', 'Garoua', 'Guider', 'Kousséri', 'Kribi', 'Kumba', 'Kumbo', 'Limbe', 'Loum', 'Maroua', 'Mbalmayo', 'Mbouda',
+  'Meiganga', 'Ngaoundéré', 'Nkongsamba', 'Sangmélima', 'Tiko', 'Yagoua', 'Yaoundé'
+];

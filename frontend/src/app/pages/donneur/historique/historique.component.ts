@@ -1,25 +1,21 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { DonneurService } from '../../../core/services/donneur.service';
+import { DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Don } from '../../../core/models/modeles';
+import { messageErreur } from '../../../core/outils';
+import { DonneurService } from '../../../core/services/donneur.service';
 
 @Component({
   selector: 'bz-donneur-historique',
   standalone: true,
-  imports: [CommonModule],
-  templateUrl: './historique.component.html',
-  styleUrl: './historique.component.scss'
+  imports: [DatePipe, RouterLink],
+  templateUrl: './historique.component.html'
 })
-export class HistoriqueComponent implements OnInit {
-  private donneurService = inject(DonneurService);
+export class HistoriqueComponent {
+  dons = signal<Don[] | null>(null);
+  erreur = signal<string | null>(null);
 
-  dons = signal<Don[]>([]);
-  chargement = signal(true);
-
-  ngOnInit() {
-    this.donneurService.historiqueDons().subscribe((d) => {
-      this.dons.set(d);
-      this.chargement.set(false);
-    });
+  constructor() {
+    inject(DonneurService).dons().subscribe({ next: (l) => this.dons.set(l), error: (e) => this.erreur.set(messageErreur(e)) });
   }
 }

@@ -1,5 +1,8 @@
 package com.bloodzone.entity.enums;
 
 public enum TypeEmail {
-    ACTIVATION
+    ACTIVATION,
+    MOT_DE_PASSE,
+    CONNEXION,
+    DEMANDE_URGENTE
 }

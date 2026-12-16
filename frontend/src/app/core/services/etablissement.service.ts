@@ -1,13 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DemandeUrgente, RendezVous, StockSang, TableauDeBordEtablissement } from '../models/modeles';
+import { DemandeUrgente, Don, RendezVous, StockSang, TableauDeBordEtablissement } from '../models/modeles';
 
 @Injectable({ providedIn: 'root' })
 export class EtablissementService {
+  private http = inject(HttpClient);
   private base = `${environment.apiUrl}/etablissement`;
-  constructor(private http: HttpClient) {}
 
   tableauDeBord(): Observable<TableauDeBordEtablissement> {
     return this.http.get<TableauDeBordEtablissement>(`${this.base}/tableau-de-bord`);
@@ -18,16 +18,17 @@ export class EtablissementService {
   }
 
   mettreAJourStock(groupeSanguin: string, quantitePoches: number): Observable<StockSang> {
-    const groupeEncode = encodeURIComponent(groupeSanguin);
-    return this.http.put<StockSang>(`${this.base}/stock/${groupeEncode}`, { quantitePoches });
+    return this.http.put<StockSang>(`${this.base}/stock/${encodeURIComponent(groupeSanguin)}`, { quantitePoches });
   }
 
-  mesDemandes(): Observable<DemandeUrgente[]> {
+  demandes(): Observable<DemandeUrgente[]> {
     return this.http.get<DemandeUrgente[]>(`${this.base}/demandes-urgentes`);
   }
 
-  publierDemande(payload: { groupeSanguinRecherche: string; quantiteNecessaire: number; niveauUrgence: string; description: string; dateLimite: string; }): Observable<DemandeUrgente> {
-    return this.http.post<DemandeUrgente>(`${this.base}/demandes-urgentes`, payload);
+  publierDemande(demande: {
+    groupeSanguinRecherche: string; quantiteNecessaire: number; niveauUrgence: string; description: string; dateLimite: string;
+  }): Observable<DemandeUrgente> {
+    return this.http.post<DemandeUrgente>(`${this.base}/demandes-urgentes`, demande);
   }
 
   cloturerDemande(id: number): Observable<void> {
@@ -38,11 +39,19 @@ export class EtablissementService {
     return this.http.get<RendezVous[]>(`${this.base}/rendez-vous`);
   }
 
-  confirmerRendezVous(id: number, statut: string): Observable<RendezVous> {
+  changerStatut(id: number, statut: 'CONFIRME' | 'ANNULE' | 'ABSENT'): Observable<RendezVous> {
     return this.http.put<RendezVous>(`${this.base}/rendez-vous/${id}/confirmer`, { statut });
   }
 
-  enregistrerDon(rendezVousId: number, quantiteMl: number): Observable<void> {
-    return this.http.post<void>(`${this.base}/dons`, { rendezVousId, quantiteMl });
+  enregistrerDon(rendezVousId: number, quantiteMl: number, groupeTeste: string | null): Observable<Don> {
+    return this.http.post<Don>(`${this.base}/dons`, { rendezVousId, quantiteMl, groupeTeste });
+  }
+
+  dons(): Observable<Don[]> {
+    return this.http.get<Don[]>(`${this.base}/dons`);
+  }
+
+  enregistrerAnalyse(id: number, conforme: boolean): Observable<Don> {
+    return this.http.put<Don>(`${this.base}/dons/${id}/analyse`, { conforme });
   }
 }

@@ -1,92 +1,139 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { Creneau, DemandePublique, Etablissement, RendezVous, TableauDeBordDonneur } from '../../../core/models/modeles';
+import { dansJours, dateIso, heureCourte, messageErreur } from '../../../core/outils';
 import { DonneurService } from '../../../core/services/donneur.service';
-import { RendezVous } from '../../../core/models/modeles';
+import { PublicService } from '../../../core/services/public.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'bz-donneur-rendez-vous',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ConfirmDialogComponent],
+  imports: [DatePipe, RouterLink, ConfirmDialogComponent],
   templateUrl: './rendez-vous.component.html',
   styleUrl: './rendez-vous.component.scss'
 })
 export class RendezVousComponent implements OnInit {
-  private fb = inject(FormBuilder);
-  private donneurService = inject(DonneurService);
+  private service = inject(DonneurService);
+  private publicService = inject(PublicService);
   private route = inject(ActivatedRoute);
 
-  rendezVousAVenir = signal<RendezVous[]>([]);
-  chargement = signal(true);
-  succes = signal<string | null>(null);
+  private listeChargee = signal(false);
+  private demandeConnue = signal(!this.route.snapshot.queryParamMap.has('demande'));
+  /** Les jours proposés dépendent de la demande : rien ne s'affiche avant de la connaître. */
+  charge = computed(() => this.listeChargee() && this.demandeConnue());
+  liste = signal<RendezVous[]>([]);
+  eligibilite = signal<TableauDeBordDonneur | null>(null);
+  etablissements = signal<Etablissement[]>([]);
+  demande = signal<DemandePublique | null>(null);
+  lieu = signal<number | null>(null);
+  jour = signal<string | null>(null);
+  creneaux = signal<Creneau[] | null>(null);
+  creneau = signal<string | null>(null);
+  aAnnuler = signal<RendezVous | null>(null);
+  envoi = signal(false);
   erreur = signal<string | null>(null);
-  envoiEnCours = signal(false);
-  idASupprimer = signal<number | null>(null);
+  succes = signal<string | null>(null);
+  heure = heureCourte;
 
-  formulaire = this.fb.group({
-    profilEtablissementId: [null as number | null, Validators.required],
-    demandeUrgenteId: [null as number | null],
-    dateRendezVous: ['', Validators.required],
-    creneauHoraire: ['', Validators.required]
+  private estAVenir = (r: RendezVous) =>
+    (r.statut === 'PLANIFIE' || r.statut === 'CONFIRME') && r.dateRendezVous >= dateIso(new Date());
+  aVenir = computed(() => this.liste().find(this.estAVenir) ?? null);
+  passes = computed(() => this.liste().filter((r) => !this.estAVenir(r)));
+
+  /** 14 jours proposés, du premier jour possible pour ce donneur à la limite de la demande. */
+  jours = computed(() => {
+    const premier = this.eligibilite()?.prochaineDateEligibilite ?? '';
+    const dernier = this.demande()?.dateLimite.slice(0, 10) ?? '9999';
+    return Array.from({ length: 61 }, (_, i) => dateIso(dansJours(i))).filter((j) => j >= premier && j <= dernier).slice(0, 14);
   });
 
   ngOnInit() {
-    const params = this.route.snapshot.queryParamMap;
-    const etablissementId = params.get('profilEtablissementId');
-    const demandeId = params.get('demandeUrgenteId');
-    if (etablissementId) {
-      this.formulaire.patchValue({
-        profilEtablissementId: Number(etablissementId),
-        demandeUrgenteId: demandeId ? Number(demandeId) : null
+    this.recharger();
+    this.service.etablissements().subscribe({ next: (l) => this.etablissements.set(l), error: () => undefined });
+    const code = this.route.snapshot.queryParamMap.get('demande');
+    if (code) {
+      this.publicService.demande(code).subscribe({
+        next: (d) => {
+          if (d.ouverte && d.donneursManquants) {
+            this.demande.set(d);
+            this.lieu.set(d.etablissementId);
+          } else {
+            this.succes.set('Tous les donneurs de cette demande sont déjà trouvés. Vous pouvez donner pour la réserve.');
+          }
+          this.demandeConnue.set(true);
+        },
+        error: (e) => { this.demandeConnue.set(true); this.erreur.set(messageErreur(e)); }
       });
     }
-    this.charger();
   }
 
-  charger() {
-    this.chargement.set(false);
+  private recharger() {
+    forkJoin([this.service.rendezVous(), this.service.tableauDeBord()]).subscribe({
+      next: ([liste, tableau]) => { this.liste.set(liste); this.eligibilite.set(tableau); this.listeChargee.set(true); },
+      error: (e) => this.erreur.set(messageErreur(e))
+    });
   }
 
-  soumettre() {
-    if (this.formulaire.invalid) {
-      this.formulaire.markAllAsTouched();
-      return;
-    }
+  choisirLieu(id: string) {
+    this.lieu.set(Number(id));
+    this.chargerCreneaux();
+  }
+
+  choisirJour(jour: string) {
+    this.jour.set(jour);
+    this.chargerCreneaux();
+  }
+
+  oublierDemande() {
+    this.demande.set(null);
+  }
+
+  private chargerCreneaux() {
+    this.creneau.set(null);
+    this.creneaux.set(null);
+    const lieu = this.lieu();
+    const jour = this.jour();
+    if (!lieu || !jour) return;
+    this.service.creneaux(lieu, jour).subscribe({
+      // Ignore une réponse arrivée après un changement de jour
+      next: (l) => { if (jour === this.jour() && lieu === this.lieu()) this.creneaux.set(l); },
+      error: (e) => this.erreur.set(messageErreur(e))
+    });
+  }
+
+  reserver() {
+    this.envoi.set(true);
     this.erreur.set(null);
-    this.envoiEnCours.set(true);
-    const v = this.formulaire.getRawValue();
-
-    this.donneurService.prendreRendezVous({
-      profilEtablissementId: v.profilEtablissementId!,
-      demandeUrgenteId: v.demandeUrgenteId ?? undefined,
-      dateRendezVous: v.dateRendezVous!,
-      creneauHoraire: v.creneauHoraire!
+    this.service.prendreRendezVous({
+      profilEtablissementId: this.lieu()!,
+      demandeUrgenteId: this.demande()?.id ?? null,
+      dateRendezVous: this.jour()!,
+      creneauHoraire: this.creneau()!,
+      viaPartage: this.route.snapshot.queryParamMap.has('partage')
     }).subscribe({
-      next: (rdv) => {
-        this.envoiEnCours.set(false);
-        this.succes.set('Votre rendez-vous a bien été enregistré.');
-        this.rendezVousAVenir.update((liste) => [rdv, ...liste]);
-        this.formulaire.reset();
+      next: () => {
+        this.envoi.set(false);
+        this.succes.set("C'est noté. L'établissement va confirmer votre rendez-vous.");
+        this.recharger();
       },
-      error: (err) => {
-        this.envoiEnCours.set(false);
-        this.erreur.set(err?.error?.message ?? 'Impossible de créer ce rendez-vous');
+      error: (e) => {
+        this.envoi.set(false);
+        this.erreur.set(messageErreur(e));
+        this.chargerCreneaux();
       }
     });
   }
 
-  demanderAnnulation(id: number) {
-    this.idASupprimer.set(id);
-  }
-
-  confirmerAnnulation() {
-    const id = this.idASupprimer();
-    if (!id) return;
-    this.donneurService.annulerRendezVous(id).subscribe(() => {
-      this.rendezVousAVenir.update((liste) => liste.filter((r) => r.id !== id));
-      this.idASupprimer.set(null);
+  annuler() {
+    const r = this.aAnnuler();
+    this.aAnnuler.set(null);
+    if (!r) return;
+    this.service.annulerRendezVous(r.id).subscribe({
+      next: () => { this.succes.set('Votre rendez-vous est annulé.'); this.recharger(); },
+      error: (e) => this.erreur.set(messageErreur(e))
     });
   }
 }

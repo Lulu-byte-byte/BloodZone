@@ -1,37 +1,16 @@
-<div class="bz-en-tete-page">
-  <h1>Demandes urgentes du réseau</h1>
-  <p>Toutes les demandes publiées par l'ensemble des établissements, quel que soit leur statut.</p>
-</div>
-
-@if (chargement()) {
-  <p>Chargement…</p>
-} @else if (demandes().length === 0) {
-  <div class="bz-carte"><p>Aucune demande urgente enregistrée pour le moment.</p></div>
-} @else {
-  <div class="bz-carte">
-    <table class="bz-table">
-      <thead>
-        <tr>
-          <th>Établissement</th>
-          <th>Groupe</th>
-          <th>Quantité</th>
-          <th>Urgence</th>
-          <th>Date limite</th>
-          <th>Statut</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (d of demandes(); track d.id) {
-          <tr>
-            <td>{{ d.nomEtablissement }} <span style="color:var(--texte-doux);font-size:12px;">— {{ d.villeEtablissement }}</span></td>
-            <td><span class="bz-badge bz-badge--rouge">{{ d.groupeSanguinRecherche }}</span></td>
-            <td>{{ d.quantiteNecessaire }}</td>
-            <td>{{ d.niveauUrgence }}</td>
-            <td>{{ d.dateLimite | date:'dd/MM/yyyy' }}</td>
-            <td><span class="bz-badge" [ngClass]="d.statut === 'OUVERTE' ? 'bz-badge--sarcelle' : 'bz-badge--gris'">{{ d.statut }}</span></td>
-          </tr>
+<div class="page">
+  <div class="intro"><h1>Demandes du réseau</h1></div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  @if (demandes(); as liste) {
+    @if (liste.length) {
+      <table class="fiches"><thead><tr><th>Groupe</th><th>Établissement</th><th>Avancement</th><th>Limite</th><th>État</th></tr></thead><tbody>
+        @for (d of liste; track d.id) {
+          <tr><td class="groupe">{{ d.groupeSanguinRecherche }}</td><td><b>{{ d.nomEtablissement }}</b>{{ d.villeEtablissement ? ', ' + d.villeEtablissement : '' }}</td>
+          <td class="pleine"><bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="20" /></td>
+          <td>{{ d.dateLimite | date: 'd MMM y' }}</td>
+          <td><span class="etat" [class.rouge]="d.statut === 'OUVERTE'" [class.etat--plein]="d.statut === 'OUVERTE' || d.motifCloture === 'COMPLETE'" [class.bleu]="d.motifCloture === 'COMPLETE'" [class.etat--fin]="d.statut !== 'OUVERTE' && d.motifCloture !== 'COMPLETE'">{{ d.statut === 'OUVERTE' ? 'En cours' : d.motifCloture === 'COMPLETE' ? 'Complète' : d.motifCloture === 'ETABLISSEMENT' ? 'Fermée' : 'Expirée' }}</span></td></tr>
         }
-      </tbody>
-    </table>
-  </div>
-}
+      </tbody></table>
+    } @else { <p class="vide">Aucune demande n'a encore été publiée.</p> }
+  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+</div>

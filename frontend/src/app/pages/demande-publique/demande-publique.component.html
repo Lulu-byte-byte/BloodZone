@@ -1,0 +1,52 @@
+@if (demande(); as d) {
+  <header class="bandeau" [class.close]="!d.ouverte || !d.donneursManquants">
+    <a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a>
+    <div>
+      <h1>
+        @if (d.ouverte && d.donneursManquants) { Un patient a besoin de vous{{ d.villeEtablissement ? ' à ' + d.villeEtablissement : '' }} }
+        @else if (d.ouverte) { Tous les donneurs sont trouvés. Merci. }
+        @else { Cette demande est terminée. Merci. }
+      </h1>
+      <p class="groupe" [attr.aria-label]="'Groupe ' + d.groupeSanguinRecherche">{{ d.groupeSanguinRecherche }}</p>
+    </div>
+  </header>
+  <main class="etroit">
+    <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="46" />
+
+    @if (d.ouverte && d.donneursManquants) {
+      <p class="cle">Les groupes <b>{{ d.groupesCompatibles.join(', ') }}</b> peuvent aider, avant <b>{{ d.dateLimite | date: "EEEE d MMMM 'à' H'h'mm" }}</b>.</p>
+      <div class="bloc">
+        <button type="button" class="btn btn--agir btn--large" (click)="donner(d)">Je peux donner</button>
+        <p class="petit">Vous ne connaissez pas votre groupe ? Venez quand même : il sera testé sur place.</p>
+      </div>
+      <div class="bloc"><h2>Pas vous, mais quelqu'un d'autre&nbsp;?</h2><bz-partage [demande]="d" [code]="d.code" [principal]="false" /></div>
+    } @else {
+      <p>D'autres patients attendent. Inscrivez-vous pour être prévenu quand votre groupe est recherché près de chez vous.</p>
+      <a class="btn btn--agir" routerLink="/inscription">Devenir donneur</a>
+    }
+
+    <section class="bloc lieu">
+      <h2>{{ d.nomEtablissement }}</h2>
+      <p>{{ d.adresseEtablissement }}@if (d.adresseEtablissement && d.villeEtablissement) {, }{{ d.villeEtablissement }}</p>
+      @if (d.telephoneEtablissement) { <p><a [href]="'tel:' + d.telephoneEtablissement">{{ d.telephoneEtablissement }}</a></p> }
+      <p class="bleu"><b>Demande vérifiée</b>, publiée par l'établissement le {{ d.dateCreation | date: "d MMMM 'à' H'h'mm" }}</p>
+    </section>
+
+    <section class="bloc">
+      <h2>Avant de venir</h2>
+      <ul class="conseils">
+        <li>Vous avez entre 18 et 60 ans et vous vous sentez en forme</li>
+        <li>Votre dernier don date d'au moins 90 jours</li>
+        <li>Vous n'êtes ni enceinte ni en train d'allaiter</li>
+        <li>Mangez et buvez bien, apportez une pièce d'identité</li>
+      </ul>
+      <p><b>Le don est gratuit.</b> Personne ne doit vous payer ni vous demander d'argent.</p>
+    </section>
+  </main>
+} @else {
+  <header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
+  <main class="etroit">
+    @if (erreur()) { <h1>Demande introuvable</h1><p>{{ erreur() }}</p><a class="btn" routerLink="/">Retour à l'accueil</a> }
+    @else { <p role="status">Chargement de la demande…</p> }
+  </main>
+}

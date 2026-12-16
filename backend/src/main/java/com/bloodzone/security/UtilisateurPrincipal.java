@@ -37,6 +37,6 @@ public class UtilisateurPrincipal implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return utilisateur.isCompteActif();
+        return utilisateur.peutSeConnecter();
     }
 }

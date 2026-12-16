@@ -1,31 +1,25 @@
-<div class="bz-en-tete-page">
-  <h1>Demandes urgentes</h1>
-  <p>Ces demandes correspondent à votre groupe sanguin et sont actuellement ouvertes.</p>
+<div class="page">
+  <div class="intro"><h1>Patients que vous pouvez aider</h1><p>Les demandes compatibles avec votre groupe, votre ville d'abord.</p></div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  @if (demandes(); as liste) {
+    <ul class="liste">
+      @for (d of liste; track d.id) {
+        <li>
+          <span class="groupe groupe--grand">{{ d.groupeSanguinRecherche }}</span>
+          <div class="quoi">
+            <h2>{{ d.nomEtablissement }}@if (d.villeEtablissement) {<span>, {{ d.villeEtablissement }}</span>}</h2>
+            <p>Avant {{ d.dateLimite | date: "EEEE d MMMM 'à' H'h'mm" }}@if (d.niveauUrgence === 'ELEVEE') {. <b class="rouge">Très urgent</b>}</p>
+            @if (d.description) { <p>{{ d.description }}</p> }
+            <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="24" />
+          </div>
+          <div class="actions">
+            <a class="btn btn--agir btn--mini" routerLink="/donneur/rendez-vous" [queryParams]="{ demande: d.codePartage }">Je peux donner</a>
+            <a class="btn btn--mini" [routerLink]="['/d', d.codePartage]" [queryParams]="{ app: 1 }">Partager</a>
+          </div>
+        </li>
+      } @empty {
+        <li class="rien"><p>Aucune demande ne correspond à votre groupe pour le moment, ou votre groupe n'est pas encore renseigné.</p><div class="actions"><a class="btn" routerLink="/donneur/rendez-vous">Donner pour la réserve</a><a class="btn" routerLink="/profil">Vérifier mon profil</a></div></li>
+      }
+    </ul>
+  } @else if (!erreur()) { <p role="status">Chargement…</p> }
 </div>
-
-@if (chargement()) {
-  <p>Chargement…</p>
-} @else if (demandes().length === 0) {
-  <div class="bz-carte">
-    <p>Aucune demande urgente ne correspond à votre groupe sanguin pour le moment.</p>
-  </div>
-} @else {
-  <div class="bz-liste-demandes">
-    @for (d of demandes(); track d.id) {
-      <div class="bz-carte bz-carte-demande">
-        <div class="bz-carte-demande-entete">
-          <span class="bz-badge" [ngClass]="classeBadgeUrgence(d.niveauUrgence)">Urgence {{ d.niveauUrgence.toLowerCase() }}</span>
-          <span class="bz-groupe">{{ d.groupeSanguinRecherche }}</span>
-        </div>
-        <h3>{{ d.nomEtablissement }}</h3>
-        <p class="bz-ville">{{ d.villeEtablissement }}</p>
-        <p>{{ d.description }}</p>
-        <div class="bz-details-demande">
-          <span>{{ d.quantiteNecessaire }} poche(s) nécessaire(s)</span>
-          <span>Avant le {{ d.dateLimite | date:'dd/MM/yyyy' }}</span>
-        </div>
-        <button class="bz-bouton bz-bouton--principal" (click)="prendreRendezVous(d)">Prendre rendez-vous</button>
-      </div>
-    }
-  </div>
-}

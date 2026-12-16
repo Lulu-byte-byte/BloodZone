@@ -1,70 +1,57 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, OnInit, computed, effect, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { Role } from '../../../core/models/modeles';
 import { AuthService } from '../../../core/services/auth.service';
-import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { NotificationService } from '../../../core/services/notification.service';
+import { ProfilService } from '../../../core/services/profil.service';
+import { AvatarComponent } from '../avatar/avatar.component';
 
-interface LienNav {
-  chemin: string;
-  libelle: string;
-}
+const LIENS: Record<Role, { chemin: string; libelle: string; icone: string }[]> = {
+  DONNEUR: [
+    { chemin: '/donneur/tableau-de-bord', libelle: 'Accueil', icone: 'M4 11l8-7 8 7v9h-6v-6h-4v6H4z' },
+    { chemin: '/donneur/demandes-urgentes', libelle: 'Demandes', icone: 'M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12z' },
+    { chemin: '/donneur/rendez-vous', libelle: 'Rendez-vous', icone: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
+    { chemin: '/donneur/historique', libelle: 'Mes dons', icone: 'M5 5h14M5 12h14M5 19h9' }
+  ],
+  ETABLISSEMENT: [
+    { chemin: '/etablissement/tableau-de-bord', libelle: 'Accueil', icone: 'M4 11l8-7 8 7v9h-6v-6h-4v6H4z' },
+    { chemin: '/etablissement/demandes', libelle: 'Demandes', icone: 'M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12z' },
+    { chemin: '/etablissement/rendez-vous', libelle: 'Donneurs', icone: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
+    { chemin: '/etablissement/dons', libelle: 'Analyses', icone: 'M9 3h6M10 3v6l-5 10h14L14 9V3' },
+    { chemin: '/etablissement/stock', libelle: 'Stock', icone: 'M4 8h16v12H4zM8 8V4h8v4' }
+  ],
+  COORDINATEUR: [
+    { chemin: '/coordinateur/tableau-de-bord', libelle: 'Réseau', icone: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+    { chemin: '/coordinateur/utilisateurs', libelle: 'Comptes', icone: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
+    { chemin: '/coordinateur/demandes', libelle: 'Demandes', icone: 'M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12z' },
+    { chemin: '/coordinateur/alertes', libelle: 'Alerte', icone: 'M4 10v4h4l8 5V5l-8 5zM19 9v6' }
+  ]
+};
 
 @Component({
   selector: 'bz-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, ConfirmDialogComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, AvatarComponent],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent {
-  boiteDeconnexionOuverte = signal(false);
-  menuMobileOuvert = signal(false);
+export class NavbarComponent implements OnInit {
+  auth = inject(AuthService);
+  notifications = inject(NotificationService);
+  profil = inject(ProfilService);
 
-  liensParRole: Record<string, LienNav[]> = {
-    DONNEUR: [
-      { chemin: '/donneur/tableau-de-bord', libelle: 'Tableau de bord' },
-      { chemin: '/donneur/demandes-urgentes', libelle: 'Demandes urgentes' },
-      { chemin: '/donneur/rendez-vous', libelle: 'Mes rendez-vous' },
-      { chemin: '/donneur/historique', libelle: 'Historique de dons' },
-      { chemin: '/profil', libelle: 'Mon profil' }
-    ],
-    ETABLISSEMENT: [
-      { chemin: '/etablissement/tableau-de-bord', libelle: 'Tableau de bord' },
-      { chemin: '/etablissement/stock', libelle: 'Stock de sang' },
-      { chemin: '/etablissement/demandes', libelle: 'Demandes urgentes' },
-      { chemin: '/etablissement/rendez-vous', libelle: 'Rendez-vous' },
-      { chemin: '/profil', libelle: 'Mon profil' }
-    ],
-    COORDINATEUR: [
-      { chemin: '/coordinateur/tableau-de-bord', libelle: 'Tableau de bord' },
-      { chemin: '/coordinateur/utilisateurs', libelle: 'Utilisateurs' },
-      { chemin: '/coordinateur/demandes', libelle: 'Demandes du réseau' },
-      { chemin: '/coordinateur/alertes', libelle: 'Diffuser une alerte' },
-      { chemin: '/profil', libelle: 'Mon profil' }
-    ]
-  };
+  liens = computed(() => LIENS[this.auth.role() ?? 'DONNEUR']);
 
-  constructor(public auth: AuthService) {}
-
-  get liens(): LienNav[] {
-    return this.liensParRole[this.auth.role() ?? ''] ?? [];
+  constructor() {
+    inject(Router).events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
+      if (this.auth.estConnecte()) this.notifications.actualiser();
+    });
+    effect(() => { if (!this.auth.estConnecte()) this.profil.oublier(); }, { allowSignalWrites: true });
   }
 
-  get libelleRole(): string {
-    switch (this.auth.role()) {
-      case 'DONNEUR': return 'Espace donneur';
-      case 'ETABLISSEMENT': return 'Espace établissement';
-      case 'COORDINATEUR': return 'Espace coordinateur';
-      default: return '';
-    }
-  }
-
-  demanderDeconnexion() {
-    this.boiteDeconnexionOuverte.set(true);
-  }
-
-  confirmerDeconnexion() {
-    this.boiteDeconnexionOuverte.set(false);
-    this.auth.deconnecter();
+  ngOnInit() {
+    this.notifications.actualiser();
+    this.profil.consulter().subscribe({ next: (p) => this.auth.actualiserDepuis(p), error: () => undefined });
   }
 }

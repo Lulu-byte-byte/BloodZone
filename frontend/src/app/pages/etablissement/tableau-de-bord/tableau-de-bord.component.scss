@@ -1,0 +1,8 @@
+.rdv { display: grid; grid-template-columns: 70px 1fr; gap: 12px; align-items: baseline; }
+.h { font-size: 20px; }
+.stock { border-top: 2px solid var(--marine); padding-top: 10px; }
+.stock li { display: grid; grid-template-columns: 44px 1fr 34px; gap: 12px; align-items: center; padding: 5px 0; }
+.stock b { text-align: right; font-variant-numeric: tabular-nums; }
+.jauge { height: 12px; background: rgb(20 33 61 / .08); }
+.jauge span { display: block; height: 100%; background: var(--bleu); }
+.jauge .bas { background: var(--rouge); }

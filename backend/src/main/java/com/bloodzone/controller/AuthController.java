@@ -1,5 +1,6 @@
 package com.bloodzone.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import com.bloodzone.dto.auth.*;
 import com.bloodzone.service.AuthService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,8 +33,8 @@ public class AuthController {
     }
 
     @PostMapping("/connexion")
-    public ResponseEntity<AuthResponse> connexion(@Valid @RequestBody ConnexionRequest req) {
-        return ResponseEntity.ok(authService.connecter(req));
+    public ResponseEntity<AuthResponse> connexion(@Valid @RequestBody ConnexionRequest req, HttpServletRequest requete) {
+        return ResponseEntity.ok(authService.connecter(req, requete.getRemoteAddr()));
     }
 
     @PostMapping("/deconnexion")
@@ -41,5 +42,15 @@ public class AuthController {
         // Authentification sans état (JWT) : la déconnexion est gérée côté client
         // en supprimant le jeton stocké. Cet endpoint confirme l'action.
         return ResponseEntity.ok(new MessageResponse("Déconnexion effectuée avec succès"));
+    }
+
+    @PostMapping("/mot-de-passe-oublie")
+    public ResponseEntity<MessageResponse> motDePasseOublie(@Valid @RequestBody RenvoiCodeRequest req) {
+        return ResponseEntity.ok(authService.demanderNouveauMotDePasse(req));
+    }
+
+    @PostMapping("/reinitialisation")
+    public ResponseEntity<MessageResponse> reinitialisation(@Valid @RequestBody ReinitialisationRequest req) {
+        return ResponseEntity.ok(authService.reinitialiser(req));
     }
 }

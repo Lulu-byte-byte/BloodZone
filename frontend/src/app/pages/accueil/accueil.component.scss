@@ -1,91 +1,28 @@
-.bz-accueil { min-height: 100vh; }
-
-.bz-entete {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 22px 6vw;
-}
-.bz-marque {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--police-titre);
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--marine);
-}
-.bz-goutte {
-  width: 16px;
-  height: 20px;
-  background: linear-gradient(135deg, var(--rouge), var(--corail));
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(45deg);
-}
-.bz-entete-liens { display: flex; align-items: center; gap: 18px; }
-.bz-entete-liens a:not(.bz-bouton) { color: var(--marine); font-weight: 600; text-decoration: none; }
-
-.bz-heros {
-  display: flex;
-  align-items: center;
-  gap: 50px;
-  padding: 40px 6vw 70px 6vw;
-  flex-wrap: wrap;
-}
-.bz-heros-texte { flex: 1 1 420px; }
-.bz-heros-texte h1 {
-  font-size: clamp(28px, 4vw, 46px);
-  margin: 16px 0;
-}
-.bz-heros-texte p {
-  color: var(--texte-doux);
-  font-size: 16px;
-  max-width: 52ch;
-}
-.bz-heros-actions { display: flex; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
-
-.bz-heros-carte {
-  flex: 1 1 300px;
-  display: grid;
-  gap: 16px;
-}
-
-.bz-mini-carte {
-  border-radius: 10px;
-  padding: 18px 22px;
-  background: #FFFFFF;
-  border: 1px solid var(--bordure);
-  border-left: 4px solid var(--accent, var(--rouge));
-  box-shadow: none;
-}
-.bz-mini-carte--1 { --accent: var(--rouge); }
-.bz-mini-carte--2 { --accent: var(--sarcelle); }
-.bz-mini-carte--3 { --accent: var(--violet); }
-.bz-mini-valeur {
-  font-family: var(--police-titre);
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--marine);
-}
-.bz-mini-libelle { font-size: 13px; color: var(--texte-doux); }
-
-.bz-roles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 22px;
-  padding: 0 6vw 70px 6vw;
-}
-.bz-role-carte {
-  border-top: 5px solid transparent;
-  background: #FFFFFF;
-  padding: 26px 24px;
-  transition: transform .15s ease;
-}
-.bz-role-carte:hover { transform: translateY(-3px); }
-.bz-pied {
-  text-align: center;
-  padding: 26px;
-  color: var(--texte-doux);
-  font-size: 13px;
-  border-top: 1px solid var(--bordure);
+main { display: flex; flex-direction: column; gap: clamp(48px, 8vw, 88px); padding: 30px max(20px, 6vw) 80px; }
+.lien-tete { font-weight: 600; padding: 10px 0; }
+.ouverture { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px 70px; align-items: center; }
+.ouverture h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.04; }
+.texte { display: flex; flex-direction: column; gap: 22px; }
+.texte > p { font-size: 19px; max-width: 54ch; }
+.code label { display: block; font-weight: 700; margin-bottom: 8px; }
+.code > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.code input { flex: 1 1 210px; max-width: 280px; min-height: 48px; padding: 10px 13px; border: 1px solid var(--marine); border-radius: 6px; }
+figure { border-left: 2px solid var(--marine); padding-left: clamp(20px, 4vw, 44px); }
+figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
+.qui { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 70px; background: var(--marine); color: var(--blanc); margin: 0 calc(-1 * max(20px, 6vw)); padding: 46px max(20px, 6vw); }
+.qui p { margin: 8px 0 20px; }
+.qui .choix button { color: var(--marine); border-color: var(--blanc); }
+.qui .choix button[aria-pressed=true] { background: var(--rouge); border-color: var(--rouge); color: var(--blanc); }
+.qui dl { display: flex; flex-direction: column; gap: 20px; justify-content: center; }
+.qui dd { font-size: 27px; font-weight: 800; line-height: 1.3; }
+.demarche ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px 44px; margin: 24px 0; counter-reset: etape; }
+.demarche li { counter-increment: etape; border-top: 2px solid var(--marine); padding-top: 14px; }
+.demarche h3::before { content: counter(etape) '. '; }
+.demarche li p { margin-top: 6px; }
+.appels { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 36px 70px; }
+.appels p { margin: 8px 0 18px; max-width: 46ch; }
+@media (max-width: 820px) {
+  .ouverture, .qui { grid-template-columns: minmax(0, 1fr); }
+  figure { border-left: 0; padding: 22px 0 0; border-top: 2px solid var(--marine); }
+  .public-tete .actions { flex-wrap: nowrap; }
 }

@@ -1,61 +1,43 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { messageErreur } from '../../core/outils';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'bz-verification-code',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './verification-code.component.html',
-  styleUrl: './verification-code.component.scss'
+  imports: [RouterLink],
+  templateUrl: './verification-code.component.html'
 })
-export class VerificationCodeComponent implements OnInit {
-  private fb = inject(FormBuilder);
+export class VerificationCodeComponent {
   private auth = inject(AuthService);
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
-
-  chargement = signal(false);
-  renvoiEnCours = signal(false);
+  email = inject(ActivatedRoute).snapshot.queryParamMap.get('email') ?? '';
+  envoi = signal(false);
+  info = signal<string | null>(null);
   erreur = signal<string | null>(null);
-  succes = signal<string | null>(null);
-  email = signal('');
 
-  formulaire = this.fb.group({
-    code: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(6)]]
-  });
-
-  ngOnInit() {
-    this.email.set(this.route.snapshot.queryParamMap.get('email') ?? '');
-  }
-
-  soumettre() {
-    if (this.formulaire.invalid || !this.email()) return;
-    this.erreur.set(null);
-    this.chargement.set(true);
-
-    this.auth.verifierCode(this.email(), this.formulaire.value.code!).subscribe({
-      next: () => {
-        this.chargement.set(false);
-        this.router.navigate(['/connexion']);
-      },
-      error: (err) => {
-        this.chargement.set(false);
-        this.erreur.set(err?.error?.message ?? 'Code invalide');
+  soumettre(evenement: Event, code: string) {
+    evenement.preventDefault();
+    this.info.set(null);
+    this.erreur.set(/^\d{6}$/.test(code.trim()) ? null : 'Saisissez les 6 chiffres du code.');
+    if (this.erreur()) return;
+    this.envoi.set(true);
+    this.auth.verifierCode(this.email, code.trim()).subscribe({
+      next: () => this.router.navigate(['/connexion'], { queryParams: { active: 1, email: this.email } }),
+      error: (e) => {
+        this.envoi.set(false);
+        this.erreur.set(messageErreur(e));
       }
     });
   }
 
   renvoyer() {
-    if (!this.email()) return;
-    this.renvoiEnCours.set(true);
+    this.info.set(null);
     this.erreur.set(null);
-    this.succes.set(null);
-    this.auth.renvoyerCode(this.email()).subscribe({
-      next: () => { this.renvoiEnCours.set(false); this.succes.set('Un nouveau code vient d\'être envoyé.'); },
-      error: (err) => { this.renvoiEnCours.set(false); this.erreur.set(err?.error?.message ?? 'Impossible de renvoyer un code'); }
+    this.auth.renvoyerCode(this.email).subscribe({
+      next: (r) => this.info.set(r.message),
+      error: (e) => this.erreur.set(messageErreur(e))
     });
   }
 }

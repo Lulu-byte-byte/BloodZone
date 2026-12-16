@@ -1,97 +1,54 @@
-<div class="bz-en-tete-page">
-  <h1>Mon profil</h1>
-  <p>Vos informations personnelles et les détails de votre compte.</p>
-</div>
-
-@if (chargement()) {
-  <p>Chargement du profil…</p>
-} @else if (profil()) {
-  <div class="bz-mise-en-page-profil">
-    <div class="bz-carte bz-carte-identite">
-      <div class="bz-avatar-grand">{{ profil()!.nom.charAt(0) }}</div>
-      <h2>{{ profil()!.nom }}</h2>
-      <span class="bz-badge bz-badge--sarcelle">{{ profil()!.role }}</span>
-      <ul class="bz-liste-meta">
-        <li><span>Email</span><b>{{ profil()!.email }}</b></li>
-        <li><span>Méthode de connexion</span><b>{{ profil()!.methodeConnexion === 'GOOGLE' ? 'Google' : 'Email et mot de passe' }}</b></li>
-        <li><span>Compte créé le</span><b>{{ profil()!.dateCreation | date:'dd/MM/yyyy' }}</b></li>
-        <li><span>Dernière connexion</span><b>{{ profil()!.derniereConnexion ? (profil()!.derniereConnexion | date:'dd/MM/yyyy à HH:mm') : 'Première connexion' }}</b></li>
-        @if (profil()!.statutValidation) {
-          <li><span>Statut de validation</span><b>{{ profil()!.statutValidation }}</b></li>
-        }
-      </ul>
-    </div>
-
-    <div class="bz-carte bz-carte-edition">
-      <div class="bz-carte-edition-entete">
-        <h3>Informations {{ profil()!.role === 'ETABLISSEMENT' ? "de l'établissement" : 'personnelles' }}</h3>
-        @if (!enEdition()) {
-          <button class="bz-bouton bz-bouton--secondaire" (click)="activerEdition()">Modifier</button>
-        }
-      </div>
-
-      @if (succes()) {
-        <div class="bz-alerte bz-alerte--succes">{{ succes() }}</div>
-      }
-
-      <form [formGroup]="formulaire" (ngSubmit)="enregistrer()">
-        <div class="bz-champ">
-          <label>Nom</label>
-          <input type="text" formControlName="nom" [readonly]="!enEdition()">
+@if (profil(); as p) {
+  <div class="page">
+    <section class="identite">
+      <bz-avatar [nom]="p.nomEtablissement ?? p.nom" [photo]="service.photo()" style="--t: 112px" />
+      <div>
+        <h1>{{ p.nomEtablissement ?? p.nom }}</h1>
+        <p>{{ p.email }}. Inscrit depuis {{ p.dateCreation | date: 'MMMM y' }}</p>
+        <div class="actions">
+          <input #fichier class="sr" type="file" id="photo" accept="image/jpeg,image/png,image/heic,image/webp" (change)="choisirPhoto(fichier)">
+          <label for="photo" class="btn btn--mini">{{ envoiPhoto() ? 'Envoi…' : p.photoMiseAJour ? 'Changer la photo' : p.role === 'ETABLISSEMENT' ? 'Ajouter le logo' : 'Ajouter une photo' }}</label>
+          @if (p.photoMiseAJour) { <button type="button" class="lien" (click)="retirerPhoto()">Retirer</button> }
         </div>
+      </div>
+    </section>
 
-        @if (profil()!.role === 'DONNEUR') {
-          <div class="bz-champ">
-            <label>Groupe sanguin</label>
-            <select formControlName="groupeSanguin" [disabled]="!enEdition()">
-              <option value="">Non renseigné</option>
-              @for (g of groupesSanguins; track g) {
-                <option [value]="g">{{ g }}</option>
-              }
-            </select>
-          </div>
-          <div class="bz-champ">
-            <label>Date de naissance</label>
-            <input type="date" formControlName="dateNaissance" [readonly]="!enEdition()">
-          </div>
-          <div class="bz-champ">
-            <label>Ville</label>
-            <input type="text" formControlName="ville" [readonly]="!enEdition()">
-          </div>
-          <div class="bz-champ">
-            <label>Téléphone</label>
-            <input type="text" formControlName="telephone" [readonly]="!enEdition()">
-          </div>
-        }
+    @if (succes()) { <p class="message message--ok" role="status">{{ succes() }}</p> }
+    @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
 
-        @if (profil()!.role === 'ETABLISSEMENT') {
-          <div class="bz-champ">
-            <label>Nom de l'établissement</label>
-            <input type="text" formControlName="nomEtablissement" [readonly]="!enEdition()">
-          </div>
-          <div class="bz-champ">
-            <label>Ville</label>
-            <input type="text" formControlName="ville" [readonly]="!enEdition()">
-          </div>
-          <div class="bz-champ">
-            <label>Adresse</label>
-            <input type="text" formControlName="adresse" [readonly]="!enEdition()">
-          </div>
-          <div class="bz-champ">
-            <label>Téléphone</label>
-            <input type="text" formControlName="telephone" [readonly]="!enEdition()">
-          </div>
+    <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="enregistrer()">
+      <div class="champ"><label for="nom">{{ p.role === 'ETABLISSEMENT' ? 'Responsable du compte' : 'Nom' }}</label><input id="nom" formControlName="nom" autocomplete="name"></div>
+      @if (p.role === 'DONNEUR') {
+        @if (p.groupeVerifie) {
+          <div><b>Groupe sanguin</b><p><b class="groupe--grand">{{ p.groupeSanguin }}</b> <span class="bleu">vérifié par une banque de sang</span></p></div>
+        } @else {
+          <fieldset class="choix"><legend>Groupe sanguin</legend>
+            @for (g of groupes; track g) { <button type="button" [attr.aria-pressed]="formulaire.value.groupeSanguin === g" (click)="formulaire.patchValue({ groupeSanguin: g })">{{ g }}</button> }
+            <button type="button" [attr.aria-pressed]="!formulaire.value.groupeSanguin" (click)="formulaire.patchValue({ groupeSanguin: '' })">Je ne sais pas</button>
+          </fieldset>
         }
-
-        @if (enEdition()) {
-          <div class="bz-actions-formulaire">
-            <button type="button" class="bz-bouton bz-bouton--fantome" (click)="annuler()">Annuler</button>
-            <button type="submit" class="bz-bouton bz-bouton--principal" [disabled]="enregistrement()">
-              {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer' }}
-            </button>
-          </div>
-        }
-      </form>
-    </div>
+        <div class="deux">
+          <div class="champ"><label for="naissance">Date de naissance</label><input id="naissance" type="date" formControlName="dateNaissance" [max]="aujourdhui" autocomplete="bday"></div>
+          <div class="champ"><label for="don">Dernier don, même ailleurs</label><input id="don" type="date" formControlName="dateDernierDon" [max]="aujourdhui"></div>
+        </div>
+      }
+      @if (p.role === 'ETABLISSEMENT') {
+        <div class="champ"><label for="etab">Nom de l'établissement</label><input id="etab" formControlName="nomEtablissement"></div>
+        <div class="champ"><label for="adresse">Quartier ou adresse</label><input id="adresse" formControlName="adresse"></div>
+      }
+      @if (p.role !== 'COORDINATEUR') {
+        <div class="deux">
+          <div class="champ"><label for="ville">Ville</label><input id="ville" formControlName="ville" list="villes"></div>
+          <div class="champ"><label for="tel">Téléphone</label><input id="tel" type="tel" formControlName="telephone" autocomplete="tel"></div>
+        </div>
+        <datalist id="villes">@for (v of villes; track v) { <option [value]="v"></option> }</datalist>
+      }
+      @if (p.role === 'DONNEUR') {
+        <label class="case"><input type="checkbox" formControlName="alertesEmail"><span>M'écrire quand un patient de ma ville a un besoin très urgent</span></label>
+        <p class="petit">Votre téléphone n'est visible que par l'établissement où vous prenez rendez-vous.</p>
+      }
+      <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    </form>
+    <div class="actions"><button type="button" class="lien" (click)="auth.deconnecter()">Se déconnecter</button><button type="button" class="lien" (click)="partout()">Déconnecter tous mes appareils</button></div>
   </div>
-}
+} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }

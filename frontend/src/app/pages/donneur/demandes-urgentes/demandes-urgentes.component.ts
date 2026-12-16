@@ -1,40 +1,26 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { DonneurService } from '../../../core/services/donneur.service';
+import { DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DemandeUrgente } from '../../../core/models/modeles';
+import { messageErreur } from '../../../core/outils';
+import { DonneurService } from '../../../core/services/donneur.service';
+import { GouttesComponent } from '../../../shared/components/gouttes/gouttes.component';
 
 @Component({
-  selector: 'bz-demandes-urgentes',
+  selector: 'bz-donneur-demandes-urgentes',
   standalone: true,
-  imports: [CommonModule],
+  imports: [DatePipe, RouterLink, GouttesComponent],
   templateUrl: './demandes-urgentes.component.html',
   styleUrl: './demandes-urgentes.component.scss'
 })
-export class DemandesUrgentesComponent implements OnInit {
-  demandes = signal<DemandeUrgente[]>([]);
-  chargement = signal(true);
+export class DemandesUrgentesComponent {
+  demandes = signal<DemandeUrgente[] | null>(null);
+  erreur = signal<string | null>(null);
 
-  constructor(private donneurService: DonneurService, private router: Router) {}
-
-  ngOnInit() {
-    this.donneurService.demandesUrgentes().subscribe((d) => {
-      this.demandes.set(d);
-      this.chargement.set(false);
-    });
-  }
-
-  classeBadgeUrgence(niveau: string): string {
-    switch (niveau) {
-      case 'ELEVEE': return 'bz-badge--rouge';
-      case 'MOYENNE': return 'bz-badge--ambre';
-      default: return 'bz-badge--sarcelle';
-    }
-  }
-
-  prendreRendezVous(demande: DemandeUrgente) {
-    this.router.navigate(['/donneur/rendez-vous'], {
-      queryParams: { demandeUrgenteId: demande.id, profilEtablissementId: demande.profilEtablissementId }
+  constructor() {
+    inject(DonneurService).demandesUrgentes().subscribe({
+      next: (l) => this.demandes.set(l),
+      error: (e) => this.erreur.set(messageErreur(e))
     });
   }
 }

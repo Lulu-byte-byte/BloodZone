@@ -1,147 +1,70 @@
-# BloodZone — Réseau de don de sang
+# BloodZone
 
-Plateforme de mise en relation entre donneurs, établissements de santé et un coordinateur réseau.
+Quand un patient a besoin de sang, l'hôpital vérifie la demande, la famille partage un seul lien, et chacun voit combien de donneurs il manque encore.
 
-## Choix d'architecture
+## Parcours
 
-**Monolithe Spring Boot.** Un seul projet backend regroupe l'authentification, la gestion des trois rôles, le suivi des stocks, des demandes urgentes, des rendez-vous et des dons. Ce choix a été retenu car le périmètre fonctionnel, bien que complet, reste cohérent autour d'un seul domaine métier (le don de sang) ; un découpage en microservices aurait ajouté une complexité de déploiement et de communication inter-services sans bénéfice réel dans le temps imparti, sans compter que cela isolerait des tables très liées entre elles (dix entités avec de nombreuses relations directes).
+1. **L'établissement** publie une demande (groupe, nombre de poches, date limite). Les donneurs compatibles, éligibles et de la même ville sont prévenus.
+2. **La famille** partage le lien `/d/CODE` : groupe, lieu et avancement, jamais le nom du patient.
+3. **Le donneur** choisit un créneau. Les places s'arrêtent au nombre de poches demandées.
+4. **L'établissement** confirme, teste le groupe, enregistre le don, puis le résultat d'analyse.
+5. La poche entre dans le stock seulement si l'analyse est conforme. La demande se ferme quand le compte est bon, et se rouvre si une poche est écartée.
 
-## Choix du frontend
+## Règles appliquées
 
-**Angular**, en application single-page autonome consommant l'API Spring Boot via des services HTTP typés, avec son propre routage (guards de rôle, intercepteur JWT).
-
-## Stack technique
-
-| Élément | Choix |
+| Règle | Où la changer |
 |---|---|
-| Backend | Spring Boot 3.3 / Java 17 |
-| Sécurité | JWT (comptes email) + OAuth2 Google (donneurs) |
-| Base de données locale | H2 (en mémoire, profil `local`) |
-| Base de données production | PostgreSQL (profil `prod`) |
-| Documentation API | Swagger / OpenAPI (springdoc) |
-| Frontend | Angular 18 (standalone components, signals) |
-| Déploiement | Docker + fly.io (backend et frontend) |
+| 90 jours entre deux dons, 18 à 60 ans | `app.don` dans `application.yml` |
+| 4 donneurs par créneau de 30 minutes | `app.rendez-vous` |
+| Compatibilité des globules rouges | `GroupeSanguin.java` |
+| Fuseau horaire Africa/Douala | `app.fuseau-horaire` |
 
-## Démarrage en local
+Ces valeurs doivent être validées par la banque de sang partenaire avant tout usage réel.
 
-### Backend
+## Technique
 
-Prérequis : JDK 17, Maven (ou le wrapper `./mvnw` si vous en ajoutez un).
+Spring Boot 4.2 (Java 17), PostgreSQL, JWT et connexion Google, Angular 21 (Node 22).
 
-```bash
-cd backend
-mvn spring-boot:run
-```
-
-- API disponible sur `http://localhost:8080`
-- Swagger UI : `http://localhost:8080/swagger-ui.html`
-- Console H2 : `http://localhost:8080/h2-console` (JDBC URL : `jdbc:h2:mem:bloodzone`, user `sa`, mot de passe vide)
-- Le profil actif par défaut est `local` (H2, sans envoi d'email réel — les emails sont journalisés en base dans `HistoriqueEmail` même si le SMTP n'est pas configuré).
-
-Pour activer l'envoi réel d'emails en local, définissez `MAIL_USERNAME` et `MAIL_PASSWORD` (mot de passe d'application Gmail par exemple) avant de lancer l'application.
-
-### Frontend
-
-Prérequis : Node.js 20+, Angular CLI.
+## Démarrer en local
 
 ```bash
-cd frontend
-npm install
-npm start
+cd backend && mvn spring-boot:run     # http://localhost:8080, base H2 vide
+cd frontend && npm install && npm start  # http://localhost:4200
 ```
 
-Application disponible sur `http://localhost:4200`, configurée pour appeler `http://localhost:8080/api` (voir `src/environments/environment.ts`).
+- Aucune donnée fictive n'est créée. Le seul compte présent est le coordinateur `coordinateur@localhost.cm` / `coordinateur-local` (profil `local` uniquement).
+- Les emails ne partent pas : les codes s'affichent dans la console du backend.
+- Spring Boot exige `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` au démarrage ; sans projet Google, donnez-leur une valeur quelconque.
 
-## Comptes de test
+## Production : variables du backend
 
-Créés automatiquement au premier démarrage du backend (profil `local`) :
-
-| Rôle | Email | Mot de passe |
-|---|---|---|
-| Donneur | donneur@bloodzone.fr | Donneur123! |
-| Établissement (validé) | etablissement@bloodzone.fr | Etablissement123! |
-| Coordinateur | coordinateur@bloodzone.fr | Coordo123! |
-
-## Variables d'environnement (production)
-
-À définir comme secrets fly.io — jamais codées en dur :
-
-| Variable | Description |
+| Variable | Rôle |
 |---|---|
-| `DATABASE_URL` | URL JDBC PostgreSQL |
-| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | Identifiants PostgreSQL |
-| `JWT_SECRET` | Clé secrète de signature des jetons |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | Identifiants SMTP |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Identifiants OAuth2 Google |
-| `FRONTEND_URL` | URL publique du frontend (redirection après connexion Google) |
-| `CORS_ORIGINS` | Origines autorisées (local + URL de production) |
+| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | PostgreSQL (`jdbc:postgresql://...`) |
+| `JWT_SECRET` | 32 caractères minimum ; l'application ne démarre pas sans elle |
+| `COORDINATEUR_EMAIL`, `COORDINATEUR_MOT_DE_PASSE` | Premier coordinateur, créé s'il n'existe pas (12 caractères minimum) |
+| `FRONTEND_URL`, `CORS_ORIGINS` | Adresse publique du frontend, sans `/` final |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion Google |
+| `EMAIL_MODE` | `brevo` sur l'offre gratuite de Render, qui bloque les ports SMTP ; sinon `smtp` |
+| `EMAIL_EXPEDITEUR`, `BREVO_API_KEY` | Expéditeur vérifié dans Brevo et clé API |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Seulement avec `EMAIL_MODE=smtp` |
 
-## Documentation Swagger
+L'adresse du backend utilisée par le frontend est dans `frontend/src/environments/environment.prod.ts`.
 
-- En local : `http://localhost:8080/swagger-ui.html`
-- En production : `https://blood-zone-api.fly.dev/swagger-ui.html`
+Au premier démarrage, Hibernate ajoute les nouvelles colonnes et `migration-v2.sql` assouplit les anciennes contraintes de statut. Sauvegardez la base avant.
 
-## Procédure de déploiement
+## Sécurité
 
-### 1. Pousser le code sur GitHub
+- 5 mots de passe faux bloquent le visiteur 15 minutes. Le compteur est en mémoire : avec plusieurs instances, il faudra le partager.
+- Le coordinateur se connecte avec son mot de passe **et** un code reçu par email. Avec `EMAIL_MODE=journal`, le code apparaît dans les journaux du serveur.
+- Changer son mot de passe, être suspendu ou « Déconnecter tous mes appareils » annule les sessions ouvertes.
+- Les actions sensibles sont visibles par le coordinateur dans « Comptes », sous « Journal de sécurité ».
+- Swagger est désactivé en production. Les en-têtes du frontend sont dans `netlify.toml` et `nginx.conf` : si l'adresse du backend change, modifiez aussi `connect-src`.
 
-```bash
-cd blood-zone
-git init
-git add .
-git commit -m "Initial commit — BloodZone"
-git branch -M main
-git remote add origin https://github.com/<votre-utilisateur>/blood-zone.git
-git push -u origin main
-```
-
-Si vous préférez deux dépôts séparés (backend / frontend), répétez l'opération dans chaque dossier avec son propre `.git`.
-
-### 2. Créer une base PostgreSQL (Render)
-
-1. Sur [render.com](https://render.com), créez un service **PostgreSQL** gratuit.
-2. Notez l'URL de connexion externe, l'utilisateur et le mot de passe fournis par Render.
-
-### 3. Déployer le backend sur fly.io
+## Tests
 
 ```bash
-cd backend
-fly auth login
-fly launch --no-deploy        # utilise le Dockerfile existant, répondez "non" à la création d'une base fly postgres
-fly secrets set \
-  DATABASE_URL="jdbc:postgresql://<hote-render>:5432/<base>" \
-  DATABASE_USERNAME="<utilisateur>" \
-  DATABASE_PASSWORD="<mot-de-passe>" \
-  JWT_SECRET="$(openssl rand -hex 32)" \
-  MAIL_USERNAME="<votre-email>" \
-  MAIL_PASSWORD="<mot-de-passe-application>" \
-  GOOGLE_CLIENT_ID="<client-id>" \
-  GOOGLE_CLIENT_SECRET="<client-secret>" \
-  FRONTEND_URL="https://blood-zone-web.fly.dev" \
-  CORS_ORIGINS="http://localhost:4200,https://blood-zone-web.fly.dev"
-fly deploy
+cd backend && mvn verify
 ```
 
-L'API sera disponible sur `https://blood-zone-api.fly.dev`.
-
-### 4. Déployer le frontend sur fly.io
-
-Avant de construire l'image, mettez à jour `src/environments/environment.prod.ts` avec l'URL réelle de votre backend fly.io si elle diffère de `blood-zone-api.fly.dev`.
-
-```bash
-cd ../frontend
-fly launch --no-deploy
-fly deploy
-```
-
-Le frontend sera disponible sur `https://blood-zone-web.fly.dev`.
-
-### 5. Configurer Google OAuth2
-
-Dans la [Google Cloud Console](https://console.cloud.google.com/apis/credentials) :
-- Type : application Web
-- URI de redirection autorisée : `https://blood-zone-api.fly.dev/api/auth/callback-google` (et `http://localhost:8080/api/auth/callback-google` pour le local)
-
-## À savoir
-
-Sur l'offre gratuite fly.io, une machine inactive se met en veille ; le premier chargement après une pause prolongée peut être plus lent.
+Ils sont aussi lancés à chaque envoi sur GitHub (`.github/workflows/ci.yml`).

@@ -1,37 +1,18 @@
-<div class="bz-page-auth">
-  <div class="bz-carte bz-carte-auth">
-    <div class="bz-marque-auth">
-      <span class="bz-goutte"></span>
-      <span>BloodZone</span>
-    </div>
-    <h1>Content de vous revoir</h1>
-    <p class="bz-sous-titre">Connectez-vous pour accéder à votre espace.</p>
+<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
+<main class="etroit">
+  <h1>Connexion</h1>
+  @if (info()) { <p class="message" role="status">{{ info() }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  @if (aActiver()) { <a [routerLink]="'/verification-code'" [queryParams]="{ email: formulaire.value.email }">Saisir mon code d'activation</a> }
 
-    @if (erreur()) {
-      <div class="bz-alerte bz-alerte--erreur">{{ erreur() }}</div>
-    }
+  <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="soumettre()">
+    <div class="champ"><label for="email">Email</label><input id="email" type="email" formControlName="email" autocomplete="email"></div>
+    <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" type="password" formControlName="motDePasse" autocomplete="current-password"></div>
+    @if (codeDemande()) { <div class="champ"><label for="code">Code reçu par email</label><input id="code" inputmode="numeric" maxlength="6" formControlName="code" autocomplete="one-time-code"></div> }
+    <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ envoi() ? 'Connexion…' : 'Se connecter' }}</button>
+    <a routerLink="/mot-de-passe-oublie" [queryParams]="{ email: formulaire.value.email || null }">Mot de passe oublié</a>
+  </form>
 
-    <form [formGroup]="formulaire" (ngSubmit)="soumettre()">
-      <div class="bz-champ">
-        <label>Email</label>
-        <input type="email" formControlName="email" placeholder="vous@exemple.fr">
-      </div>
-      <div class="bz-champ">
-        <label>Mot de passe</label>
-        <input type="password" formControlName="motDePasse" placeholder="Votre mot de passe">
-      </div>
-
-      <button type="submit" class="bz-bouton bz-bouton--principal bz-bouton-large" [disabled]="chargement()">
-        {{ chargement() ? 'Connexion en cours…' : 'Se connecter' }}
-      </button>
-    </form>
-
-    <div class="bz-separateur"><span>ou</span></div>
-
-    <button type="button" class="bz-bouton bz-bouton--secondaire bz-bouton-large" (click)="connexionGoogle()">
-      Continuer avec Google
-    </button>
-
-    <p class="bz-lien-bas">Pas encore de compte ? <a routerLink="/inscription">S'inscrire</a></p>
-  </div>
-</div>
+  <a class="btn btn--large" [href]="auth.urlConnexionGoogle()">Continuer avec Google</a>
+  <p>Pas encore de compte ? <a routerLink="/inscription">Inscrivez-vous</a></p>
+</main>

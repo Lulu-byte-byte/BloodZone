@@ -1,24 +1,47 @@
 spring:
   application:
     name: blood-zone
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
   profiles:
     active: local
   jackson:
-    date-format: yyyy-MM-dd
-    time-zone: Europe/Paris
+    time-zone: Africa/Douala
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: ${PORT:8080}
+  # Adresse réelle du visiteur derrière le proxy de Render
+  request:
+    header:
+      forwarded:
+        strategy: web-server
 
 app:
   jwt:
-    secret: ${JWT_SECRET:cle-secrete-de-developpement-blood-zone-changer-en-production-1234567890}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
   cors:
     origines-autorisees: ${CORS_ORIGINS:http://localhost:4200}
-  delai-eligibilite-jours: 90
+  fuseau-horaire: Africa/Douala
+  # Règles à faire valider par la banque de sang partenaire
+  don:
+    delai-jours: 90
+    age-min: 18
+    age-max: 60
+  rendez-vous:
+    places-par-creneau: 4
+  email:
+    # brevo | smtp | journal
+    mode: ${EMAIL_MODE:journal}
+    expediteur: ${EMAIL_EXPEDITEUR:}
+    brevo-cle: ${BREVO_API_KEY:}
 
 springdoc:
   swagger-ui:
@@ -27,6 +50,14 @@ springdoc:
     path: /v3/api-docs
 
 ---
+app:
+  coordinateur:
+    email: ${COORDINATEUR_EMAIL:coordinateur@localhost.cm}
+    mot-de-passe: ${COORDINATEUR_MOT_DE_PASSE:coordinateur-local}
+  jwt:
+    # Clé de développement uniquement, jamais utilisée en production
+    secret: ${JWT_SECRET:cle-secrete-de-developpement-blood-zone-changer-en-production-1234567890}
+
 spring:
   config:
     activate:
@@ -36,10 +67,6 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password:
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -69,6 +96,21 @@ spring:
             redirect-uri: "http://localhost:8080/api/auth/callback-google"
 
 ---
+# La documentation de l'API reste réservée au développement
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  jwt:
+    # Obligatoire : sans cette variable, l'application refuse de démarrer
+    secret: ${JWT_SECRET}
+  coordinateur:
+    email: ${COORDINATEUR_EMAIL:}
+    mot-de-passe: ${COORDINATEUR_MOT_DE_PASSE:}
+
 spring:
   config:
     activate:
@@ -78,6 +120,11 @@ spring:
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  # Hibernate ajoute les colonnes mais ne met pas à jour les contraintes des anciennes listes de statuts
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:migration-v2.sql
   jpa:
     hibernate:
       ddl-auto: update
@@ -89,8 +136,8 @@ spring:
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
