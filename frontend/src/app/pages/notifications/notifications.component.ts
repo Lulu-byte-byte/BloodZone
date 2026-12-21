@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../core/i18n/tr.pipe';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { NotificationApp } from '../../core/models/modeles';
@@ -8,7 +8,7 @@ import { NotificationService } from '../../core/services/notification.service';
 @Component({
   selector: 'bz-notifications',
   standalone: true,
-  imports: [DatePipe],
+  imports: [TrPipe, DateLPipe],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.scss'
 })

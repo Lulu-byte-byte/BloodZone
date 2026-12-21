@@ -38,6 +38,8 @@ cd frontend && npm install && npm start  # http://localhost:4200
 
 ## Production : variables du backend
 
+La procédure complète de mise en ligne est dans [DEPLOIEMENT.md](DEPLOIEMENT.md).
+
 | Variable | Rôle |
 |---|---|
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | PostgreSQL (`jdbc:postgresql://...`) |

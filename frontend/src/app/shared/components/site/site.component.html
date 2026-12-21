@@ -1,84 +1,72 @@
-<a class="evitement" href="#contenu">Aller au contenu</a>
+<a class="evitement" href="#contenu">{{ 'Aller au contenu' | tr }}</a>
 
-<header class="tete" [class.sur-photo]="surPhoto()">
-  <div class="large">
-    <div class="barre">
-      <a class="logo" routerLink="/" aria-label="BloodZone, accueil">
-        <span class="pastille"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1S2 17 2 25a13 13 0 0 0 26 0C28 17 15 1 15 1z" /></svg></span>
-        BloodZone
-      </a>
-      <button type="button" class="burger" [attr.aria-expanded]="menuOuvert()" aria-controls="menu" (click)="menuOuvert.set(!menuOuvert())">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="menuOuvert() ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'" /></svg>
-        Menu
-      </button>
-      <nav id="menu" aria-label="Menu principal" [class.ouvert]="menuOuvert()">
+<header class="tete">
+  <div class="large barre">
+    <a class="logo" routerLink="/" [attr.aria-label]="'BloodZone, accueil' | tr">
+      <svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1S2 17 2 25a13 13 0 0 0 26 0C28 17 15 1 15 1z" /></svg>
+      BloodZone
+    </a>
+    <button type="button" class="burger" [attr.aria-expanded]="menuOuvert()" aria-controls="menu" (click)="menuOuvert.set(!menuOuvert())">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="menuOuvert() ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'" /></svg>
+      {{ 'Menu' | tr }}
+    </button>
+    <nav id="menu" [attr.aria-label]="'Menu principal' | tr" [class.ouvert]="menuOuvert()">
+      <span class="liens">
         @for (l of menu; track l.chemin) {
-          <a [routerLink]="l.chemin" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: l.exact }" ariaCurrentWhenActive="page">{{ l.libelle }}</a>
+          <a [routerLink]="l.chemin" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ l.libelle | tr }}</a>
         }
-        <span class="compte">
-          @if (auth.estConnecte()) {
-            <a class="btn btn--mini fonce" [routerLink]="auth.accueilEspace()">Mon espace →</a>
-          } @else {
-            <a class="connexion" routerLink="/connexion">Se connecter</a>
-            <a class="btn btn--mini fonce" routerLink="/inscription">Je deviens donneur →</a>
-          }
-        </span>
-      </nav>
-    </div>
+      </span>
+      <span class="compte">
+        <bz-choix-langue />
+        @if (auth.estConnecte()) {
+          <a class="btn btn--agir" [routerLink]="auth.accueilEspace()">{{ 'Mon espace' | tr }}</a>
+        } @else {
+          <a class="btn" routerLink="/connexion">{{ 'Se connecter' | tr }}</a>
+          <a class="btn btn--agir" routerLink="/inscription">{{ 'Devenir donneur' | tr }}</a>
+        }
+      </span>
+    </nav>
   </div>
 </header>
 
 <main id="contenu" tabindex="-1"><router-outlet /></main>
 
 <footer class="pied">
-  <div class="large">
-    <div class="appel">
-      <p class="titre-appel">Un don, une heure, une vie.</p>
-      <a class="btn" [routerLink]="auth.estConnecte() ? auth.accueilEspace() : '/inscription'">{{ auth.estConnecte() ? 'Mon espace →' : 'Je deviens donneur →' }}</a>
+  <div class="large colonnes-pied">
+    <div>
+      <a class="logo" routerLink="/">
+        <svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1S2 17 2 25a13 13 0 0 0 26 0C28 17 15 1 15 1z" /></svg>
+        BloodZone
+      </a>
+      <p>{{ 'Relie les hôpitaux, les familles et les donneurs de sang compatibles, au Cameroun.' | tr }}</p>
+      <p class="urgence">{{ "En cas d'urgence médicale, adressez-vous directement à l'hôpital le plus proche." | tr }}</p>
+      <p class="copyright">© {{ annee }} BloodZone</p>
     </div>
-    <div class="colonnes-pied">
-      <div>
-        <a class="logo logo--clair" routerLink="/">
-          <span class="pastille"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1S2 17 2 25a13 13 0 0 0 26 0C28 17 15 1 15 1z" /></svg></span>
-          BloodZone
-        </a>
-        <p>Relie les hôpitaux, les familles et les donneurs de sang compatibles, au Cameroun.</p>
-      </div>
-      <nav aria-label="Donneurs">
-        <h2>Donneurs</h2>
-        <ul>
-          <li><a routerLink="/inscription">Créer mon compte</a></li>
-          <li><a routerLink="/donner">Puis-je donner ?</a></li>
-          <li><a routerLink="/demandes">Demandes urgentes</a></li>
-          <li><a routerLink="/conseils">Conseils avant le don</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="Hôpitaux">
-        <h2>Hôpitaux</h2>
-        <ul>
-          <li><a routerLink="/inscription" [queryParams]="{ type: 'etablissement' }">Inscrire un établissement</a></li>
-          <li><a routerLink="/hopitaux">Ce que permet BloodZone</a></li>
-          <li><a routerLink="/connexion">Espace hôpitaux</a></li>
-        </ul>
-      </nav>
-      <div>
-        <h2>Nous écrire</h2>
-        <p>Une question ou un partenariat avec votre hôpital ?</p>
-        <a class="fort" routerLink="/contact">Formulaire de contact →</a>
-        <p class="petit">En cas d'urgence médicale, adressez-vous directement à l'hôpital le plus proche.</p>
-      </div>
-    </div>
-    <div class="bas">
-      <span>© {{ annee }} BloodZone</span>
-      <span class="liens-bas">
-        <a routerLink="/confidentialite">Confidentialité</a>
-        <a routerLink="/conditions">Conditions d'utilisation</a>
-        <a routerLink="/accessibilite">Accessibilité</a>
-      </span>
-    </div>
+    <nav [attr.aria-label]="'Donneurs' | tr">
+      <h2>{{ 'Donneurs' | tr }}</h2>
+      <ul>
+        <li><a routerLink="/inscription">{{ 'Créer mon compte' | tr }}</a></li>
+        <li><a routerLink="/donner">{{ 'Puis-je donner ?' | tr }}</a></li>
+        <li><a routerLink="/demandes">{{ 'Demandes urgentes' | tr }}</a></li>
+        <li><a routerLink="/conseils">{{ 'Conseils' | tr }}</a></li>
+      </ul>
+    </nav>
+    <nav [attr.aria-label]="'Hôpitaux' | tr">
+      <h2>{{ 'Hôpitaux' | tr }}</h2>
+      <ul>
+        <li><a routerLink="/inscription" [queryParams]="{ type: 'etablissement' }">{{ 'Inscrire un établissement' | tr }}</a></li>
+        <li><a routerLink="/hopitaux">{{ 'Ce que permet BloodZone' | tr }}</a></li>
+        <li><a routerLink="/connexion">{{ 'Espace hôpitaux' | tr }}</a></li>
+      </ul>
+    </nav>
+    <nav [attr.aria-label]="'Aide' | tr">
+      <h2>{{ 'Aide' | tr }}</h2>
+      <ul>
+        <li><a routerLink="/contact">{{ 'Contact' | tr }}</a></li>
+        <li><a routerLink="/confidentialite">{{ 'Confidentialité' | tr }}</a></li>
+        <li><a routerLink="/conditions">{{ "Conditions d'utilisation" | tr }}</a></li>
+        <li><a routerLink="/accessibilite">{{ 'Accessibilité' | tr }}</a></li>
+      </ul>
+    </nav>
   </div>
 </footer>
-
-@if (!auth.estConnecte() && urgences() > 0 && !surDemandes()) {
-  <a class="flottant btn btn--agir" routerLink="/demandes">Demandes urgentes · {{ urgences() }}</a>
-}

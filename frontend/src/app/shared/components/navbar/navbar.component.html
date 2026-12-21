@@ -1,29 +1,29 @@
-<a class="evitement" href="#contenu">Aller au contenu</a>
+<a class="evitement" href="#contenu">{{ 'Aller au contenu' | tr }}</a>
 <div class="espace">
   <aside class="cote-app">
-    <a class="logo" [routerLink]="auth.accueilEspace()" aria-label="BloodZone, mon espace">
-      <span class="pastille"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1S2 17 2 25a13 13 0 0 0 26 0C28 17 15 1 15 1z" /></svg></span>
-      BloodZone
+    <a class="moi" routerLink="/profil" [attr.aria-label]="'Mon profil' | tr">
+      <bz-avatar [nom]="auth.utilisateur()?.nom ?? ''" [photo]="profil.photo()" style="--t: 28px" />
+      <span class="nom">{{ auth.utilisateur()?.nom }}</span>
     </a>
-    <nav aria-label="Navigation principale">
+    <nav [attr.aria-label]="'Navigation principale' | tr">
       @for (lien of liens(); track lien.chemin) {
         <a [routerLink]="lien.chemin" routerLinkActive="actif" ariaCurrentWhenActive="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="lien.icone" /></svg>
-          <span>{{ lien.libelle }}</span>
+          <span>{{ lien.libelle | tr }}</span>
         </a>
       }
-    </nav>
-    <div class="moi-bloc">
-      <a class="cloche" routerLink="/notifications" routerLinkActive="actif"
-         [attr.aria-label]="notifications.nonLues() ? notifications.nonLues() + ' messages non lus' : 'Messages'">
+      <a routerLink="/notifications" routerLinkActive="actif" ariaCurrentWhenActive="page" class="notif"
+         [attr.aria-label]="notifications.nonLues() ? ('Messages, ' | tr) + notifications.nonLues() + (' non lus' | tr) : ('Messages' | tr)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" /></svg>
-        @if (notifications.nonLues()) { <span class="compteur">{{ notifications.nonLues() > 9 ? '9+' : notifications.nonLues() }}</span> }
+        <span>{{ 'Messages' | tr }}</span>
+        @if (notifications.nonLues()) { <b class="compteur">{{ notifications.nonLues() > 9 ? '9+' : notifications.nonLues() }}</b> }
       </a>
-      <a class="moi" routerLink="/profil" aria-label="Mon profil">
-        <bz-avatar [nom]="auth.utilisateur()?.nom ?? ''" [photo]="profil.photo()" />
-        <span class="nom">{{ auth.utilisateur()?.nom }}</span>
-      </a>
-    </div>
+    </nav>
+    <bz-choix-langue class="langue-nav" />
+    <a class="logo" routerLink="/" [attr.aria-label]="'BloodZone, site public' | tr">
+      <svg viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1S2 17 2 25a13 13 0 0 0 26 0C28 17 15 1 15 1z" /></svg>
+      BloodZone
+    </a>
   </aside>
   <main id="contenu" tabindex="-1"><router-outlet /></main>
 </div>

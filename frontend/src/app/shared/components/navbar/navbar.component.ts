@@ -1,3 +1,5 @@
+import { ChoixLangueComponent } from '../choix-langue/choix-langue.component';
+import { TrPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, effect, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -33,7 +35,7 @@ const LIENS: Record<Role, { chemin: string; libelle: string; icone: string }[]> 
 @Component({
   selector: 'bz-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, AvatarComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, AvatarComponent, TrPipe, ChoixLangueComponent],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })

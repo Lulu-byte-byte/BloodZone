@@ -1,6 +1,7 @@
+import { LangueService } from '../../../core/i18n/langue.service';
+import { TrPipe } from '../../../core/i18n/tr.pipe';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { pluriel } from '../../../core/outils';
 
 interface DemandePartageable {
   groupeSanguinRecherche: string;
@@ -14,17 +15,19 @@ interface DemandePartageable {
 @Component({
   selector: 'bz-partage',
   standalone: true,
+  imports: [TrPipe],
   providers: [DatePipe],
   template: `
     <div class="actions">
-      <a class="btn" [class.btn--agir]="principal()" [href]="whatsapp()" target="_blank" rel="noopener">Partager sur WhatsApp</a>
-      <button type="button" class="btn" (click)="copier()">{{ copie() ? 'Lien copié' : 'Copier le lien' }}</button>
+      <a class="btn" [class.btn--agir]="principal()" [href]="whatsapp()" target="_blank" rel="noopener">{{ 'Partager sur WhatsApp' | tr }}</a>
+      <button type="button" class="btn" (click)="copier()">{{ copie() ? ('Lien copié' | tr) : ('Copier le lien' | tr) }}</button>
     </div>
-    @if (echec()) { <p class="petit">Copiez ce lien : <strong>{{ lien() }}</strong></p> }
+    @if (echec()) { <p class="petit">{{ 'Copiez ce lien :' | tr }} <strong>{{ lien() }}</strong></p> }
   `
 })
 export class PartageComponent {
   private dates = inject(DatePipe);
+  private l = inject(LangueService);
 
   demande = input.required<DemandePartageable>();
   code = input.required<string>();
@@ -36,9 +39,15 @@ export class PartageComponent {
 
   whatsapp = computed(() => {
     const d = this.demande();
-    const texte = `Un patient ${d.groupeSanguinRecherche} a besoin de ${pluriel(d.donneursManquants, 'donneur')} de sang à ${d.nomEtablissement}`
-      + `${d.villeEtablissement ? ', ' + d.villeEtablissement : ''}, avant ${this.dates.transform(d.dateLimite, "EEEE d MMMM 'à' H'h'mm")}.\n`
-      + `Groupes qui peuvent aider : ${d.groupesCompatibles.join(', ')}.\nDemande vérifiée par l'hôpital : ${this.lien()}`;
+    const en = this.l.langue() === 'en';
+    const date = en ? this.dates.transform(d.dateLimite, "EEEE d MMMM 'at' h:mm a", undefined, 'en-US')
+      : this.dates.transform(d.dateLimite, "EEEE d MMMM 'à' H'h'mm");
+    const texte = this.l.t(d.donneursManquants > 1
+        ? 'Un patient {groupe} a besoin de {n} donneurs de sang à {lieu}, avant {date}.'
+        : 'Un patient {groupe} a besoin de {n} donneur de sang à {lieu}, avant {date}.',
+      { groupe: d.groupeSanguinRecherche, n: d.donneursManquants, lieu: d.nomEtablissement + (d.villeEtablissement ? ', ' + d.villeEtablissement : ''), date })
+      + '\n' + this.l.t('Groupes qui peuvent aider : {groupes}.', { groupes: d.groupesCompatibles.join(', ') })
+      + '\n' + this.l.t("Demande vérifiée par l'hôpital : {lien}", { lien: this.lien() });
     return `https://wa.me/?text=${encodeURIComponent(texte)}`;
   });
 

@@ -1,3 +1,4 @@
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -6,7 +7,8 @@ import { ProfilService } from '../../core/services/profil.service';
 @Component({
   selector: 'bz-connexion-google-succes',
   standalone: true,
-  template: `<main class="etroit"><p role="status">Connexion en cours…</p></main>`
+  imports: [TrPipe],
+  template: `<main class="etroit"><p role="status">{{ 'Connexion en cours…' | tr }}</p></main>`
 })
 export class ConnexionGoogleSuccesComponent implements OnInit {
   private router = inject(Router);

@@ -1,53 +1,50 @@
 .evitement { position: absolute; left: -999px; z-index: 50; }
-.evitement:focus { left: 12px; top: 12px; padding: 10px 16px; border-radius: 999px; background: var(--blanc); }
+.evitement:focus { left: 12px; top: 12px; padding: 8px 14px; border-radius: 8px; background: var(--blanc); box-shadow: var(--ombre-forte); }
 
-.espace { display: flex; min-height: 100vh; background: var(--fond); }
-svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.espace { display: flex; min-height: 100vh; background: var(--blanc); }
+svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
 
-/* Menu latéral bleu nuit */
+/* Menu latéral clair */
 .cote-app {
-  position: sticky; top: 0; height: 100vh; flex: 0 0 248px;
-  display: flex; flex-direction: column; gap: 26px; padding: 24px 14px;
-  background: var(--marine); color: var(--blanc);
+  position: sticky; top: 0; height: 100vh; flex: 0 0 232px;
+  display: flex; flex-direction: column; gap: 16px; padding: 14px 10px;
+  background: var(--fond); box-shadow: inset -1px 0 0 var(--bord);
 }
-.cote-app :focus-visible { outline-color: var(--blanc); }
-.logo { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-family: var(--titres); font-size: 20px; font-weight: 800; text-decoration: none; }
-.logo:hover { color: var(--blanc); }
-.pastille { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--rouge); }
-.pastille svg { width: 14px; height: 18px; fill: var(--blanc); stroke: none; }
-nav { display: flex; flex-direction: column; gap: 4px; }
+.moi { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 8px; border-radius: 8px; text-decoration: none; }
+.moi:hover { background: var(--fond-2); color: var(--marine); }
+.nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+nav { display: flex; flex-direction: column; gap: 2px; }
 nav a {
-  display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 16px;
-  border-radius: 999px; color: #D5DAE3; font-weight: 600; text-decoration: none;
-  transition: background .15s, color .15s;
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px;
+  border-radius: 6px; color: var(--gris); font-size: 14px; font-weight: 500; text-decoration: none;
 }
-nav a:hover { background: rgb(255 255 255 / .08); color: var(--blanc); }
-nav a.actif { background: var(--blanc); color: var(--marine); box-shadow: 0 12px 24px -14px rgb(0 0 0 / .6); }
-.moi-bloc { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 20px; background: rgb(255 255 255 / .07); }
-.cloche { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; }
-.cloche:hover, .cloche.actif { background: rgb(255 255 255 / .1); color: var(--blanc); }
-.compteur { position: absolute; top: 2px; right: 0; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--rouge); font-size: 12px; line-height: 20px; font-weight: 700; text-align: center; }
-.moi { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; }
-.moi:hover { color: var(--blanc); }
-.nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px; }
+nav a:hover { background: var(--fond-2); color: var(--marine); }
+nav a.actif { background: var(--blanc); color: var(--marine); box-shadow: 0 0 0 1px var(--bord), 0 1px 2px rgb(20 33 61 / .06); }
+.compteur { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 6px; background: var(--rouge); color: var(--blanc); font-size: 11px; line-height: 18px; text-align: center; }
+.langue-nav { margin-top: auto; }
+.logo { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 14px; font-weight: 700; color: var(--gris); text-decoration: none; }
+.logo svg { width: 13px; height: 16px; fill: var(--rouge); stroke: none; }
+.logo:hover { color: var(--marine); }
 
-main { flex: 1; min-width: 0; padding: 36px clamp(18px, 3.4vw, 44px) 70px; outline: none; }
-main > :first-child { max-width: 1140px; margin: 0 auto; }
+main { flex: 1; min-width: 0; padding: 28px clamp(18px, 3vw, 40px) 64px; outline: none; }
+main > :first-child { max-width: 1080px; margin: 0 auto; }
 
-/* Téléphone : barre du haut et menu flottant en bas */
+/* Téléphone : barre du haut et menu en bas */
 @media (max-width: 900px) {
   .espace { flex-direction: column; }
-  .cote-app { position: sticky; top: 0; z-index: 20; height: auto; flex: none; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
-  .moi-bloc { margin: 0; padding: 0; background: none; }
+  .cote-app { position: sticky; top: 0; z-index: 20; height: auto; flex: none; flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgb(255 255 255 / .94); box-shadow: 0 1px 0 var(--bord); }
+  .logo { order: -1; margin: 0; color: var(--marine); }
+  .langue-nav { margin: 0 0 0 auto; }
   .nom { display: none; }
   nav {
-    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20; flex-direction: row; gap: 2px;
-    padding: 6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) 6px;
-    border-radius: 24px; background: var(--blanc); box-shadow: 0 18px 40px -12px rgb(20 33 61 / .45);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; flex-direction: row; gap: 0;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: var(--blanc); box-shadow: 0 -1px 0 var(--bord);
   }
-  nav a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 2px; border-radius: 18px; color: var(--gris); font-size: 12px; }
-  nav a:hover { background: var(--fond); color: var(--marine); }
-  nav a.actif { background: var(--fond-rouge); color: var(--rouge); box-shadow: none; }
+  nav a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 4px 2px; font-size: 11px; }
+  nav a svg { width: 20px; height: 20px; }
+  nav a.actif { background: none; box-shadow: none; color: var(--rouge); }
   nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  main { padding: 22px 16px 120px; }
+  .compteur { position: absolute; top: 4px; left: calc(50% + 4px); margin: 0; }
+  main { padding: 20px 16px 96px; }
 }

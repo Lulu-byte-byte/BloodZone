@@ -1,39 +1,39 @@
 <div class="page">
-  <h1>Comptes</h1>
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <h1>{{ 'Comptes' | tr }}</h1>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   @if (utilisateurs()) {
     @if (enAttente().length) {
-      <section class="bloc"><h2>À vérifier</h2><p>Appelez l'établissement avant de l'accepter : c'est ce qui rend les demandes fiables.</p>
+      <section class="bloc"><h2>{{ 'À vérifier' | tr }}</h2><p>{{ "Appelez l'établissement avant de l'accepter : c'est ce qui rend les demandes fiables." | tr }}</p>
         <ul class="liste">
           @for (u of enAttente(); track u.id) {
-            <li><div><h3>{{ u.nomEtablissement }}</h3><p>{{ u.ville }}. Responsable : {{ u.nom }}, {{ u.email }}</p>@if (u.telephone) { <p><a [href]="'tel:' + u.telephone">{{ u.telephone }}</a></p> }</div>
-            <div class="actions"><button type="button" class="btn btn--ok btn--mini" (click)="decider(u, 'valider')">Accepter</button><button type="button" class="lien" (click)="decider(u, 'rejeter')">Refuser</button></div></li>
+            <li><div><h3>{{ u.nomEtablissement }}</h3><p>{{ u.ville }}{{ '. Responsable :' | tr }} {{ u.nom }}, {{ u.email }}</p>@if (u.telephone) { <p><a [href]="'tel:' + u.telephone">{{ u.telephone }}</a></p> }</div>
+            <div class="actions"><button type="button" class="btn btn--ok btn--mini" (click)="decider(u, 'valider')">{{ 'Accepter' | tr }}</button><button type="button" class="lien" (click)="decider(u, 'rejeter')">{{ 'Refuser' | tr }}</button></div></li>
           }
         </ul>
       </section>
     }
     <section class="bloc">
       <div class="filtres">
-        <div class="choix" role="group" aria-label="Filtrer les comptes">
-          @for (f of filtres; track f.valeur) { <button type="button" [attr.aria-pressed]="filtre() === f.valeur" (click)="filtre.set(f.valeur)">{{ f.libelle }}</button> }
+        <div class="choix" role="group" [attr.aria-label]="'Filtrer les comptes' | tr">
+          @for (f of filtres; track f.valeur) { <button type="button" [attr.aria-pressed]="filtre() === f.valeur" (click)="filtre.set(f.valeur)">{{ f.libelle | tr }}</button> }
         </div>
-        <div class="champ"><label class="sr" for="r">Rechercher</label><input id="r" type="search" placeholder="Nom, email ou ville" (input)="recherche.set($any($event.target).value)"></div>
+        <div class="champ"><label class="sr" for="r">{{ 'Rechercher' | tr }}</label><input id="r" type="search" [placeholder]="'Nom, email ou ville' | tr" (input)="recherche.set($any($event.target).value)"></div>
       </div>
-      <table class="fiches"><thead><tr><th>Nom</th><th>Ville</th><th>Dernière connexion</th><th>État</th><th><span class="sr">Action</span></th></tr></thead><tbody>
+      <table class="fiches"><thead><tr><th>{{ 'Nom' | tr }}</th><th>{{ 'Ville' | tr }}</th><th>{{ 'Dernière connexion' | tr }}</th><th>{{ 'État' | tr }}</th><th><span class="sr">{{ 'Action' | tr }}</span></th></tr></thead><tbody>
         @for (u of visibles(); track u.id) {
-          <tr><td class="pleine"><b>{{ u.nomEtablissement ?? u.nom }}</b><br><span class="petit">{{ u.email }}</span></td><td>{{ u.ville }}</td><td>{{ u.derniereConnexion ? (u.derniereConnexion | date: 'd MMM y') : 'Jamais' }}</td>
-          <td><span class="etat" [class.rouge]="u.suspendu" [class.bleu]="etat(u) === 'Actif'" [class.etat--plein]="etat(u) === 'Actif'">{{ etat(u) }}</span></td>
-          <td>@if (u.role !== 'COORDINATEUR') { <button type="button" class="lien" (click)="u.suspendu ? changer(u, 'reactiver') : aSuspendre.set(u)">{{ u.suspendu ? 'Rétablir' : 'Suspendre' }}</button> }</td></tr>
-        } @empty { <tr><td colspan="5">Aucun compte ne correspond.</td></tr> }
+          <tr><td class="pleine"><b>{{ u.nomEtablissement ?? u.nom }}</b><br><span class="petit">{{ u.email }}</span></td><td>{{ u.ville }}</td><td>{{ u.derniereConnexion ? (u.derniereConnexion | dateL: 'd MMM y') : ('Jamais' | tr) }}</td>
+          <td><span class="etat" [class.rouge]="u.suspendu" [class.bleu]="etat(u) === 'Actif'" [class.etat--plein]="etat(u) === 'Actif'">{{ etat(u) | tr }}</span></td>
+          <td>@if (u.role !== 'COORDINATEUR') { <button type="button" class="lien" (click)="u.suspendu ? changer(u, 'reactiver') : aSuspendre.set(u)">{{ u.suspendu ? ('Rétablir' | tr) : ('Suspendre' | tr) }}</button> }</td></tr>
+        } @empty { <tr><td colspan="5">{{ 'Aucun compte ne correspond.' | tr }}</td></tr> }
       </tbody></table>
     </section>
     @if (journal().length) {
-      <section class="bloc"><h2>Journal de sécurité</h2>
-        <table class="fiches"><thead><tr><th>Date</th><th>Action</th><th>Par</th><th>Concerne</th></tr></thead><tbody>
-          @for (e of journal(); track e.id) { <tr><td>{{ e.date | date: "d MMM 'à' H'h'mm" }}</td><td [class.rouge]="e.action === 'CONNEXION_BLOQUEE'"><b>{{ libelles[e.action] }}</b></td><td>{{ e.auteur }}</td><td>{{ e.cible }}</td></tr> }
+      <section class="bloc"><h2>{{ 'Journal de sécurité' | tr }}</h2>
+        <table class="fiches"><thead><tr><th>{{ 'Date' | tr }}</th><th>{{ 'Action' | tr }}</th><th>{{ 'Par' | tr }}</th><th>{{ 'Concerne' | tr }}</th></tr></thead><tbody>
+          @for (e of journal(); track e.id) { <tr><td>{{ e.date | dateL: "d MMM 'à' H'h'mm" }}</td><td [class.rouge]="e.action === 'CONNEXION_BLOQUEE'"><b>{{ libelles[e.action] | tr }}</b></td><td>{{ e.auteur }}</td><td>{{ e.cible }}</td></tr> }
         </tbody></table>
       </section>
     }
-  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+  } @else if (!erreur()) { <p role="status">{{ 'Chargement…' | tr }}</p> }
 </div>
-<bz-confirm-dialog [ouvert]="!!aSuspendre()" titre="Suspendre ce compte ?" [message]="(aSuspendre()?.nomEtablissement ?? aSuspendre()?.nom) + ' sera déconnecté tout de suite. Vous pourrez rétablir son accès.'" texteConfirmer="Suspendre" (confirmer)="changer(aSuspendre()!, 'desactiver')" (annuler)="aSuspendre.set(null)" />
+<bz-confirm-dialog [ouvert]="!!aSuspendre()" titre="Suspendre ce compte ?" [message]="'{nom} sera déconnecté tout de suite. Vous pourrez rétablir son accès.' | tr: { nom: aSuspendre()?.nomEtablissement ?? aSuspendre()?.nom }" texteConfirmer="Suspendre" (confirmer)="changer(aSuspendre()!, 'desactiver')" (annuler)="aSuspendre.set(null)" />

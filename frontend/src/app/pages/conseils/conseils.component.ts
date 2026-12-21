@@ -1,3 +1,4 @@
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ARTICLES } from './articles';
@@ -5,13 +6,13 @@ import { ARTICLES } from './articles';
 @Component({
   selector: 'bz-conseils',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TrPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="large">
       <header class="entete-page">
-        <h1>Conseils</h1>
-        <p>Pour préparer votre don, comprendre ce que devient votre poche et répondre aux questions de vos proches.</p>
+        <h1>{{ 'Conseils' | tr }}</h1>
+        <p>{{ 'Pour préparer votre don, comprendre ce que devient votre poche et répondre aux questions de vos proches.' | tr }}</p>
       </header>
       <div class="avec-cote section">
         <div>
@@ -19,30 +20,30 @@ import { ARTICLES } from './articles';
             <div class="cartes">
               @for (a of liste(); track a.slug) {
                 <article class="carte-article">
-                  <img [src]="a.photo" [alt]="a.legende" loading="lazy">
+                  <img [src]="a.photo" [alt]="a.legende" width="900" height="600" loading="lazy">
                   <div>
-                    <p class="categorie">{{ a.categorie }}</p>
-                    <h2 ><a [routerLink]="['/conseils', a.slug]">{{ a.titre }}</a></h2>
-                    <p>{{ a.resume }}</p>
+                    <p class="categorie">{{ a.categorie | tr }}</p>
+                    <h2 ><a [routerLink]="['/conseils', a.slug]">{{ a.titre | tr }}</a></h2>
+                    <p>{{ a.resume | tr }}</p>
                   </div>
                 </article>
               }
             </div>
           } @else {
-            <p>Aucun article ne correspond à votre recherche.</p>
+            <p>{{ 'Aucun article ne correspond à votre recherche.' | tr }}</p>
           }
         </div>
         <aside class="cote">
           <div class="encart">
-            <label for="recherche"><b>Rechercher</b></label>
-            <input id="recherche" type="search" class="recherche" placeholder="Un mot, une question…" (input)="mot.set(champ.value)" #champ>
+            <label for="recherche"><b>{{ 'Rechercher' | tr }}</b></label>
+            <input id="recherche" type="search" class="recherche" [placeholder]="'Un mot, une question…' | tr" (input)="mot.set(champ.value)" #champ>
           </div>
           <div class="encart">
-            <h2>Catégories</h2>
+            <h2>{{ 'Catégories' | tr }}</h2>
             <ul>
-              <li><button type="button" class="lien" [attr.aria-pressed]="!categorie()" (click)="categorie.set(null)">Toutes</button></li>
+              <li><button type="button" class="lien" [attr.aria-pressed]="!categorie()" (click)="categorie.set(null)">{{ 'Toutes' | tr }}</button></li>
               @for (c of categories; track c) {
-                <li><button type="button" class="lien" [attr.aria-pressed]="categorie() === c" (click)="categorie.set(c)">{{ c }}</button></li>
+                <li><button type="button" class="lien" [attr.aria-pressed]="categorie() === c" (click)="categorie.set(c)">{{ c | tr }}</button></li>
               }
             </ul>
           </div>
@@ -51,7 +52,7 @@ import { ARTICLES } from './articles';
     </div>
   `,
   styles: `
-    .recherche { width: 100%; min-height: 48px; margin-top: 10px; padding: 10px 16px; border: 1px solid rgb(20 33 61 / .35); border-radius: 999px; }
+    .recherche { width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 12px; border: 0; box-shadow: inset 0 0 0 1px rgb(20 33 61 / .2); border-radius: 8px; }
     .lien { min-height: 36px; padding: 4px 0; } .lien[aria-pressed=true] { color: var(--rouge); }
   `
 })

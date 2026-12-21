@@ -1,3 +1,5 @@
+import { BoutonGoogleComponent } from '../../shared/components/bouton-google/bouton-google.component';
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,7 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'bz-connexion',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TrPipe, BoutonGoogleComponent],
   templateUrl: './connexion.component.html'
 })
 export class ConnexionComponent implements OnInit {

@@ -1,3 +1,4 @@
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -93,19 +94,19 @@ const PAGES: Record<string, PageLegale> = {
 @Component({
   selector: 'bz-legal',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TrPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (page(); as p) {
       <div class="large">
-        <header class="entete-page"><h1>{{ p.titre }}</h1><p>{{ p.intro }}</p></header>
+        <header class="entete-page"><h1>{{ p.titre | tr }}</h1><p>{{ p.intro | tr }}</p></header>
         <div class="texte-long">
           @for (b of p.blocs; track b.titre) {
-            <h2>{{ b.titre }}</h2>
-            @for (t of b.paragraphes ?? []; track $index) { <p>{{ t }}</p> }
-            @if (b.liste) { <ul>@for (t of b.liste; track $index) { <li>{{ t }}</li> }</ul> }
+            <h2>{{ b.titre | tr }}</h2>
+            @for (t of b.paragraphes ?? []; track $index) { <p>{{ t | tr }}</p> }
+            @if (b.liste) { <ul>@for (t of b.liste; track $index) { <li>{{ t | tr }}</li> }</ul> }
           }
-          <p class="section">Une question : <a routerLink="/contact">écrivez-nous</a>.</p>
+          <p class="section">{{ 'Une question :' | tr }} <a routerLink="/contact">{{ 'écrivez-nous' | tr }}</a>.</p>
         </div>
       </div>
     }

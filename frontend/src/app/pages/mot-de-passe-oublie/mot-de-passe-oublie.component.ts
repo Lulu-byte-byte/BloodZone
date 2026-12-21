@@ -1,3 +1,4 @@
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -7,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'bz-mot-de-passe-oublie',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TrPipe],
   templateUrl: './mot-de-passe-oublie.component.html'
 })
 export class MotDePasseOublieComponent {

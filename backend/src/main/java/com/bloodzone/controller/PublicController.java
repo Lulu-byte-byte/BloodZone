@@ -1,5 +1,6 @@
 package com.bloodzone.controller;
 
+import com.bloodzone.dto.commun.ActivitePubliqueResponse;
 import com.bloodzone.dto.commun.DemandePubliqueResponse;
 import com.bloodzone.dto.commun.StatistiquesPubliquesResponse;
 import com.bloodzone.service.PublicService;
@@ -36,6 +37,11 @@ public class PublicController {
     @PostMapping("/contact")
     public ResponseEntity<MessageResponse> contact(@Valid @RequestBody MessageContactRequest req, HttpServletRequest requete) {
         return ResponseEntity.ok(contactService.envoyer(req, requete.getRemoteAddr()));
+    }
+
+    @GetMapping("/activite")
+    public ResponseEntity<List<ActivitePubliqueResponse>> activite() {
+        return ResponseEntity.ok(publicService.activite());
     }
 
     @GetMapping("/statistiques")

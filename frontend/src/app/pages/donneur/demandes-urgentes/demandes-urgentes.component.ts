@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DemandeUrgente } from '../../../core/models/modeles';
@@ -9,7 +9,7 @@ import { GouttesComponent } from '../../../shared/components/gouttes/gouttes.com
 @Component({
   selector: 'bz-donneur-demandes-urgentes',
   standalone: true,
-  imports: [DatePipe, RouterLink, GouttesComponent],
+  imports: [RouterLink, GouttesComponent, TrPipe, DateLPipe],
   templateUrl: './demandes-urgentes.component.html',
   styleUrl: './demandes-urgentes.component.scss'
 })

@@ -106,6 +106,19 @@ export interface StatistiquesPubliques {
   etablissements: number;
   pochesRecueillies: number;
   demandesOuvertes: number;
+  demandesCompletees: number;
+  villes: number;
+  pochesCeMois: number;
+  venusParPartage: number;
+  delaiMedianHeures: number | null;
+}
+
+export interface ActivitePublique {
+  type: 'RESERVATION' | 'DEMANDE_OUVERTE' | 'DEMANDE_COMPLETE';
+  groupeSanguin: string | null;
+  ville: string | null;
+  code: string | null;
+  date: string;
 }
 
 export interface NotificationApp {

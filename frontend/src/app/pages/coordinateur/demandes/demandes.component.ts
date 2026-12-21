@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { DemandeUrgente } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
@@ -8,7 +8,7 @@ import { GouttesComponent } from '../../../shared/components/gouttes/gouttes.com
 @Component({
   selector: 'bz-coordinateur-demandes',
   standalone: true,
-  imports: [DatePipe, GouttesComponent],
+  imports: [GouttesComponent, TrPipe, DateLPipe],
   templateUrl: './demandes.component.html'
 })
 export class DemandesComponent {

@@ -1,6 +1,6 @@
 <div class="page">
-  <div class="intro"><h1>Patients que vous pouvez aider</h1><p>Les demandes compatibles avec votre groupe, votre ville d'abord.</p></div>
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <div class="intro"><h1>{{ 'Patients que vous pouvez aider' | tr }}</h1><p>{{ "Les demandes compatibles avec votre groupe, votre ville d'abord." | tr }}</p></div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   @if (demandes(); as liste) {
     <ul class="liste">
       @for (d of liste; track d.id) {
@@ -8,18 +8,18 @@
           <span class="groupe groupe--grand">{{ d.groupeSanguinRecherche }}</span>
           <div class="quoi">
             <h2>{{ d.nomEtablissement }}@if (d.villeEtablissement) {<span>, {{ d.villeEtablissement }}</span>}</h2>
-            <p>Avant {{ d.dateLimite | date: "EEEE d MMMM 'à' H'h'mm" }}@if (d.niveauUrgence === 'ELEVEE') {. <b class="rouge">Très urgent</b>}</p>
+            <p>{{ 'Avant' | tr }} {{ d.dateLimite | dateL: "EEEE d MMMM 'à' H'h'mm" }}@if (d.niveauUrgence === 'ELEVEE') {. <b class="rouge">{{ 'Très urgent' | tr }}</b>}</p>
             @if (d.description) { <p>{{ d.description }}</p> }
             <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="24" />
           </div>
           <div class="actions">
-            <a class="btn btn--agir btn--mini" routerLink="/donneur/rendez-vous" [queryParams]="{ demande: d.codePartage }">Je peux donner</a>
-            <a class="btn btn--mini" [routerLink]="['/d', d.codePartage]" [queryParams]="{ app: 1 }">Partager</a>
+            <a class="btn btn--agir btn--mini" routerLink="/donneur/rendez-vous" [queryParams]="{ demande: d.codePartage }">{{ 'Je peux donner' | tr }}</a>
+            <a class="btn btn--mini" [routerLink]="['/d', d.codePartage]" [queryParams]="{ app: 1 }">{{ 'Partager' | tr }}</a>
           </div>
         </li>
       } @empty {
-        <li class="rien"><p>Aucune demande ne correspond à votre groupe pour le moment, ou votre groupe n'est pas encore renseigné.</p><div class="actions"><a class="btn" routerLink="/donneur/rendez-vous">Donner pour la réserve</a><a class="btn" routerLink="/profil">Vérifier mon profil</a></div></li>
+        <li class="rien"><p>{{ "Aucune demande ne correspond à votre groupe pour le moment, ou votre groupe n'est pas encore renseigné." | tr }}</p><div class="actions"><a class="btn" routerLink="/donneur/rendez-vous">{{ 'Donner pour la réserve' | tr }}</a><a class="btn" routerLink="/profil">{{ 'Vérifier mon profil' | tr }}</a></div></li>
       }
     </ul>
-  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+  } @else if (!erreur()) { <p role="status">{{ 'Chargement…' | tr }}</p> }
 </div>
