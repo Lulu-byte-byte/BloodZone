@@ -19,7 +19,7 @@ import { ARTICLES } from './articles';
             <div class="cartes">
               @for (a of liste(); track a.slug) {
                 <article class="carte-article">
-                  <img [src]="a.photo" [alt]="a.legende" loading="lazy">
+                  <img [src]="a.photo" [alt]="a.legende" width="900" height="600" loading="lazy">
                   <div>
                     <p class="categorie">{{ a.categorie }}</p>
                     <h2 ><a [routerLink]="['/conseils', a.slug]">{{ a.titre }}</a></h2>

@@ -45,6 +45,14 @@
 } @else {
   <div class="etroit">
     @if (erreur()) { <h1>Demande introuvable</h1><p>{{ erreur() }}</p><a class="btn" routerLink="/">Retour à l'accueil</a> }
-    @else { <p role="status">Chargement de la demande…</p> }
+    @else {
+      <p class="sr" role="status">Chargement de la demande…</p>
+      <div aria-hidden="true" class="squelettes">
+        <span class="squelette" style="width: 70%; height: 32px"></span>
+        <span class="squelette" style="width: 100%; height: 46px; margin-top: 24px"></span>
+        <span class="squelette" style="width: 85%; height: 16px; margin-top: 24px"></span>
+        <span class="squelette" style="width: 100%; height: 48px; margin-top: 24px; border-radius: 8px"></span>
+      </div>
+    }
   </div>
 }

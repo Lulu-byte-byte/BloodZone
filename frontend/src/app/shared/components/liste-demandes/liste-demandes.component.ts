@@ -31,7 +31,18 @@ const URGENCES: Record<string, string> = { ELEVEE: 'Urgent', MOYENNE: 'Sous quel
     } @else if (charge()) {
       <p class="vide">Aucune demande ouverte en ce moment. Inscrivez-vous comme donneur pour être prévenu de la prochaine.</p>
     } @else {
-      <p role="status" class="vide">Chargement…</p>
+      <ul class="lignes" aria-busy="true">
+        <li class="sr" role="status">Chargement des demandes…</li>
+        @for (i of [1, 2, 3]; track i) {
+          <li aria-hidden="true">
+            <span class="squelette" style="width: 40px; height: 40px; border-radius: 8px"></span>
+            <span class="qui"><span class="squelette" style="width: 60%; height: 14px"></span><span class="squelette" style="width: 40%; height: 12px; margin-top: 8px"></span></span>
+            <span class="avancee"><span class="squelette" style="width: 100%; height: 6px"></span><span class="squelette" style="width: 50%; height: 12px; margin-top: 10px"></span></span>
+            <span class="squelette" style="width: 90px; height: 22px"></span>
+            <span class="squelette" style="width: 110px; height: 36px; border-radius: 8px"></span>
+          </li>
+        }
+      </ul>
     }
   `,
   styles: `

@@ -39,7 +39,7 @@
       @if (p.role !== 'COORDINATEUR') {
         <div class="deux">
           <div class="champ"><label for="ville">Ville</label><input id="ville" formControlName="ville" list="villes"></div>
-          <div class="champ"><label for="tel">Téléphone</label><input id="tel" type="tel" formControlName="telephone" autocomplete="tel"></div>
+          <div class="champ"><label for="tel">Téléphone</label><input id="tel" type="tel" inputmode="tel" formControlName="telephone" autocomplete="tel" placeholder="6 77 12 34 56" bzChamp>@if (formulaire.controls.telephone.touched && formulaire.controls.telephone.invalid) { <span class="erreur-champ">9 chiffres commençant par 6 ou 2.</span> }</div>
         </div>
         <datalist id="villes">@for (v of villes; track v) { <option [value]="v"></option> }</datalist>
       }

@@ -7,17 +7,17 @@
   @if (etablissement()) { <p class="message">Un coordinateur vérifie chaque établissement avant d'ouvrir son accès.</p> }
 
   <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="soumettre()">
-    <div class="champ"><label for="nom">{{ etablissement() ? 'Votre nom (responsable)' : 'Votre nom' }}</label><input id="nom" formControlName="nom" autocomplete="name"></div>
+    <div class="champ"><label for="nom">{{ etablissement() ? 'Votre nom (responsable)' : 'Votre nom' }}</label><input id="nom" formControlName="nom" autocomplete="name" bzChamp aria-describedby="err-nom">@if (aRevoir('nom')) { <span class="erreur-champ" id="err-nom">Indiquez votre nom.</span> }</div>
     @if (etablissement()) {
       <div class="champ"><label for="etab">Nom de l'établissement</label><input id="etab" formControlName="nomEtablissement" autocomplete="organization"></div>
       <div class="champ"><label for="type">Type</label><select id="type" formControlName="typeEtablissement"><option value="HOPITAL">Hôpital ou clinique</option><option value="BANQUE_DE_SANG">Banque de sang</option></select></div>
       <div class="champ"><label for="adresse">Quartier ou adresse</label><input id="adresse" formControlName="adresse" autocomplete="street-address"></div>
-      <div class="champ"><label for="tel">Téléphone de la banque de sang</label><input id="tel" type="tel" formControlName="telephone" autocomplete="tel"></div>
+      <div class="champ"><label for="tel">Téléphone de la banque de sang</label><input id="tel" type="tel" inputmode="tel" formControlName="telephone" autocomplete="tel" placeholder="6 77 12 34 56" bzChamp aria-describedby="aide-tel"><span id="aide-tel" class="aide">Numéro camerounais, avec ou sans +237</span>@if (aRevoir('telephone')) { <span class="erreur-champ">9 chiffres commençant par 6 ou 2, par exemple 6 77 12 34 56.</span> }</div>
     }
-    <div class="champ"><label for="ville">Ville</label><input id="ville" formControlName="ville" list="villes" autocomplete="address-level2"></div>
+    <div class="champ"><label for="ville">Ville</label><input id="ville" formControlName="ville" list="villes" autocomplete="address-level2" bzChamp>@if (aRevoir('ville')) { <span class="erreur-champ">Indiquez votre ville.</span> }</div>
     <datalist id="villes">@for (v of villes; track v) { <option [value]="v"></option> }</datalist>
-    <div class="champ"><label for="email">Email</label><input id="email" type="email" formControlName="email" autocomplete="email"></div>
-    <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" type="password" formControlName="motDePasse" autocomplete="new-password" aria-describedby="aide-mdp"><span id="aide-mdp" class="aide">8 caractères au minimum</span></div>
+    <div class="champ"><label for="email">Email</label><input id="email" type="email" formControlName="email" autocomplete="email" bzChamp>@if (aRevoir('email')) { <span class="erreur-champ">Vérifiez cette adresse email, par exemple nom&#64;gmail.com.</span> }</div>
+    <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" type="password" formControlName="motDePasse" autocomplete="new-password" aria-describedby="aide-mdp" bzChamp><span id="aide-mdp" class="aide">8 caractères au minimum</span>@if (aRevoir('motDePasse')) { <span class="erreur-champ">Encore {{ 8 - formulaire.controls.motDePasse.value.length }} caractère(s) au minimum.</span> }</div>
     @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
     <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ envoi() ? 'Création…' : 'Créer mon compte' }}</button>
   </form>

@@ -19,7 +19,7 @@ import { ARTICLES } from './articles';
               <h1>{{ a.titre }}</h1>
               <p>{{ a.resume }}</p>
             </header>
-            <img class="photo-large" [src]="a.photo" [alt]="a.legende">
+            <img class="photo-large" [src]="a.photo" width="900" height="600" [alt]="a.legende">
             @for (s of a.sections; track s.titre) {
               <h2>{{ s.titre }}</h2>
               @for (p of s.paragraphes; track $index) { <p>{{ p }}</p> }

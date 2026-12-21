@@ -15,7 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
       </header>
       <div class="avec-cote">
         <div class="texte-long">
-          <img class="photo-large" src="assets/photos/collecte.jpg" alt="Une médecin reçoit une jeune patiente dans son cabinet">
+          <img class="photo-large" src="assets/photos/collecte.webp" srcset="assets/photos/collecte-800.webp 800w, assets/photos/collecte.webp 1600w" sizes="(max-width: 900px) 100vw, 1100px" width="1600" height="930" alt="Une médecin reçoit une jeune patiente dans son cabinet">
           <h2>Qui peut donner&nbsp;?</h2>
           <p>BloodZone applique les règles suivantes pour vous dire si vous pouvez prendre rendez-vous :</p>
           <ul>

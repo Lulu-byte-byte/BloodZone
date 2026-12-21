@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
       </header>
       <div class="avec-cote">
         <div class="texte-long">
-          <img class="photo-large" src="assets/photos/soignants.jpg" alt="Deux soignants en tenue verte marchent dans une rue animée">
+          <img class="photo-large" src="assets/photos/soignants.webp" width="900" height="1000" alt="Deux soignants en tenue verte marchent dans une rue animée">
           <h2>Publier une demande</h2>
           <p>Indiquez le groupe recherché, le nombre de donneurs et la date limite. BloodZone crée un lien public que la famille partage, et prévient les donneurs compatibles de votre ville qui peuvent donner.</p>
           <h2>Recevoir les donneurs</h2>

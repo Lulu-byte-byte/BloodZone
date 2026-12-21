@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DemandePublique, StatistiquesPubliques } from '../models/modeles';
+import { ActivitePublique, DemandePublique, StatistiquesPubliques } from '../models/modeles';
 
 @Injectable({ providedIn: 'root' })
 export class PublicService {
@@ -19,6 +19,10 @@ export class PublicService {
 
   contact(message: { nom: string; email: string; sujet: string; message: string; site: string }): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.base}/contact`, message);
+  }
+
+  activite(): Observable<ActivitePublique[]> {
+    return this.http.get<ActivitePublique[]>(`${this.base}/activite`);
   }
 
   statistiques(): Observable<StatistiquesPubliques> {

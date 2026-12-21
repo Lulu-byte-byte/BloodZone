@@ -2,13 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VILLES } from '../../core/models/modeles';
-import { messageErreur } from '../../core/outils';
+import { messageErreur, normaliserTelephone, telephoneCamerounais } from '../../core/outils';
+import { ChampValideDirective } from '../../shared/directives/champ-valide.directive';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'bz-inscription',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ChampValideDirective],
   templateUrl: './inscription.component.html'
 })
 export class InscriptionComponent {
@@ -27,7 +28,7 @@ export class InscriptionComponent {
     nomEtablissement: [''],
     typeEtablissement: ['HOPITAL'],
     adresse: [''],
-    telephone: ['']
+    telephone: ['', telephoneCamerounais]
   });
 
   choisir(etablissement: boolean) {
@@ -41,18 +42,26 @@ export class InscriptionComponent {
     if (nom.invalid) return 'Indiquez votre nom.';
     if (this.etablissement() && !v.nomEtablissement.trim()) return "Indiquez le nom de l'établissement.";
     if (this.etablissement() && !v.telephone.trim()) return 'Indiquez le téléphone de la banque de sang.';
+    if (this.etablissement() && this.formulaire.controls.telephone.invalid) return 'Ce numéro de téléphone ne semble pas camerounais (9 chiffres, commençant par 6 ou 2).';
     if (ville.invalid) return 'Indiquez votre ville.';
     if (email.invalid) return 'Vérifiez votre adresse email.';
     if (motDePasse.invalid) return 'Le mot de passe doit contenir au moins 8 caractères.';
     return null;
   }
 
+  /** Vrai quand le champ a été quitté et qu'il n'est pas bon : l'erreur s'affiche sous le champ. */
+  aRevoir(nom: keyof typeof this.formulaire.controls): boolean {
+    const c = this.formulaire.controls[nom];
+    return c.touched && c.invalid;
+  }
+
   soumettre() {
+    this.formulaire.markAllAsTouched();
     this.erreur.set(this.premierProbleme());
     if (this.erreur()) return;
     this.envoi.set(true);
     const v = this.formulaire.getRawValue();
-    this.auth.inscrire({ ...v, role: this.etablissement() ? 'ETABLISSEMENT' : 'DONNEUR' }).subscribe({
+    this.auth.inscrire({ ...v, telephone: normaliserTelephone(v.telephone) ?? v.telephone, role: this.etablissement() ? 'ETABLISSEMENT' : 'DONNEUR' }).subscribe({
       next: () => this.router.navigate(['/verification-code'], { queryParams: { email: v.email.trim() } }),
       error: (e) => {
         this.envoi.set(false);
