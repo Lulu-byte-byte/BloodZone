@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Don } from '../../../core/models/modeles';
@@ -8,7 +8,7 @@ import { DonneurService } from '../../../core/services/donneur.service';
 @Component({
   selector: 'bz-donneur-historique',
   standalone: true,
-  imports: [DatePipe, RouterLink],
+  imports: [RouterLink, TrPipe, DateLPipe],
   templateUrl: './historique.component.html'
 })
 export class HistoriqueComponent {

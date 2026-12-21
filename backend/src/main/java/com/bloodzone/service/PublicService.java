@@ -1,10 +1,13 @@
 package com.bloodzone.service;
 
+import com.bloodzone.dto.commun.ActivitePubliqueResponse;
 import com.bloodzone.dto.commun.DemandePubliqueResponse;
 import com.bloodzone.dto.commun.StatistiquesPubliquesResponse;
 import com.bloodzone.dto.donneur.DemandeUrgenteResponse;
 import com.bloodzone.entity.ProfilEtablissement;
+import com.bloodzone.entity.enums.MotifCloture;
 import com.bloodzone.entity.enums.Role;
+import com.bloodzone.entity.enums.StatutRendezVous;
 import com.bloodzone.entity.enums.StatutDemande;
 import com.bloodzone.entity.enums.StatutValidation;
 import com.bloodzone.entity.enums.StatutValidationDon;
@@ -16,6 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -30,6 +36,7 @@ public class PublicService {
     private final UtilisateurRepository utilisateurRepository;
     private final ProfilEtablissementRepository profilEtablissementRepository;
     private final DonRepository donRepository;
+    private final RendezVousDonRepository rendezVousDonRepository;
     private final SuiviDemandeService suiviDemandeService;
     private final Clock horloge;
 
@@ -86,6 +93,67 @@ public class PublicService {
                         .map(ProfilEtablissement::getUtilisateur).filter(Utilisateur::peutSeConnecter).count())
                 .pochesRecueillies(donRepository.countByStatutValidationNot(StatutValidationDon.INVALIDE))
                 .demandesOuvertes(demandeUrgenteRepository.countByStatut(StatutDemande.OUVERTE))
+                .demandesCompletees(demandeUrgenteRepository.countByMotifCloture(MotifCloture.COMPLETE))
+                .villes(profilEtablissementRepository.findByStatutValidation(StatutValidation.VALIDE).stream()
+                        .filter(p -> p.getUtilisateur().peutSeConnecter())
+                        .map(ProfilEtablissement::getVille).filter(v -> v != null && !v.isBlank())
+                        .map(v -> v.trim().toLowerCase(Locale.ROOT)).distinct().count())
+                .pochesCeMois(donRepository.countByDateDonBetweenAndStatutValidationNot(
+                        LocalDate.now(horloge).withDayOfMonth(1), LocalDate.now(horloge), StatutValidationDon.INVALIDE))
+                .venusParPartage(rendezVousDonRepository.countByViaPartageTrue())
+                .delaiMedianHeures(delaiMedianHeures())
                 .build();
+    }
+
+    static final int MINIMUM_POUR_MEDIANE = 3;
+
+    private Long delaiMedianHeures() {
+        List<Long> heures = demandeUrgenteRepository.findByMotifCloture(MotifCloture.COMPLETE).stream()
+                .filter(d -> d.getDateCloture() != null && d.getDateCreation() != null)
+                .map(d -> Duration.between(d.getDateCreation(), d.getDateCloture()).toHours())
+                .sorted().toList();
+        if (heures.size() < MINIMUM_POUR_MEDIANE) return null;
+        int m = heures.size() / 2;
+        return heures.size() % 2 == 1 ? heures.get(m) : (heures.get(m - 1) + heures.get(m)) / 2;
+    }
+
+    static final int ACTIVITES_AFFICHEES = 8;
+    static final int JOURS_ACTIVITE = 30;
+
+    /** Ce qui s'est passé récemment sur le réseau : groupe, ville et heure, jamais un nom. */
+    @Transactional(readOnly = true)
+    public List<ActivitePubliqueResponse> activite() {
+        LocalDateTime depuis = LocalDateTime.now(horloge).minusDays(JOURS_ACTIVITE);
+        List<ActivitePubliqueResponse> tout = new ArrayList<>();
+        rendezVousDonRepository.findTop8ByDateCreationAfterAndStatutNotOrderByDateCreationDesc(depuis, StatutRendezVous.ANNULE).stream()
+                .filter(r -> r.getProfilEtablissement().getUtilisateur().peutSeConnecter())
+                .forEach(r -> tout.add(ActivitePubliqueResponse.builder()
+                        .type("RESERVATION")
+                        .groupeSanguin(r.getProfilDonneur().getGroupeSanguin() == null ? null : r.getProfilDonneur().getGroupeSanguin().getLibelle())
+                        .ville(r.getProfilEtablissement().getVille())
+                        .date(r.getDateCreation())
+                        .build()));
+        demandeUrgenteRepository.findTop8ByDateCreationAfterOrderByDateCreationDesc(depuis).stream()
+                .filter(d -> d.getProfilEtablissement().getUtilisateur().peutSeConnecter())
+                .forEach(d -> tout.add(ActivitePubliqueResponse.builder()
+                        .type("DEMANDE_OUVERTE")
+                        .groupeSanguin(d.getGroupeSanguinRecherche().getLibelle())
+                        .ville(d.getProfilEtablissement().getVille())
+                        .code(d.getStatut() == StatutDemande.OUVERTE ? d.getCodePartage() : null)
+                        .date(d.getDateCreation())
+                        .build()));
+        demandeUrgenteRepository.findTop8ByMotifClotureAndDateClotureAfterOrderByDateClotureDesc(MotifCloture.COMPLETE, depuis).stream()
+                .filter(d -> d.getProfilEtablissement().getUtilisateur().peutSeConnecter())
+                .forEach(d -> tout.add(ActivitePubliqueResponse.builder()
+                        .type("DEMANDE_COMPLETE")
+                        .groupeSanguin(d.getGroupeSanguinRecherche().getLibelle())
+                        .ville(d.getProfilEtablissement().getVille())
+                        .date(d.getDateCloture())
+                        .build()));
+        return tout.stream()
+                .filter(a -> a.getDate() != null)
+                .sorted(Comparator.comparing(ActivitePubliqueResponse::getDate).reversed())
+                .limit(ACTIVITES_AFFICHEES)
+                .toList();
     }
 }

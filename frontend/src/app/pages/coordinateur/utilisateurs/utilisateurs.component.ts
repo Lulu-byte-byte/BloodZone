@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { EvenementSecurite, UtilisateurAdmin } from '../../../core/models/modeles';
@@ -9,7 +9,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 @Component({
   selector: 'bz-coordinateur-utilisateurs',
   standalone: true,
-  imports: [DatePipe, ConfirmDialogComponent],
+  imports: [ConfirmDialogComponent, TrPipe, DateLPipe],
   templateUrl: './utilisateurs.component.html',
   styleUrl: './utilisateurs.component.scss'
 })

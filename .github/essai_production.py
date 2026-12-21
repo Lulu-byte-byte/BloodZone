@@ -94,6 +94,11 @@ r = appel("POST", "/api/donneur/rendez-vous", {"profilEtablissementId": lieu, "d
 verifier("rendez-vous", r[0] == 200, r)
 r = appel("PUT", f"/api/etablissement/rendez-vous/{r[1]['id']}/confirmer", {"statut": "CONFIRME"}, h)
 verifier("confirmation", r[0] == 200, r)
+r = appel("GET", "/api/public/activite")
+verifier("activité publique sans nom", r[0] == 200 and {"RESERVATION", "DEMANDE_OUVERTE"} <= {x["type"] for x in r[1]}
+         and all(set(x) <= {"type", "groupeSanguin", "ville", "code", "date"} for x in r[1]), r)
+r = appel("GET", "/api/public/statistiques")
+verifier("statistiques publiques", r[0] == 200 and r[1]["venusParPartage"] >= 1 and r[1]["villes"] >= 1, r)
 r = appel("PUT", "/api/etablissement/stock/O%2B", {"quantitePoches": 7}, h)
 verifier("stock", r[0] == 200 and r[1]["quantitePoches"] == 7, r)
 photo = b'--ZZ\r\nContent-Disposition: form-data; name="photo"; filename="p.png"\r\nContent-Type: image/png\r\n\r\n' + png() + b"\r\n--ZZ--\r\n"

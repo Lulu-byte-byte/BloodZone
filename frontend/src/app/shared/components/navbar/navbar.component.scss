@@ -21,7 +21,8 @@ nav a {
 nav a:hover { background: var(--fond-2); color: var(--marine); }
 nav a.actif { background: var(--blanc); color: var(--marine); box-shadow: 0 0 0 1px var(--bord), 0 1px 2px rgb(20 33 61 / .06); }
 .compteur { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 6px; background: var(--rouge); color: var(--blanc); font-size: 11px; line-height: 18px; text-align: center; }
-.logo { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 14px; font-weight: 700; color: var(--gris); text-decoration: none; }
+.langue-nav { margin-top: auto; }
+.logo { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 14px; font-weight: 700; color: var(--gris); text-decoration: none; }
 .logo svg { width: 13px; height: 16px; fill: var(--rouge); stroke: none; }
 .logo:hover { color: var(--marine); }
 
@@ -33,6 +34,7 @@ main > :first-child { max-width: 1080px; margin: 0 auto; }
   .espace { flex-direction: column; }
   .cote-app { position: sticky; top: 0; z-index: 20; height: auto; flex: none; flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgb(255 255 255 / .94); box-shadow: 0 1px 0 var(--bord); }
   .logo { order: -1; margin: 0; color: var(--marine); }
+  .langue-nav { margin: 0 0 0 auto; }
   .nom { display: none; }
   nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; flex-direction: row; gap: 0;

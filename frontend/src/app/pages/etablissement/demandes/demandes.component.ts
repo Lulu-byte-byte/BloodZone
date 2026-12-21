@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { DemandeUrgente, GROUPES_SANGUINS } from '../../../core/models/modeles';
@@ -11,7 +11,7 @@ import { PartageComponent } from '../../../shared/components/partage/partage.com
 @Component({
   selector: 'bz-etablissement-demandes',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, ConfirmDialogComponent, GouttesComponent, PartageComponent],
+  imports: [ReactiveFormsModule, ConfirmDialogComponent, GouttesComponent, PartageComponent, TrPipe, DateLPipe],
   templateUrl: './demandes.component.html',
   styleUrl: './demandes.component.scss'
 })

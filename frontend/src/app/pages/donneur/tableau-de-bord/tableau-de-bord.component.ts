@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { LangueService } from '../../../core/i18n/langue.service';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DemandeUrgente, TableauDeBordDonneur } from '../../../core/models/modeles';
@@ -8,12 +9,13 @@ import { DonneurService } from '../../../core/services/donneur.service';
 @Component({
   selector: 'bz-donneur-tableau-de-bord',
   standalone: true,
-  imports: [DatePipe, RouterLink],
+  imports: [RouterLink, TrPipe, DateLPipe],
   templateUrl: './tableau-de-bord.component.html',
   styleUrl: './tableau-de-bord.component.scss'
 })
 export class DonneurDashboardComponent implements OnInit {
   private service = inject(DonneurService);
+  private l = inject(LangueService);
   donnees = signal<TableauDeBordDonneur | null>(null);
   demandes = signal<DemandeUrgente[]>([]);
   erreur = signal<string | null>(null);
@@ -31,6 +33,6 @@ export class DonneurDashboardComponent implements OnInit {
   }
 
   phraseDemandes(n: number): string {
-    return n > 1 ? `${n} demandes correspondent à votre groupe.` : 'Une demande correspond à votre groupe.';
+    return n > 1 ? this.l.t('{n} demandes correspondent à votre groupe.', { n }) : this.l.t('Une demande correspond à votre groupe.');
   }
 }

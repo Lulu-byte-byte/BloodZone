@@ -1,3 +1,4 @@
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { messageErreur } from '../../core/outils';
@@ -6,7 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'bz-verification-code',
   standalone: true,
-  imports: [],
+  imports: [TrPipe],
   templateUrl: './verification-code.component.html'
 })
 export class VerificationCodeComponent {

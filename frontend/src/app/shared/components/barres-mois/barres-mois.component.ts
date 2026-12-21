@@ -1,5 +1,6 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { LangueService } from '../../../core/i18n/langue.service';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { PointMensuel } from '../../../core/models/modeles';
 
 const L = 600;
@@ -10,10 +11,10 @@ const MARGE = 14;
 @Component({
   selector: 'bz-barres-mois',
   standalone: true,
-  imports: [DatePipe],
+  imports: [TrPipe, DateLPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p class="total"><b>{{ total() }}</b> {{ total() > 1 ? 'poches' : 'poche' }} sur la période</p>
+    <p class="total"><b>{{ total() }}</b> {{ (total() > 1 ? 'poches sur la période' : 'poche sur la période') | tr }}</p>
     <svg [attr.viewBox]="'0 0 ' + largeur + ' ' + hauteur" role="img" [attr.aria-label]="resume()">
       <polygon [attr.points]="aire()" class="aire" />
       <polyline [attr.points]="ligne()" class="ligne" />
@@ -22,7 +23,7 @@ const MARGE = 14;
         <text [attr.x]="p.x" [attr.y]="p.y - 12" [attr.text-anchor]="$first ? 'start' : dernier ? 'end' : 'middle'">{{ p.valeur }}</text>
       }
     </svg>
-    <ol class="mois">@for (p of points(); track p.mois) { <li>{{ p.mois + '-01' | date: 'MMM' }}</li> }</ol>
+    <ol class="mois">@for (p of points(); track p.mois) { <li>{{ p.mois + '-01' | dateL: 'MMM' }}</li> }</ol>
   `,
   styles: [`
     :host { display: block; }
@@ -38,6 +39,7 @@ const MARGE = 14;
   `]
 })
 export class BarresMoisComponent {
+  private l = inject(LangueService);
   points = input.required<PointMensuel[]>();
   readonly largeur = L;
   readonly hauteur = H;
@@ -54,5 +56,5 @@ export class BarresMoisComponent {
     const c = this.coords();
     return c.length ? `${c[0].x},${H} ${this.ligne()} ${c[c.length - 1].x},${H}` : '';
   });
-  resume = computed(() => 'Dons par mois : ' + this.points().map((p) => p.valeur).join(', '));
+  resume = computed(() => this.l.t('Dons par mois : ') + this.points().map((p) => p.valeur).join(', '));
 }

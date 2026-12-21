@@ -1,8 +1,8 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { LangueService } from '../../../core/i18n/langue.service';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DemandePublique } from '../../../core/models/modeles';
-import { pluriel } from '../../../core/outils';
 
 const URGENCES: Record<string, string> = { ELEVEE: 'Urgent', MOYENNE: 'Sous quelques jours', FAIBLE: 'Sans urgence' };
 
@@ -10,28 +10,39 @@ const URGENCES: Record<string, string> = { ELEVEE: 'Urgent', MOYENNE: 'Sous quel
 @Component({
   selector: 'bz-liste-demandes',
   standalone: true,
-  imports: [DatePipe, RouterLink],
+  imports: [RouterLink, TrPipe, DateLPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (demandes().length) {
       <ul class="lignes">
         @for (d of demandes(); track d.id) {
           <li>
-            <span class="groupe" [attr.aria-label]="'Groupe ' + d.groupeSanguinRecherche">{{ d.groupeSanguinRecherche }}</span>
-            <span class="qui"><b>{{ d.nomEtablissement }}</b><span>{{ d.villeEtablissement ? d.villeEtablissement + ' · ' : '' }}avant le {{ d.dateLimite | date: 'd MMMM' }}</span></span>
+            <span class="groupe" [attr.aria-label]="('Groupe ' | tr) + d.groupeSanguinRecherche">{{ d.groupeSanguinRecherche }}</span>
+            <span class="qui"><b>{{ d.nomEtablissement }}</b><span>{{ d.villeEtablissement ? d.villeEtablissement + ' · ' : '' }}{{ 'avant le' | tr }} {{ d.dateLimite | dateL: 'd MMMM' }}</span></span>
             <span class="avancee">
               <span class="segments" aria-hidden="true">@for (s of segments(d); track $index) { <span [class]="s"></span> }</span>
-              <span class="detail"><b class="rouge">{{ manque(d.donneursManquants) }}</b> · {{ d.pochesRecueillies + d.donneursAttendus }} sur {{ d.quantiteNecessaire }}</span>
+              <span class="detail"><b class="rouge">{{ manque(d.donneursManquants) }}</b> · {{ d.pochesRecueillies + d.donneursAttendus }} {{ 'sur' | tr }} {{ d.quantiteNecessaire }}</span>
             </span>
             <span class="etiquette" [class.forte]="d.niveauUrgence === 'ELEVEE'">{{ urgence(d.niveauUrgence) }}</span>
-            <a class="btn btn--mini" [routerLink]="['/d', d.code]">Je peux aider</a>
+            <a class="btn btn--mini" [routerLink]="['/d', d.code]">{{ 'Je peux aider' | tr }}</a>
           </li>
         }
       </ul>
     } @else if (charge()) {
-      <p class="vide">Aucune demande ouverte en ce moment. Inscrivez-vous comme donneur pour être prévenu de la prochaine.</p>
+      <p class="vide">{{ 'Aucune demande ouverte en ce moment. Inscrivez-vous comme donneur pour être prévenu de la prochaine.' | tr }}</p>
     } @else {
-      <p role="status" class="vide">Chargement…</p>
+      <ul class="lignes" aria-busy="true">
+        <li class="sr" role="status">{{ 'Chargement des demandes…' | tr }}</li>
+        @for (i of [1, 2, 3]; track i) {
+          <li aria-hidden="true">
+            <span class="squelette" style="width: 40px; height: 40px; border-radius: 8px"></span>
+            <span class="qui"><span class="squelette" style="width: 60%; height: 14px"></span><span class="squelette" style="width: 40%; height: 12px; margin-top: 8px"></span></span>
+            <span class="avancee"><span class="squelette" style="width: 100%; height: 6px"></span><span class="squelette" style="width: 50%; height: 12px; margin-top: 10px"></span></span>
+            <span class="squelette" style="width: 90px; height: 22px"></span>
+            <span class="squelette" style="width: 110px; height: 36px; border-radius: 8px"></span>
+          </li>
+        }
+      </ul>
     }
   `,
   styles: `
@@ -57,6 +68,7 @@ const URGENCES: Record<string, string> = { ELEVEE: 'Urgent', MOYENNE: 'Sous quel
   `
 })
 export class ListeDemandesComponent {
+  private l = inject(LangueService);
   demandes = input<DemandePublique[]>([]);
   /** Vrai une fois la réponse reçue, même vide. */
   charge = input(false);
@@ -67,10 +79,10 @@ export class ListeDemandesComponent {
   }
 
   urgence(niveau: string) {
-    return URGENCES[niveau] ?? niveau;
+    return this.l.t(URGENCES[niveau] ?? niveau);
   }
 
   manque(n: number) {
-    return pluriel(n, 'donneur manque', 'donneurs manquent');
+    return this.l.t(n > 1 ? '{n} donneurs manquent' : '{n} donneur manque', { n });
   }
 }

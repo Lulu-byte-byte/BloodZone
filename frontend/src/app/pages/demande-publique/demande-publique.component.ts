@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -12,7 +12,7 @@ import { PartageComponent } from '../../shared/components/partage/partage.compon
 @Component({
   selector: 'bz-demande-publique',
   standalone: true,
-  imports: [DatePipe, RouterLink, GouttesComponent, PartageComponent],
+  imports: [RouterLink, GouttesComponent, PartageComponent, TrPipe, DateLPipe],
   templateUrl: './demande-publique.component.html',
   styleUrl: './demande-publique.component.scss'
 })

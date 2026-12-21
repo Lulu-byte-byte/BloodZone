@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { LangueService } from '../../../core/i18n/langue.service';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -10,11 +11,12 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 @Component({
   selector: 'bz-etablissement-rendez-vous',
   standalone: true,
-  imports: [DatePipe, RouterLink, ConfirmDialogComponent],
+  imports: [RouterLink, ConfirmDialogComponent, TrPipe, DateLPipe],
   templateUrl: './rendez-vous.component.html',
   styleUrl: './rendez-vous.component.scss'
 })
 export class RendezVousComponent implements OnInit {
+  private l = inject(LangueService);
   private service = inject(EtablissementService);
   groupes = GROUPES_SANGUINS;
   aujourdhui = dateIso(new Date());
@@ -48,7 +50,7 @@ export class RendezVousComponent implements OnInit {
 
   changer(r: RendezVous, statut: 'CONFIRME' | 'ANNULE' | 'ABSENT') {
     this.aAnnuler.set(null);
-    this.lancer(this.service.changerStatut(r.id, statut), statut === 'CONFIRME' ? `${r.nomDonneur} est prévenu.` : 'Rendez-vous mis à jour.');
+    this.lancer(this.service.changerStatut(r.id, statut), statut === 'CONFIRME' ? this.l.t('{nom} est prévenu.', { nom: r.nomDonneur }) : 'Rendez-vous mis à jour.');
   }
 
   preparer(r: RendezVous) {

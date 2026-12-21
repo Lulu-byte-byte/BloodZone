@@ -1,0 +1,105 @@
+{
+ "tableauDonneur": {
+  "totalDons": 4,
+  "pochesValidees": 3,
+  "pochesEnAnalyse": 1,
+  "dateDernierDon": "2026-10-02",
+  "eligibleMaintenant": true,
+  "prochaineDateEligibilite": null,
+  "motifIneligibilite": null,
+  "demandesUrgentesActives": 2,
+  "groupeSanguin": "O-",
+  "groupeVerifie": true,
+  "receveursCompatibles": [
+   "A+",
+   "A-",
+   "B+",
+   "B-",
+   "AB+",
+   "AB-",
+   "O+",
+   "O-"
+  ],
+  "prochainRendezVous": {
+   "id": 1,
+   "nomDonneur": "Awa N.",
+   "telephoneDonneur": "690000000",
+   "groupeSanguin": "O-",
+   "groupeVerifie": true,
+   "profilEtablissementId": 1,
+   "nomEtablissement": "Hôpital de district",
+   "adresseEtablissement": "Biyem-Assi",
+   "villeEtablissement": "Yaoundé",
+   "demandeUrgenteId": 1,
+   "groupeDemande": "O-",
+   "dateRendezVous": "2026-12-21",
+   "creneauHoraire": "08:00",
+   "statut": "CONFIRME"
+  }
+ },
+ "demandes": [
+  {
+   "id": 1,
+   "etablissementId": 1,
+   "code": "ABCD234567",
+   "groupeSanguinRecherche": "O-",
+   "groupesCompatibles": [
+    "O-"
+   ],
+   "quantiteNecessaire": 4,
+   "donneursAttendus": 1,
+   "pochesRecueillies": 1,
+   "donneursManquants": 2,
+   "niveauUrgence": "ELEVEE",
+   "ouverte": true,
+   "dateCreation": "2026-12-20T10:00:00",
+   "dateLimite": "2026-12-24T18:00:00",
+   "nomEtablissement": "Hôpital de district",
+   "villeEtablissement": "Yaoundé",
+   "adresseEtablissement": null,
+   "telephoneEtablissement": null
+  },
+  {
+   "id": 2,
+   "etablissementId": 2,
+   "code": "EFGH234567",
+   "groupeSanguinRecherche": "A+",
+   "groupesCompatibles": [
+    "A+"
+   ],
+   "quantiteNecessaire": 3,
+   "donneursAttendus": 2,
+   "pochesRecueillies": 0,
+   "donneursManquants": 1,
+   "niveauUrgence": "MOYENNE",
+   "ouverte": true,
+   "dateCreation": "2026-12-20T10:00:00",
+   "dateLimite": "2026-12-27T18:00:00",
+   "nomEtablissement": "Centre hospitalier",
+   "villeEtablissement": "Douala",
+   "adresseEtablissement": null,
+   "telephoneEtablissement": null
+  },
+  {
+   "id": 3,
+   "etablissementId": 3,
+   "code": "JKLM234567",
+   "groupeSanguinRecherche": "B+",
+   "groupesCompatibles": [
+    "B+"
+   ],
+   "quantiteNecessaire": 2,
+   "donneursAttendus": 0,
+   "pochesRecueillies": 0,
+   "donneursManquants": 2,
+   "niveauUrgence": "FAIBLE",
+   "ouverte": true,
+   "dateCreation": "2026-12-20T10:00:00",
+   "dateLimite": "2026-12-30T18:00:00",
+   "nomEtablissement": "Hôpital régional",
+   "villeEtablissement": "Bafoussam",
+   "adresseEtablissement": null,
+   "telephoneEtablissement": null
+  }
+ ]
+}

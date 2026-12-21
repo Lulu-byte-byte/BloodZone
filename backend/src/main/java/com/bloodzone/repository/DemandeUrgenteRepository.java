@@ -1,5 +1,7 @@
 package com.bloodzone.repository;
 
+import com.bloodzone.entity.enums.MotifCloture;
+
 import com.bloodzone.entity.DemandeUrgente;
 import com.bloodzone.entity.ProfilEtablissement;
 import com.bloodzone.entity.enums.GroupeSanguin;
@@ -21,6 +23,10 @@ public interface DemandeUrgenteRepository extends JpaRepository<DemandeUrgente, 
     List<DemandeUrgente> findByStatutAndDateLimiteAfter(StatutDemande statut, LocalDateTime maintenant);
     long countByProfilEtablissementAndStatut(ProfilEtablissement profilEtablissement, StatutDemande statut);
     long countByStatut(StatutDemande statut);
+    long countByMotifCloture(MotifCloture motif);
+    List<DemandeUrgente> findByMotifCloture(MotifCloture motif);
+    List<DemandeUrgente> findTop8ByMotifClotureAndDateClotureAfterOrderByDateClotureDesc(MotifCloture motif, LocalDateTime depuis);
+    List<DemandeUrgente> findTop8ByDateCreationAfterOrderByDateCreationDesc(LocalDateTime depuis);
     List<DemandeUrgente> findByStatutAndDateLimiteBefore(StatutDemande statut, LocalDateTime dateLimite);
 
     /** Verrou : deux donneurs ne peuvent pas prendre la dernière place en même temps. */

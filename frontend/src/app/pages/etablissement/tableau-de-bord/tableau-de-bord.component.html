@@ -1,48 +1,48 @@
 @if (donnees(); as d) {
   <div class="page">
     <div class="entete">
-      <div class="intro"><h1>{{ titre() }}</h1>
+      <div class="intro"><h1>{{ titre() | tr }}</h1>
         @if (d.rendezVousAConfirmer || d.donsEnAnalyse) {
           <p class="alertes">
-            @if (d.rendezVousAConfirmer) { <a class="etat rouge" routerLink="/etablissement/rendez-vous">{{ d.rendezVousAConfirmer > 1 ? d.rendezVousAConfirmer + ' rendez-vous à confirmer' : '1 rendez-vous à confirmer' }}</a> }
-            @if (d.donsEnAnalyse) { <a class="etat bleu" routerLink="/etablissement/dons">{{ d.donsEnAnalyse > 1 ? d.donsEnAnalyse + ' poches en analyse' : '1 poche en analyse' }}</a> }
+            @if (d.rendezVousAConfirmer) { <a class="etat rouge" routerLink="/etablissement/rendez-vous">{{ d.rendezVousAConfirmer > 1 ? d.rendezVousAConfirmer + (' rendez-vous à confirmer' | tr) : ('1 rendez-vous à confirmer' | tr) }}</a> }
+            @if (d.donsEnAnalyse) { <a class="etat bleu" routerLink="/etablissement/dons">{{ d.donsEnAnalyse > 1 ? d.donsEnAnalyse + (' poches en analyse' | tr) : ('1 poche en analyse' | tr) }}</a> }
           </p>
         }
       </div>
       <div class="actions">
-        <a class="btn" routerLink="/etablissement/stock">Mettre à jour le stock</a>
-        <a class="btn btn--agir" routerLink="/etablissement/demandes">Nouvelle demande</a>
+        <a class="btn" routerLink="/etablissement/stock">{{ 'Mettre à jour le stock' | tr }}</a>
+        <a class="btn btn--agir" routerLink="/etablissement/demandes">{{ 'Nouvelle demande' | tr }}</a>
       </div>
     </div>
 
     <dl class="faits">
-      <div><dt>dons ce mois-ci{{ evolution() ? ' · ' + evolution() : '' }}</dt><dd>{{ d.donsCollectesMois }}</dd></div>
-      <div><dt>donneurs prévus cette semaine</dt><dd>{{ d.rendezVousSemaine }}</dd></div>
-      <div><dt>{{ d.tauxPresence === null ? 'présence, connue après les premiers rendez-vous' : 'des donneurs confirmés sont venus' }}</dt><dd>{{ d.tauxPresence === null ? '–' : d.tauxPresence + ' %' }}</dd></div>
-      <div><dt>{{ d.groupesEnRupture.length ? 'groupes sous le seuil : ' + d.groupesEnRupture.join(', ') : 'aucun groupe sous le seuil' }}</dt><dd [class.rouge]="d.groupesEnRupture.length">{{ d.groupesEnRupture.length }}</dd></div>
+      <div><dt>{{ 'dons ce mois-ci' | tr }}{{ evolution() ? ' · ' + evolution() : '' }}</dt><dd>{{ d.donsCollectesMois }}</dd></div>
+      <div><dt>{{ 'donneurs prévus cette semaine' | tr }}</dt><dd>{{ d.rendezVousSemaine }}</dd></div>
+      <div><dt>{{ d.tauxPresence === null ? ('présence, connue après les premiers rendez-vous' | tr) : ('des donneurs confirmés sont venus' | tr) }}</dt><dd>{{ d.tauxPresence === null ? '–' : d.tauxPresence + ' %' }}</dd></div>
+      <div><dt>{{ d.groupesEnRupture.length ? ('groupes sous le seuil : ' | tr) + d.groupesEnRupture.join(', ') : ('aucun groupe sous le seuil' | tr) }}</dt><dd [class.rouge]="d.groupesEnRupture.length">{{ d.groupesEnRupture.length }}</dd></div>
     </dl>
 
     <div class="colonnes">
       <section class="bloc">
-        <div class="tete-bloc"><h2>Dons recueillis</h2><span class="petit">6 derniers mois</span></div>
+        <div class="tete-bloc"><h2>{{ 'Dons recueillis' | tr }}</h2><span class="petit">{{ '6 derniers mois' | tr }}</span></div>
         <bz-barres-mois [points]="d.donsParMois" />
       </section>
       <section class="bloc">
-        <div class="tete-bloc"><h2>Donneurs du jour</h2><a routerLink="/etablissement/rendez-vous">Tout voir</a></div>
+        <div class="tete-bloc"><h2>{{ 'Donneurs du jour' | tr }}</h2><a routerLink="/etablissement/rendez-vous">{{ 'Tout voir' | tr }}</a></div>
         <ul class="liste">
           @for (r of jour(); track r.id) {
             <li class="rdv">
               <b class="h">{{ heure(r.creneauHoraire) }}</b>
-              <span class="qui"><b>{{ r.nomDonneur }}</b><span>{{ r.groupeSanguin ? r.groupeSanguin + (r.groupeVerifie ? ' vérifié' : ' déclaré') : 'Groupe à tester' }}</span></span>
-              <span class="etat" [class.bleu]="r.statut !== 'PLANIFIE'" [class.rouge]="r.statut === 'PLANIFIE'" [class.etat--plein]="r.statut === 'EFFECTUE'">{{ r.statut === 'PLANIFIE' ? 'À confirmer' : r.statut === 'EFFECTUE' ? 'Venu' : 'Confirmé' }}</span>
+              <span class="qui"><b>{{ r.nomDonneur }}</b><span>{{ r.groupeSanguin ? r.groupeSanguin + (r.groupeVerifie ? (' vérifié' | tr) : (' déclaré' | tr)) : ('Groupe à tester' | tr) }}</span></span>
+              <span class="etat" [class.bleu]="r.statut !== 'PLANIFIE'" [class.rouge]="r.statut === 'PLANIFIE'" [class.etat--plein]="r.statut === 'EFFECTUE'">{{ r.statut === 'PLANIFIE' ? ('À confirmer' | tr) : r.statut === 'EFFECTUE' ? ('Venu' | tr) : ('Confirmé' | tr) }}</span>
             </li>
-          } @empty { <li>Aucun donneur attendu aujourd'hui.</li> }
+          } @empty { <li>{{ "Aucun donneur attendu aujourd'hui." | tr }}</li> }
         </ul>
       </section>
     </div>
 
     <section class="bloc">
-      <div class="tete-bloc"><h2>Stock par groupe</h2><span class="petit">{{ phraseStock() }}</span></div>
+      <div class="tete-bloc"><h2>{{ 'Stock par groupe' | tr }}</h2><span class="petit">{{ phraseStock() }}</span></div>
       <ul class="stock">
         @for (s of d.stocks; track s.groupeSanguin) {
           <li [class.bas]="d.groupesEnRupture.includes(s.groupeSanguin)">
@@ -54,4 +54,4 @@
       </ul>
     </section>
   </div>
-} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }
+} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> } @else { <p role="status">{{ 'Chargement…' | tr }}</p> }

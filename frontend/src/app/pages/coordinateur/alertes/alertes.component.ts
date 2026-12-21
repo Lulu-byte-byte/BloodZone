@@ -1,12 +1,14 @@
+import { TrPipe } from '../../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { GROUPES_SANGUINS } from '../../../core/models/modeles';
-import { messageErreur, pluriel } from '../../../core/outils';
+import { messageErreur } from '../../../core/outils';
+import { LangueService } from '../../../core/i18n/langue.service';
 import { CoordinateurService } from '../../../core/services/coordinateur.service';
 
 @Component({
   selector: 'bz-coordinateur-alertes',
   standalone: true,
-  imports: [],
+  imports: [TrPipe],
   templateUrl: './alertes.component.html',
   styleUrl: './alertes.component.scss'
 })
@@ -17,6 +19,7 @@ export class AlertesComponent {
   message = signal('');
   envoi = signal(false);
   succes = signal<string | null>(null);
+  private l = inject(LangueService);
   erreur = signal<string | null>(null);
 
   envoyer(evenement: Event) {
@@ -28,7 +31,8 @@ export class AlertesComponent {
     this.service.diffuserAlerte(this.groupe(), this.message()).subscribe({
       next: (r) => {
         this.envoi.set(false);
-        this.succes.set(r.destinataires ? `Message envoyé à ${pluriel(r.destinataires, 'donneur')}.` : 'Aucun donneur actif dans ce groupe.');
+        this.succes.set(!r.destinataires ? 'Aucun donneur actif dans ce groupe.'
+          : this.l.t(r.destinataires > 1 ? 'Message envoyé à {n} donneurs.' : 'Message envoyé à {n} donneur.', { n: r.destinataires }));
         if (r.destinataires) this.message.set('');
       },
       error: (e) => { this.envoi.set(false); this.erreur.set(messageErreur(e)); }
