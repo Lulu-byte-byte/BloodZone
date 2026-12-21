@@ -22,15 +22,20 @@ export function dansJours(jours: number): Date {
   return date;
 }
 
+/** Fonction de traduction ; par défaut, le texte français avec ses paramètres remplacés. */
+export type Traduire = (texte: string, params?: Record<string, unknown>) => string;
+export const sansTraduction: Traduire = (texte, params) =>
+  Object.entries(params ?? {}).reduce((r, [k, v]) => r.split(`{${k}}`).join(String(v)), texte);
+
 export function pluriel(n: number, mot: string, motPluriel = mot + 's'): string {
   return `${n} ${n > 1 ? motPluriel : mot}`;
 }
 
 /** « 45 min », « 3 h », « 2 jours ». */
-export function duree(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
-  if (minutes < 48 * 60) return `${Math.round(minutes / 60)} h`;
-  return `${Math.round(minutes / 1440)} jours`;
+export function duree(minutes: number, t: Traduire = sansTraduction): string {
+  if (minutes < 60) return t('{n} min', { n: minutes });
+  if (minutes < 48 * 60) return t('{n} h', { n: Math.round(minutes / 60) });
+  return t('{n} jours', { n: Math.round(minutes / 1440) });
 }
 
 /** « 08:30 » devient « 8h30 », « 08:00 » devient « 8h ». */
@@ -64,12 +69,12 @@ export function telephoneCamerounais(control: { value: unknown }): { telephone: 
 }
 
 /** « à l'instant », « il y a 12 min », « il y a 3 h », « hier », « il y a 4 jours ». */
-export function ilYA(date: string | Date, maintenant = Date.now()): string {
+export function ilYA(date: string | Date, t: Traduire = sansTraduction, maintenant = Date.now()): string {
   const minutes = Math.max(0, Math.round((maintenant - new Date(date).getTime()) / 60_000));
-  if (minutes < 1) return "à l'instant";
-  if (minutes < 60) return `il y a ${minutes} min`;
+  if (minutes < 1) return t("à l'instant");
+  if (minutes < 60) return t('il y a {n} min', { n: minutes });
   const heures = Math.round(minutes / 60);
-  if (heures < 24) return `il y a ${heures} h`;
+  if (heures < 24) return t('il y a {n} h', { n: heures });
   const jours = Math.round(heures / 24);
-  return jours === 1 ? 'hier' : `il y a ${jours} jours`;
+  return jours === 1 ? t('hier') : t('il y a {n} jours', { n: jours });
 }

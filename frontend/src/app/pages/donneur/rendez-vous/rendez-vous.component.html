@@ -1,69 +1,69 @@
 <div class="page">
-  @if (succes()) { <p class="message message--ok" role="status">{{ succes() }}</p> }
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  @if (succes()) { <p class="message message--ok" role="status">{{ succes() | tr }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
 
   @if (aVenir(); as r) {
     <section class="bloc">
-      <h1>Votre rendez-vous</h1>
+      <h1>{{ 'Votre rendez-vous' | tr }}</h1>
       <div class="billet">
-        <p class="quand"><b>{{ r.dateRendezVous | date: 'EEEE d MMMM' }}</b><span>{{ heure(r.creneauHoraire) }}</span></p>
+        <p class="quand"><b>{{ r.dateRendezVous | dateL: 'EEEE d MMMM' }}</b><span>{{ heure(r.creneauHoraire) }}</span></p>
         <div>
           <h2>{{ r.nomEtablissement }}</h2>
           <p>{{ r.adresseEtablissement }}@if (r.adresseEtablissement && r.villeEtablissement) {, }{{ r.villeEtablissement }}</p>
-          @if (r.groupeDemande) { <p>Pour un patient {{ r.groupeDemande }}</p> }
-          <p class="etat" [class.bleu]="r.statut === 'CONFIRME'" [class.etat--plein]="r.statut === 'CONFIRME'">{{ r.statut === 'CONFIRME' ? "Confirmé par l'établissement" : 'En attente de confirmation' }}</p>
+          @if (r.groupeDemande) { <p>{{ 'Pour un patient' | tr }} {{ r.groupeDemande }}</p> }
+          <p class="etat" [class.bleu]="r.statut === 'CONFIRME'" [class.etat--plein]="r.statut === 'CONFIRME'">{{ r.statut === 'CONFIRME' ? ("Confirmé par l'établissement" | tr) : ('En attente de confirmation' | tr) }}</p>
         </div>
       </div>
-      <p>Mangez et buvez bien avant de venir. Apportez une pièce d'identité.</p>
-      <div><button type="button" class="lien" (click)="aAnnuler.set(r)">Annuler ce rendez-vous</button></div>
+      <p>{{ "Mangez et buvez bien avant de venir. Apportez une pièce d'identité." | tr }}</p>
+      <div><button type="button" class="lien" (click)="aAnnuler.set(r)">{{ 'Annuler ce rendez-vous' | tr }}</button></div>
     </section>
   } @else if (charge()) {
     <section class="bloc">
-      <h1>Prendre rendez-vous</h1>
+      <h1>{{ 'Prendre rendez-vous' | tr }}</h1>
       @if (demande(); as d) {
-        <p class="message">Pour le patient {{ d.groupeSanguinRecherche }} de {{ d.nomEtablissement }}, avant {{ d.dateLimite | date: 'EEEE d MMMM' }}. <button type="button" class="lien" (click)="oublierDemande()">Donner pour la réserve plutôt</button></p>
+        <p class="message">{{ 'Pour le patient' | tr }} {{ d.groupeSanguinRecherche }} {{ 'de' | tr }} {{ d.nomEtablissement }}{{ ', avant' | tr }} {{ d.dateLimite | dateL: 'EEEE d MMMM' }}. <button type="button" class="lien" (click)="oublierDemande()">{{ 'Donner pour la réserve plutôt' | tr }}</button></p>
       }
       @if (eligibilite(); as e) {
         @if (!e.eligibleMaintenant && !e.prochaineDateEligibilite) {
-          <div class="vide"><p>{{ e.motifIneligibilite }}.</p><a class="btn btn--agir" routerLink="/profil" [queryParams]="{ retour: 1 }">Compléter mon profil</a></div>
+          <div class="vide"><p>{{ e.motifIneligibilite | tr }}.</p><a class="btn btn--agir" routerLink="/profil" [queryParams]="{ retour: 1 }">{{ 'Compléter mon profil' | tr }}</a></div>
         } @else {
           <div class="formulaire large">
             <div class="champ">
-              <label for="lieu">Où</label>
+              <label for="lieu">{{ 'Où' | tr }}</label>
               <select id="lieu" [value]="lieu() ?? ''" [disabled]="!!demande()" (change)="choisirLieu($any($event.target).value)">
-                <option value="" disabled>Choisissez un établissement</option>
+                <option value="" disabled>{{ 'Choisissez un établissement' | tr }}</option>
                 @for (x of etablissements(); track x.id) { <option [value]="x.id" [selected]="x.id === lieu()">{{ x.nom }}{{ x.ville ? ', ' + x.ville : '' }}</option> }
               </select>
-              @if (!etablissements().length) { <span class="aide">Aucun établissement n'a encore rejoint le réseau.</span> }
+              @if (!etablissements().length) { <span class="aide">{{ "Aucun établissement n'a encore rejoint le réseau." | tr }}</span> }
             </div>
             <fieldset class="choix champ-jours">
-              <legend>Quel jour</legend>
+              <legend>{{ 'Quel jour' | tr }}</legend>
               <div class="jours">
                 @for (j of jours(); track j) {
-                  <button type="button" [attr.aria-pressed]="jour() === j" (click)="choisirJour(j)"><span>{{ j | date: 'EEE' }}</span><b>{{ j | date: 'd' }}</b><span>{{ j | date: 'MMM' }}</span></button>
+                  <button type="button" [attr.aria-pressed]="jour() === j" (click)="choisirJour(j)"><span>{{ j | dateL: 'EEE' }}</span><b>{{ j | dateL: 'd' }}</b><span>{{ j | dateL: 'MMM' }}</span></button>
                 }
               </div>
-              @if (!jours().length) { <p>Vous pourrez donner à partir du {{ e.prochaineDateEligibilite | date: 'd MMMM y' }}.</p> }
+              @if (!jours().length) { <p>{{ 'Vous pourrez donner à partir du' | tr }} {{ e.prochaineDateEligibilite | dateL: 'd MMMM y' }}.</p> }
             </fieldset>
             @if (lieu() && jour()) {
               <fieldset class="choix">
-                <legend>À quelle heure</legend>
+                <legend>{{ 'À quelle heure' | tr }}</legend>
                 @for (c of creneaux(); track c.heure) { <button type="button" [attr.aria-pressed]="creneau() === c.heure" (click)="creneau.set(c.heure)">{{ heure(c.heure) }}</button> }
-                @empty { <p>{{ creneaux() ? 'Plus de place ce jour-là, choisissez un autre jour.' : 'Chargement des horaires…' }}</p> }
+                @empty { <p>{{ creneaux() ? ('Plus de place ce jour-là, choisissez un autre jour.' | tr) : ('Chargement des horaires…' | tr) }}</p> }
               </fieldset>
             }
-            <button type="button" class="btn btn--agir" [disabled]="!creneau() || envoi()" (click)="reserver()">{{ envoi() ? 'Réservation…' : 'Réserver' }}</button>
+            <button type="button" class="btn btn--agir" [disabled]="!creneau() || envoi()" (click)="reserver()">{{ envoi() ? ('Réservation…' | tr) : ('Réserver' | tr) }}</button>
           </div>
         }
       }
     </section>
-  } @else { <p role="status">Chargement…</p> }
+  } @else { <p role="status">{{ 'Chargement…' | tr }}</p> }
 
   @if (passes().length) {
     <section class="bloc">
-      <h2>Rendez-vous passés</h2>
-      <table class="fiches"><thead><tr><th>Date</th><th>Établissement</th><th>Résultat</th></tr></thead><tbody>
-        @for (r of passes(); track r.id) { <tr><td>{{ r.dateRendezVous | date: 'd MMM y' }}</td><td>{{ r.nomEtablissement }}</td><td><span class="etat" [class.bleu]="r.statut === 'EFFECTUE'" [class.etat--plein]="r.statut === 'EFFECTUE'" [class.etat--fin]="r.statut !== 'EFFECTUE'">{{ r.statut === 'EFFECTUE' ? 'Don fait' : r.statut === 'ABSENT' ? 'Absent' : 'Annulé' }}</span></td></tr> }
+      <h2>{{ 'Rendez-vous passés' | tr }}</h2>
+      <table class="fiches"><thead><tr><th>{{ 'Date' | tr }}</th><th>{{ 'Établissement' | tr }}</th><th>{{ 'Résultat' | tr }}</th></tr></thead><tbody>
+        @for (r of passes(); track r.id) { <tr><td>{{ r.dateRendezVous | dateL: 'd MMM y' }}</td><td>{{ r.nomEtablissement }}</td><td><span class="etat" [class.bleu]="r.statut === 'EFFECTUE'" [class.etat--plein]="r.statut === 'EFFECTUE'" [class.etat--fin]="r.statut !== 'EFFECTUE'">{{ r.statut === 'EFFECTUE' ? ('Don fait' | tr) : r.statut === 'ABSENT' ? ('Absent' | tr) : ('Annulé' | tr) }}</span></td></tr> }
       </tbody></table>
     </section>
   }

@@ -1,3 +1,5 @@
+import { LangueService } from '../../core/i18n/langue.service';
+import { TrPipe } from '../../core/i18n/tr.pipe';
 
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -16,13 +18,14 @@ function peutDonner(donneur: string, receveur: string): boolean {
 @Component({
   selector: 'bz-accueil',
   standalone: true,
-  imports: [RouterLink, ListeDemandesComponent],
+  imports: [RouterLink, ListeDemandesComponent, TrPipe],
   templateUrl: './accueil.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './accueil.component.scss'
 })
 export class AccueilComponent implements OnInit {
   auth = inject(AuthService);
+  private l = inject(LangueService);
   private router = inject(Router);
   private publicService = inject(PublicService);
 
@@ -38,14 +41,15 @@ export class AccueilComponent implements OnInit {
   chiffres = computed(() => {
     const s = this.stats();
     if (!s) return [];
-    const n = (x: number) => new Intl.NumberFormat('fr-FR').format(x);
+    const t = (x: string, p?: Record<string, unknown>) => this.l.t(x, p);
+    const n = (x: number) => new Intl.NumberFormat(this.l.langue() === 'en' ? 'en-US' : 'fr-FR').format(x);
     const c: { valeur: string; libelle: string; note?: string }[] = [];
-    if (s.pochesRecueillies) c.push({ valeur: n(s.pochesRecueillies), libelle: s.pochesRecueillies > 1 ? 'poches de sang recueillies' : 'poche de sang recueillie', note: s.pochesCeMois ? `dont ${n(s.pochesCeMois)} ce mois-ci` : undefined });
-    if (s.demandesCompletees) c.push({ valeur: n(s.demandesCompletees), libelle: s.demandesCompletees > 1 ? 'demandes complètes' : 'demande complète', note: 'tous les donneurs trouvés' });
-    if (s.delaiMedianHeures !== null && s.delaiMedianHeures !== undefined) c.push({ valeur: duree(Math.max(1, s.delaiMedianHeures) * 60), libelle: 'pour trouver tous les donneurs', note: 'délai médian d\'une demande' });
-    if (s.donneurs) c.push({ valeur: n(s.donneurs), libelle: s.donneurs > 1 ? 'donneurs inscrits' : 'donneur inscrit' });
-    if (s.venusParPartage) c.push({ valeur: n(s.venusParPartage), libelle: s.venusParPartage > 1 ? 'venus grâce à un lien partagé' : 'venu grâce à un lien partagé', note: 'WhatsApp, SMS, bouche-à-oreille' });
-    if (s.etablissements) c.push({ valeur: n(s.etablissements), libelle: s.etablissements > 1 ? 'établissements vérifiés' : 'établissement vérifié', note: s.villes > 1 ? `dans ${s.villes} villes` : undefined });
+    if (s.pochesRecueillies) c.push({ valeur: n(s.pochesRecueillies), libelle: t(s.pochesRecueillies > 1 ? 'poches de sang recueillies' : 'poche de sang recueillie'), note: s.pochesCeMois ? t('dont {n} ce mois-ci', { n: n(s.pochesCeMois) }) : undefined });
+    if (s.demandesCompletees) c.push({ valeur: n(s.demandesCompletees), libelle: t(s.demandesCompletees > 1 ? 'demandes complètes' : 'demande complète'), note: t('tous les donneurs trouvés') });
+    if (s.delaiMedianHeures !== null && s.delaiMedianHeures !== undefined) c.push({ valeur: duree(Math.max(1, s.delaiMedianHeures) * 60, t), libelle: t('pour trouver tous les donneurs'), note: t('délai médian d\'une demande') });
+    if (s.donneurs) c.push({ valeur: n(s.donneurs), libelle: t(s.donneurs > 1 ? 'donneurs inscrits' : 'donneur inscrit') });
+    if (s.venusParPartage) c.push({ valeur: n(s.venusParPartage), libelle: t(s.venusParPartage > 1 ? 'venus grâce à un lien partagé' : 'venu grâce à un lien partagé'), note: t('WhatsApp, SMS, bouche-à-oreille') });
+    if (s.etablissements) c.push({ valeur: n(s.etablissements), libelle: t(s.etablissements > 1 ? 'établissements vérifiés' : 'établissement vérifié'), note: s.villes > 1 ? t('dans {n} villes', { n: s.villes }) : undefined });
     return c.length >= 2 ? c.slice(0, 4) : [];
   });
 
@@ -62,16 +66,16 @@ export class AccueilComponent implements OnInit {
   }
 
   phrase(a: ActivitePublique): string {
-    const g = a.groupeSanguin ? ' ' + a.groupeSanguin : '';
+    const g = a.groupeSanguin ?? '';
     switch (a.type) {
-      case 'RESERVATION': return `Un donneur${g} a réservé un créneau`;
-      case 'DEMANDE_OUVERTE': return `Nouvelle demande${g}`;
-      default: return `Demande${g} complète : tous les donneurs sont trouvés`;
+      case 'RESERVATION': return g ? this.l.t('Un donneur {g} a réservé un créneau', { g }) : this.l.t('Un donneur a réservé un créneau');
+      case 'DEMANDE_OUVERTE': return this.l.t('Nouvelle demande {g}', { g }).trim();
+      default: return this.l.t('Demande {g} complète : tous les donneurs sont trouvés', { g });
     }
   }
 
   quand(date: string) {
-    return ilYA(date);
+    return ilYA(date, (x, p) => this.l.t(x, p));
   }
 
   ouvrir(evenement: Event, saisie: string) {

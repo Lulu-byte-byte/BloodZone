@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { LangueService } from '../../../core/i18n/langue.service';
+import { Component, computed, inject, input } from '@angular/core';
 
 /** La signature de BloodZone : une goutte par donneur nécessaire. */
 @Component({
@@ -28,6 +29,7 @@ import { Component, computed, input } from '@angular/core';
   `]
 })
 export class GouttesComponent {
+  private l = inject(LangueService);
   total = input.required<number>();
   recueillies = input(0);
   attendus = input(0);
@@ -40,9 +42,10 @@ export class GouttesComponent {
   resume = computed(() => {
     const manquants = Math.max(0, this.total() - this.recueillies() - this.attendus());
     const faits: string[] = [];
-    if (this.recueillies()) faits.push(this.recueillies() > 1 ? `${this.recueillies()} dons faits` : '1 don fait');
-    if (this.attendus()) faits.push(this.attendus() > 1 ? `${this.attendus()} donneurs attendus` : '1 donneur attendu');
-    faits.push(manquants ? (manquants > 1 ? `il manque ${manquants} donneurs` : 'il manque 1 donneur') : 'plus personne ne manque');
+    const t = (x: string, n?: number) => this.l.t(x, { n });
+    if (this.recueillies()) faits.push(this.recueillies() > 1 ? t('{n} dons faits', this.recueillies()) : t('1 don fait'));
+    if (this.attendus()) faits.push(this.attendus() > 1 ? t('{n} donneurs attendus', this.attendus()) : t('1 donneur attendu'));
+    faits.push(manquants ? (manquants > 1 ? t('il manque {n} donneurs', manquants) : t('il manque 1 donneur')) : t('plus personne ne manque'));
     const texte = faits.join(', ');
     return texte[0].toUpperCase() + texte.slice(1);
   });

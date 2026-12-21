@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../core/i18n/tr.pipe';
 import { RouterLink } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -13,7 +13,7 @@ import { AvatarComponent } from '../../shared/components/avatar/avatar.component
 @Component({
   selector: 'bz-profil',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, AvatarComponent, RouterLink, ChampValideDirective],
+  imports: [ReactiveFormsModule, AvatarComponent, RouterLink, ChampValideDirective, TrPipe, DateLPipe],
   templateUrl: './profil.component.html',
   styleUrl: './profil.component.scss'
 })

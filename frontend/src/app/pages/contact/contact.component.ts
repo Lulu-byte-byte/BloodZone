@@ -1,3 +1,4 @@
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ChampValideDirective } from '../../shared/directives/champ-valide.directive';
@@ -7,43 +8,43 @@ import { PublicService } from '../../core/services/public.service';
 @Component({
   selector: 'bz-contact',
   standalone: true,
-  imports: [ReactiveFormsModule, ChampValideDirective],
+  imports: [ReactiveFormsModule, ChampValideDirective, TrPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="large">
       <header class="entete-page">
-        <h1>Contact</h1>
-        <p>Une question sur le site, un partenariat avec votre hôpital ou un problème avec votre compte : écrivez-nous, un coordinateur vous répond par email.</p>
+        <h1>{{ 'Contact' | tr }}</h1>
+        <p>{{ 'Une question sur le site, un partenariat avec votre hôpital ou un problème avec votre compte : écrivez-nous, un coordinateur vous répond par email.' | tr }}</p>
       </header>
       <div class="avec-cote section">
         <div>
           @if (envoye()) {
-            <p class="message message--ok" role="status">{{ envoye() }}</p>
+            <p class="message message--ok" role="status">{{ envoye() | tr }}</p>
           } @else {
             <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
-              @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+              @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
               <div class="deux">
-                <div class="champ"><label for="nom">Nom</label><input id="nom" formControlName="nom" autocomplete="name" maxlength="100" bzChamp>@if (aRevoir('nom')) { <span class="erreur-champ">Indiquez votre nom.</span> }</div>
-                <div class="champ"><label for="email">Email</label><input id="email" type="email" formControlName="email" autocomplete="email" maxlength="150" bzChamp>@if (aRevoir('email')) { <span class="erreur-champ">Vérifiez cette adresse email.</span> }</div>
+                <div class="champ"><label for="nom">{{ 'Nom' | tr }}</label><input id="nom" formControlName="nom" autocomplete="name" maxlength="100" bzChamp>@if (aRevoir('nom')) { <span class="erreur-champ">{{ 'Indiquez votre nom.' | tr }}</span> }</div>
+                <div class="champ"><label for="email">{{ 'Email' | tr }}</label><input id="email" type="email" formControlName="email" autocomplete="email" maxlength="150" bzChamp>@if (aRevoir('email')) { <span class="erreur-champ">{{ 'Vérifiez cette adresse email.' | tr }}</span> }</div>
               </div>
               <div class="champ">
-                <label for="sujet">Sujet</label>
+                <label for="sujet">{{ 'Sujet' | tr }}</label>
                 <select id="sujet" formControlName="sujet" bzChamp>
-                  <option value="">Choisissez</option>
-                  @for (s of sujets; track s) { <option [value]="s">{{ s }}</option> }
+                  <option value="">{{ 'Choisissez' | tr }}</option>
+                  @for (s of sujets; track s) { <option [value]="s">{{ s | tr }}</option> }
                 </select>
               </div>
-              <div class="champ"><label for="message">Message</label><textarea id="message" rows="7" formControlName="message" maxlength="3000" bzChamp></textarea>@if (aRevoir('message')) { <span class="erreur-champ">Au moins 10 caractères.</span> }</div>
-              <div class="piege" aria-hidden="true"><label for="site">Site web</label><input id="site" formControlName="site" tabindex="-1" autocomplete="off"></div>
-              <p class="petit">Ne mettez pas d'information médicale dans ce message. Pour une urgence, adressez-vous directement à l'hôpital.</p>
-              <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Envoi…' : 'Envoyer' }}</button>
+              <div class="champ"><label for="message">{{ 'Message' | tr }}</label><textarea id="message" rows="7" formControlName="message" maxlength="3000" bzChamp></textarea>@if (aRevoir('message')) { <span class="erreur-champ">{{ 'Au moins 10 caractères.' | tr }}</span> }</div>
+              <div class="piege" aria-hidden="true"><label for="site">{{ 'Site web' | tr }}</label><input id="site" formControlName="site" tabindex="-1" autocomplete="off"></div>
+              <p class="petit">{{ "Ne mettez pas d'information médicale dans ce message. Pour une urgence, adressez-vous directement à l'hôpital." | tr }}</p>
+              <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? ('Envoi…' | tr) : ('Envoyer' | tr) }}</button>
             </form>
           }
         </div>
         <aside class="cote">
           <div class="encart">
-            <h2>Vous êtes un hôpital&nbsp;?</h2>
-            <p>Vous pouvez aussi inscrire directement votre établissement : un coordinateur vérifie la demande avant d'ouvrir le compte.</p>
+            <h2>{{ 'Vous êtes un hôpital ?' | tr }}</h2>
+            <p>{{ "Vous pouvez aussi inscrire directement votre établissement : un coordinateur vérifie la demande avant d'ouvrir le compte." | tr }}</p>
           </div>
         </aside>
       </div>

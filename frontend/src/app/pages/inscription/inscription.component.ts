@@ -1,3 +1,4 @@
+import { TrPipe } from '../../core/i18n/tr.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,7 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'bz-inscription',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ChampValideDirective],
+  imports: [ReactiveFormsModule, RouterLink, ChampValideDirective, TrPipe],
   templateUrl: './inscription.component.html'
 })
 export class InscriptionComponent {

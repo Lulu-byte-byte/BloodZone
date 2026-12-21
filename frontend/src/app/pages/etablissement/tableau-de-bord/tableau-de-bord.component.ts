@@ -1,19 +1,22 @@
+import { LangueService } from '../../../core/i18n/langue.service';
+import { TrPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RendezVous, TableauDeBordEtablissement } from '../../../core/models/modeles';
-import { dateIso, heureCourte, messageErreur, pluriel } from '../../../core/outils';
+import { dateIso, heureCourte, messageErreur } from '../../../core/outils';
 import { EtablissementService } from '../../../core/services/etablissement.service';
 import { BarresMoisComponent } from '../../../shared/components/barres-mois/barres-mois.component';
 
 @Component({
   selector: 'bz-etablissement-tableau-de-bord',
   standalone: true,
-  imports: [RouterLink, BarresMoisComponent],
+  imports: [RouterLink, BarresMoisComponent, TrPipe],
   templateUrl: './tableau-de-bord.component.html',
   styleUrl: './tableau-de-bord.component.scss'
 })
 export class EtablissementDashboardComponent implements OnInit {
   private service = inject(EtablissementService);
+  private l = inject(LangueService);
   donnees = signal<TableauDeBordEtablissement | null>(null);
   jour = signal<RendezVous[]>([]);
   erreur = signal<string | null>(null);
@@ -21,12 +24,14 @@ export class EtablissementDashboardComponent implements OnInit {
 
   titre = computed(() => {
     const n = this.jour().filter((r) => r.statut !== 'EFFECTUE').length;
-    return n === 0 ? "Aucun donneur à recevoir aujourd'hui" : `${pluriel(n, 'donneur')} à recevoir aujourd'hui`;
+    return n === 0 ? this.l.t("Aucun donneur à recevoir aujourd'hui")
+      : this.l.t(n > 1 ? "{n} donneurs à recevoir aujourd'hui" : "{n} donneur à recevoir aujourd'hui", { n });
   });
   phraseStock = computed(() => {
     const d = this.donnees()!;
-    if (d.stocks.every((s) => !s.dateMiseAJour)) return "Vous n'avez pas encore saisi votre stock.";
-    return `${pluriel(d.stockTotal, 'poche')} en tout.` + (d.groupesEnRupture.length ? ` Moins de 5 poches : ${d.groupesEnRupture.join(', ')}.` : '');
+    if (d.stocks.every((s) => !s.dateMiseAJour)) return this.l.t("Vous n'avez pas encore saisi votre stock.");
+    return this.l.t(d.stockTotal > 1 ? '{n} poches en tout.' : '{n} poche en tout.', { n: d.stockTotal })
+      + (d.groupesEnRupture.length ? ' ' + this.l.t('Moins de 5 poches : {groupes}.', { groupes: d.groupesEnRupture.join(', ') }) : '');
   });
 
   ngOnInit() {
@@ -44,7 +49,7 @@ export class EtablissementDashboardComponent implements OnInit {
     const d = this.donnees();
     if (!d || !d.donsCollectesMoisPrecedent) return '';
     const e = Math.round((d.donsCollectesMois - d.donsCollectesMoisPrecedent) / d.donsCollectesMoisPrecedent * 100);
-    return (e > 0 ? '+' : '') + e + ' % sur un mois';
+    return this.l.t('{n} % sur un mois', { n: (e > 0 ? '+' : '') + e });
   });
 
   part(poches: number): number {

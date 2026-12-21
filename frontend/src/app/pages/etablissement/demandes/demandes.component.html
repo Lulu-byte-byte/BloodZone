@@ -1,11 +1,11 @@
 <div class="page">
-  <div class="tete-bloc"><h1>Demandes de donneurs</h1>@if (!formulaireOuvert()) { <button type="button" class="btn btn--agir" (click)="formulaireOuvert.set(true)">Nouvelle demande</button> }</div>
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <div class="tete-bloc"><h1>{{ 'Demandes de donneurs' | tr }}</h1>@if (!formulaireOuvert()) { <button type="button" class="btn btn--agir" (click)="formulaireOuvert.set(true)">{{ 'Nouvelle demande' | tr }}</button> }</div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
 
   @if (publiee(); as d) {
     <section class="bloc publiee" role="status">
-      <h2>La demande est publiée</h2>
-      <p>Les donneurs compatibles de votre ville sont prévenus. Remettez ce lien à la famille pour qu'elle le partage.</p>
+      <h2>{{ 'La demande est publiée' | tr }}</h2>
+      <p>{{ "Les donneurs compatibles de votre ville sont prévenus. Remettez ce lien à la famille pour qu'elle le partage." | tr }}</p>
       <p class="code">{{ d.codePartage }}</p>
       <bz-partage [demande]="d" [code]="d.codePartage!" />
     </section>
@@ -13,19 +13,19 @@
 
   @if (formulaireOuvert()) {
     <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="publier()">
-      <fieldset class="choix"><legend>Groupe du patient</legend>
+      <fieldset class="choix"><legend>{{ 'Groupe du patient' | tr }}</legend>
         @for (g of groupes; track g) { <button type="button" [attr.aria-pressed]="formulaire.value.groupeSanguinRecherche === g" (click)="formulaire.patchValue({ groupeSanguinRecherche: g })">{{ g }}</button> }
       </fieldset>
       <div class="deux">
-        <div class="champ"><label for="q">Poches nécessaires</label><input id="q" type="number" min="1" max="50" inputmode="numeric" formControlName="quantiteNecessaire"></div>
-        <div class="champ"><label for="u">Urgence</label><select id="u" formControlName="niveauUrgence"><option value="ELEVEE">Élevée</option><option value="MOYENNE">Moyenne</option><option value="FAIBLE">Faible</option></select>@if (formulaire.value.niveauUrgence === 'ELEVEE') { <span class="aide">Les donneurs reçoivent aussi un email.</span> }</div>
+        <div class="champ"><label for="q">{{ 'Poches nécessaires' | tr }}</label><input id="q" type="number" min="1" max="50" inputmode="numeric" formControlName="quantiteNecessaire"></div>
+        <div class="champ"><label for="u">{{ 'Urgence' | tr }}</label><select id="u" formControlName="niveauUrgence"><option value="ELEVEE">{{ 'Élevée' | tr }}</option><option value="MOYENNE">{{ 'Moyenne' | tr }}</option><option value="FAIBLE">{{ 'Faible' | tr }}</option></select>@if (formulaire.value.niveauUrgence === 'ELEVEE') { <span class="aide">{{ 'Les donneurs reçoivent aussi un email.' | tr }}</span> }</div>
       </div>
       <div class="deux">
-        <div class="champ"><label for="j">Avant le</label><input id="j" type="date" [min]="aujourdhui" [max]="limite" formControlName="jour"></div>
+        <div class="champ"><label for="j">{{ 'Avant le' | tr }}</label><input id="j" type="date" [min]="aujourdhui" [max]="limite" formControlName="jour"></div>
         <div class="champ"><label for="h">à</label><input id="h" type="time" formControlName="heure"></div>
       </div>
-      <div class="champ"><label for="d">Précision pour les donneurs (facultatif)</label><textarea id="d" rows="3" maxlength="500" formControlName="description" aria-describedby="aide-d"></textarea><span id="aide-d" class="aide">N'écrivez ni le nom du patient ni sa maladie : ce texte est lu par les donneurs.</span></div>
-      <div class="actions"><button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Publication…' : 'Publier' }}</button><button type="button" class="lien" (click)="formulaireOuvert.set(false)">Annuler</button></div>
+      <div class="champ"><label for="d">{{ 'Précision pour les donneurs (facultatif)' | tr }}</label><textarea id="d" rows="3" maxlength="500" formControlName="description" aria-describedby="aide-d"></textarea><span id="aide-d" class="aide">{{ "N'écrivez ni le nom du patient ni sa maladie : ce texte est lu par les donneurs." | tr }}</span></div>
+      <div class="actions"><button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? ('Publication…' | tr) : ('Publier' | tr) }}</button><button type="button" class="lien" (click)="formulaireOuvert.set(false)">{{ 'Annuler' | tr }}</button></div>
     </form>
   }
 
@@ -36,15 +36,15 @@
           <span class="groupe groupe--grand">{{ d.groupeSanguinRecherche }}</span>
           <div class="bloc">
             <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="26" />
-            <p>{{ d.statut === 'OUVERTE' ? 'Avant' : motif(d) }} {{ (d.statut === 'OUVERTE' ? d.dateLimite : d.dateCloture ?? d.dateLimite) | date: "EEEE d MMMM 'à' H'h'mm" }}</p>
+            <p>{{ d.statut === 'OUVERTE' ? ('Avant' | tr) : (motif(d) | tr) }} {{ (d.statut === 'OUVERTE' ? d.dateLimite : d.dateCloture ?? d.dateLimite) | dateL: "EEEE d MMMM 'à' H'h'mm" }}</p>
             @if (d.statut === 'OUVERTE') {
               @if (d.codePartage) { <bz-partage [demande]="d" [code]="d.codePartage" [principal]="false" /> }
-              <div><button type="button" class="lien" (click)="aClore.set(d)">Fermer la demande</button></div>
+              <div><button type="button" class="lien" (click)="aClore.set(d)">{{ 'Fermer la demande' | tr }}</button></div>
             }
           </div>
         </li>
-      } @empty { <li class="rien">Quand un patient a besoin de sang, publiez une demande : les donneurs compatibles sont prévenus et la famille reçoit un lien à partager.</li> }
+      } @empty { <li class="rien">{{ 'Quand un patient a besoin de sang, publiez une demande : les donneurs compatibles sont prévenus et la famille reçoit un lien à partager.' | tr }}</li> }
     </ul>
-  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+  } @else if (!erreur()) { <p role="status">{{ 'Chargement…' | tr }}</p> }
 </div>
 <bz-confirm-dialog [ouvert]="!!aClore()" titre="Fermer cette demande ?" message="Les donneurs déjà inscrits gardent leur rendez-vous : leur don ira à votre réserve." texteConfirmer="Fermer la demande" (confirmer)="clore()" (annuler)="aClore.set(null)" />

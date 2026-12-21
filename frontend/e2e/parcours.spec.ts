@@ -100,3 +100,28 @@ test('un donneur se connecte et arrive sur son tableau de bord', async ({ page }
   await expect(page).toHaveURL(/\/donneur\/tableau-de-bord/);
   await expect(page.getByText('O-').first()).toBeVisible();
 });
+
+/** Sur téléphone, le sélecteur de langue est dans le menu. */
+async function ouvrirMenu(page: Page) {
+  const menu = page.locator('button.burger');
+  if (await menu.isVisible()) await menu.click();
+}
+
+test('le site passe en anglais et retient ce choix', async ({ page }) => {
+  await serveur(page);
+  await page.goto('/');
+  await ouvrirMenu(page);
+  await page.getByRole('button', { name: 'Read in English' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('A patient is waiting for a donor');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('dl.chiffres')).toContainText('blood bags collected');
+  // Le choix est retenu, et le message WhatsApp part en anglais
+  const d = donnees.demandes[0];
+  await page.goto(`/d/${d.code}`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('A patient needs you');
+  const href = decodeURIComponent((await page.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href')) ?? '');
+  expect(href).toContain('Request verified by the hospital');
+  await ouvrirMenu(page);
+  await page.getByRole('button', { name: 'Lire en français' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Un patient a besoin de vous');
+});
