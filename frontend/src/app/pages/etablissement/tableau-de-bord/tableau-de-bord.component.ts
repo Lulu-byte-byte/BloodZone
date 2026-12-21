@@ -39,6 +39,12 @@ export class EtablissementDashboardComponent implements OnInit {
     });
   }
 
+  /** Longueur de l'arc d'une jauge circulaire de rayon 26. */
+  arc(poches: number): string {
+    const tour = 2 * Math.PI * 26;
+    return `${Math.max(poches ? 3 : 0, this.part(poches) / 100 * tour).toFixed(1)} ${tour.toFixed(1)}`;
+  }
+
   part(poches: number): number {
     const max = Math.max(10, ...this.donnees()!.stocks.map((s) => s.quantitePoches));
     return (poches / max) * 100;

@@ -18,11 +18,11 @@ import { ARTICLES } from './articles';
           @if (liste().length) {
             <div class="cartes">
               @for (a of liste(); track a.slug) {
-                <article class="carte">
+                <article class="carte-article">
                   <img [src]="a.photo" [alt]="a.legende" loading="lazy">
                   <div>
                     <p class="categorie">{{ a.categorie }}</p>
-                    <h2 class="titre-carte"><a [routerLink]="['/conseils', a.slug]">{{ a.titre }}</a></h2>
+                    <h2 ><a [routerLink]="['/conseils', a.slug]">{{ a.titre }}</a></h2>
                     <p>{{ a.resume }}</p>
                   </div>
                 </article>
@@ -51,9 +51,7 @@ import { ARTICLES } from './articles';
     </div>
   `,
   styles: `
-    .titre-carte { font-size: 20px !important; line-height: 1.25; }
-    .titre-carte a { text-decoration: none; } .titre-carte a:hover { color: var(--rouge); text-decoration: underline; }
-    .recherche { width: 100%; min-height: 48px; margin-top: 10px; padding: 10px 13px; border: 1px solid var(--marine); border-radius: 6px; }
+    .recherche { width: 100%; min-height: 48px; margin-top: 10px; padding: 10px 16px; border: 1px solid rgb(20 33 61 / .35); border-radius: 999px; }
     .lien { min-height: 36px; padding: 4px 0; } .lien[aria-pressed=true] { color: var(--rouge); }
   `
 })

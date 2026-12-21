@@ -18,7 +18,14 @@
         <div class="tete-bloc"><h2>Stock</h2><a routerLink="/etablissement/stock">Mettre à jour</a></div>
         <ul class="stock">
           @for (s of d.stocks; track s.groupeSanguin) {
-            <li><span class="groupe">{{ s.groupeSanguin }}</span><span class="jauge"><span [style.width.%]="part(s.quantitePoches)" [class.bas]="d.groupesEnRupture.includes(s.groupeSanguin)"></span></span><b [class.rouge]="d.groupesEnRupture.includes(s.groupeSanguin)">{{ s.dateMiseAJour ? s.quantitePoches : '–' }}</b></li>
+            <li [class.bas]="d.groupesEnRupture.includes(s.groupeSanguin)">
+              <svg viewBox="0 0 64 64" role="img" [attr.aria-label]="s.groupeSanguin + ' : ' + (s.dateMiseAJour ? s.quantitePoches + ' poches' : 'non saisi')">
+                <circle cx="32" cy="32" r="26" class="fond-anneau" />
+                @if (s.dateMiseAJour) { <circle cx="32" cy="32" r="26" class="anneau" [attr.stroke-dasharray]="arc(s.quantitePoches)" /> }
+                <text x="32" y="37" text-anchor="middle">{{ s.dateMiseAJour ? s.quantitePoches : '–' }}</text>
+              </svg>
+              <span class="groupe">{{ s.groupeSanguin }}</span>
+            </li>
           }
         </ul>
         <p>{{ phraseStock() }}</p>
