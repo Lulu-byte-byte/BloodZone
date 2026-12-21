@@ -113,8 +113,10 @@ r = appel("GET", "/api/coordinateur/messages", jeton=coordo)
 verifier("message lu par le coordinateur", r[0] == 200 and r[1] and r[1][0]["sujet"] == "Partenariat", r)
 verifier("renvoi de code muet", appel("POST", "/api/auth/renvoi-code", {"email": "inconnu@essai.cm"})[0] == 200)
 verifier("déconnexion partout", appel("POST", "/api/profil/deconnexion-partout", {}, d)[0] == 200 and appel("GET", "/api/profil", jeton=d)[0] == 401)
-d = connexion(donneur)[1]["token"]
-r = appel("POST", "/api/profil/suppression", {"motDePasse": "motdepasse-essai", "confirmation": "SUPPRIMER"}, d)
+partant = f"partant{SUFFIXE}@essai.cm"
+compte("Partant", partant, "DONNEUR", ville="douala")
+p = connexion(partant)[1]["token"]
+r = appel("POST", "/api/profil/suppression", {"motDePasse": "motdepasse-essai", "confirmation": "SUPPRIMER"}, p)
 verifier("suppression du compte", r[0] == 200, r)
-verifier("compte supprimé inutilisable", connexion(donneur)[0] == 401 and appel("GET", "/api/profil", jeton=d)[0] == 401)
+verifier("compte supprimé inutilisable", connexion(partant)[0] == 401 and appel("GET", "/api/profil", jeton=p)[0] == 401)
 print("Parcours complet réussi")
