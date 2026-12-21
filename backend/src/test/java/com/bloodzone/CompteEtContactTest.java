@@ -92,7 +92,7 @@ class CompteEtContactTest {
         assertThat(efface.getEmail()).doesNotContain("awa");
         assertThat(efface.peutSeConnecter()).isFalse();
         assertThat(utilisateurs.findByEmailIgnoreCase("awa@test.cm")).isEmpty();
-        ProfilDonneur profil = efface.getProfilDonneur();
+        ProfilDonneur profil = profilsDonneurs.findByUtilisateur(efface).orElseThrow();
         assertThat(profil.getTelephone()).isNull();
         assertThat(profil.getDateNaissance()).isNull();
         assertThat(rendezVous.findById(rdv).orElseThrow().getStatut()).isEqualTo(StatutRendezVous.ANNULE);

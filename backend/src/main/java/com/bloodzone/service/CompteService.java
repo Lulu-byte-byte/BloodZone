@@ -10,6 +10,7 @@ import com.bloodzone.entity.enums.MethodeConnexion;
 import com.bloodzone.entity.enums.Role;
 import com.bloodzone.exception.RegleMetierException;
 import com.bloodzone.repository.HistoriqueEmailRepository;
+import com.bloodzone.repository.ProfilDonneurRepository;
 import com.bloodzone.repository.RendezVousDonRepository;
 import com.bloodzone.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,7 @@ public class CompteService {
 
     private final UtilisateurRepository utilisateurRepository;
     private final RendezVousDonRepository rendezVousDonRepository;
+    private final ProfilDonneurRepository profilDonneurRepository;
     private final HistoriqueEmailRepository historiqueEmailRepository;
     private final DonneurService donneurService;
     private final PhotoService photoService;
@@ -56,7 +58,7 @@ public class CompteService {
         }
 
         // Les rendez-vous à venir sont annulés et l'hôpital est prévenu
-        ProfilDonneur profil = utilisateur.getProfilDonneur();
+        ProfilDonneur profil = profilDonneurRepository.findByUtilisateur(utilisateur).orElse(null);
         if (profil != null) {
             LocalDate aujourdhui = LocalDate.now(horloge);
             rendezVousDonRepository.findByProfilDonneurOrderByDateRendezVousDesc(profil).stream()
