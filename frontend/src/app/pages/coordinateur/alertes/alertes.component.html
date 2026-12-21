@@ -1,13 +1,13 @@
 <div class="page">
-  <div class="intro"><h1>Prévenir les donneurs</h1><p>Pour une collecte ou une pénurie générale. Pour un patient précis, l'hôpital publie une demande.</p></div>
-  @if (succes()) { <p class="message message--ok" role="status">{{ succes() }}</p> }
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <div class="intro"><h1>{{ 'Prévenir les donneurs' | tr }}</h1><p>{{ "Pour une collecte ou une pénurie générale. Pour un patient précis, l'hôpital publie une demande." | tr }}</p></div>
+  @if (succes()) { <p class="message message--ok" role="status">{{ succes() | tr }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   <form class="formulaire" (submit)="envoyer($event)">
-    <fieldset class="choix"><legend>À qui</legend>
-      <button type="button" [attr.aria-pressed]="groupe() === 'TOUS'" (click)="groupe.set('TOUS')">Tous les donneurs</button>
+    <fieldset class="choix"><legend>{{ 'À qui' | tr }}</legend>
+      <button type="button" [attr.aria-pressed]="groupe() === 'TOUS'" (click)="groupe.set('TOUS')">{{ 'Tous les donneurs' | tr }}</button>
       @for (g of groupes; track g) { <button type="button" [attr.aria-pressed]="groupe() === g" (click)="groupe.set(g)">{{ g }}</button> }
     </fieldset>
-    <div class="champ"><label for="m">Message</label><textarea id="m" rows="5" maxlength="500" [value]="message()" (input)="message.set($any($event.target).value)"></textarea><span class="aide">{{ 500 - message().length }} caractères restants</span></div>
-    <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Envoi…' : 'Envoyer' }}</button>
+    <div class="champ"><label for="m">{{ 'Message' | tr }}</label><textarea id="m" rows="5" maxlength="500" [value]="message()" (input)="message.set($any($event.target).value)"></textarea><span class="aide">{{ 500 - message().length }} {{ 'caractères restants' | tr }}</span></div>
+    <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? ('Envoi…' | tr) : ('Envoyer' | tr) }}</button>
   </form>
 </div>

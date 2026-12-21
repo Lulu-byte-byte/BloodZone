@@ -1,11 +1,10 @@
-<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
-<main class="etroit">
-  <div class="intro"><h1>Vérifiez votre email</h1><p>Nous avons envoyé un code à 6 chiffres à <b>{{ email }}</b>. Regardez aussi dans les courriers indésirables.</p></div>
-  @if (info()) { <p class="message message--ok" role="status">{{ info() }}</p> }
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+<div class="etroit">
+  <div class="intro"><h1>{{ 'Vérifiez votre email' | tr }}</h1><p>{{ 'Nous avons envoyé un code à 6 chiffres à' | tr }} <b>{{ email }}</b>{{ '. Regardez aussi dans les courriers indésirables.' | tr }}</p></div>
+  @if (info()) { <p class="message message--ok" role="status">{{ info() | tr }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   <form class="formulaire" (submit)="soumettre($event, code.value)">
-    <div class="champ"><label for="code">Code</label><input #code id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
-    <button class="btn btn--agir btn--large" [disabled]="envoi()">Activer mon compte</button>
+    <div class="champ"><label for="code">{{ 'Code' | tr }}</label><input #code id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+    <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ 'Activer mon compte' | tr }}</button>
   </form>
-  <button type="button" class="lien" (click)="renvoyer()">Renvoyer un code</button>
-</main>
+  <button type="button" class="lien" (click)="renvoyer()">{{ 'Renvoyer un code' | tr }}</button>
+</div>

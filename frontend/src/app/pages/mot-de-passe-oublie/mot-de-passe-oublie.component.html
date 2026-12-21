@@ -1,19 +1,18 @@
-<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
-<main class="etroit">
-  <h1>Nouveau mot de passe</h1>
-  @if (info()) { <p class="message" role="status">{{ info() }}</p> }
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+<div class="etroit">
+  <h1>{{ 'Nouveau mot de passe' | tr }}</h1>
+  @if (info()) { <p class="message" role="status">{{ info() | tr }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   @if (!codeEnvoye()) {
     <form class="formulaire" (submit)="demander($event, adresse.value)">
-      <div class="champ"><label for="email">Email de votre compte</label><input #adresse id="email" type="email" [value]="email()" autocomplete="email"></div>
-      <button class="btn btn--agir btn--large" [disabled]="envoi()">Recevoir un code</button>
+      <div class="champ"><label for="email">{{ 'Email de votre compte' | tr }}</label><input #adresse id="email" type="email" [value]="email()" autocomplete="email"></div>
+      <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ 'Recevoir un code' | tr }}</button>
     </form>
   } @else {
     <form class="formulaire" (submit)="changer($event, code.value, mdp.value)">
-      <div class="champ"><label for="code">Code reçu par email</label><input #code id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
-      <div class="champ"><label for="mdp">Nouveau mot de passe</label><input #mdp id="mdp" type="password" autocomplete="new-password"><span class="aide">8 caractères au minimum</span></div>
-      <button class="btn btn--agir btn--large" [disabled]="envoi()">Enregistrer</button>
+      <div class="champ"><label for="code">{{ 'Code reçu par email' | tr }}</label><input #code id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+      <div class="champ"><label for="mdp">{{ 'Nouveau mot de passe' | tr }}</label><input #mdp id="mdp" type="password" autocomplete="new-password"><span class="aide">{{ '8 caractères au minimum' | tr }}</span></div>
+      <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ 'Enregistrer' | tr }}</button>
     </form>
   }
-  <a routerLink="/connexion">Retour à la connexion</a>
-</main>
+  <a routerLink="/connexion">{{ 'Retour à la connexion' | tr }}</a>
+</div>

@@ -1,23 +1,23 @@
 <div class="page">
-  <div class="intro"><h1>Analyses</h1><p>Une poche rejoint le stock quand son résultat est conforme. Le donneur n'apprend jamais un résultat médical dans l'application : il est invité à vous rencontrer.</p></div>
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <div class="intro"><h1>{{ 'Analyses' | tr }}</h1><p>{{ "Une poche rejoint le stock quand son résultat est conforme. Le donneur n'apprend jamais un résultat médical dans l'application : il est invité à vous rencontrer." | tr }}</p></div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   @if (dons()) {
-    <section class="bloc"><h2>En attente de résultat</h2>
+    <section class="bloc"><h2>{{ 'En attente de résultat' | tr }}</h2>
       <ul class="liste">
         @for (d of attente(); track d.id) {
-          <li><span class="groupe groupe--grand">{{ d.groupeSanguin }}</span><div><h3>{{ d.nomDonneur }}</h3><p>Prélevé le {{ d.dateDon | date: 'd MMMM' }}, {{ d.quantiteMl }} mL</p></div>
-          <div class="actions"><button type="button" class="btn btn--ok btn--mini" (click)="choix.set({ don: d, conforme: true })">Conforme</button><button type="button" class="btn btn--mini" (click)="choix.set({ don: d, conforme: false })">Non conforme</button></div></li>
-        } @empty { <li class="rien">Aucune poche en attente.</li> }
+          <li><span class="groupe groupe--grand">{{ d.groupeSanguin }}</span><div><h3>{{ d.nomDonneur }}</h3><p>{{ 'Prélevé le' | tr }} {{ d.dateDon | dateL: 'd MMMM' }}, {{ d.quantiteMl }} {{ 'mL' | tr }}</p></div>
+          <div class="actions"><button type="button" class="btn btn--ok btn--mini" (click)="choix.set({ don: d, conforme: true })">{{ 'Conforme' | tr }}</button><button type="button" class="btn btn--mini" (click)="choix.set({ don: d, conforme: false })">{{ 'Non conforme' | tr }}</button></div></li>
+        } @empty { <li class="rien">{{ 'Aucune poche en attente.' | tr }}</li> }
       </ul>
     </section>
     @if (traites().length) {
-      <section class="bloc"><h2>Résultats enregistrés</h2>
-        <table class="fiches"><thead><tr><th>Don du</th><th>Donneur</th><th>Groupe</th><th class="nombre">Volume</th><th>Résultat</th></tr></thead><tbody>
-          @for (d of traites(); track d.id) { <tr><td>{{ d.dateDon | date: 'd MMM y' }}</td><td>{{ d.nomDonneur }}</td><td class="groupe">{{ d.groupeSanguin }}</td><td class="nombre">{{ d.quantiteMl }} mL</td><td><span class="etat" [class.etat--plein]="d.statutValidation === 'VALIDE'" [class.bleu]="d.statutValidation === 'VALIDE'" [class.rouge]="d.statutValidation === 'INVALIDE'">{{ d.statutValidation === 'VALIDE' ? 'Conforme' : 'Non conforme' }}</span></td></tr> }
+      <section class="bloc"><h2>{{ 'Résultats enregistrés' | tr }}</h2>
+        <table class="fiches"><thead><tr><th>{{ 'Don du' | tr }}</th><th>{{ 'Donneur' | tr }}</th><th>{{ 'Groupe' | tr }}</th><th class="nombre">{{ 'Volume' | tr }}</th><th>{{ 'Résultat' | tr }}</th></tr></thead><tbody>
+          @for (d of traites(); track d.id) { <tr><td>{{ d.dateDon | dateL: 'd MMM y' }}</td><td>{{ d.nomDonneur }}</td><td class="groupe">{{ d.groupeSanguin }}</td><td class="nombre">{{ d.quantiteMl }} {{ 'mL' | tr }}</td><td><span class="etat" [class.etat--plein]="d.statutValidation === 'VALIDE'" [class.bleu]="d.statutValidation === 'VALIDE'" [class.rouge]="d.statutValidation === 'INVALIDE'">{{ d.statutValidation === 'VALIDE' ? ('Conforme' | tr) : ('Non conforme' | tr) }}</span></td></tr> }
         </tbody></table>
       </section>
     }
-  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+  } @else if (!erreur()) { <p role="status">{{ 'Chargement…' | tr }}</p> }
 </div>
 <bz-confirm-dialog [ouvert]="!!choix()" [titre]="choix()?.conforme ? 'Poche conforme ?' : 'Poche non conforme ?'"
   [message]="'Don de ' + choix()?.don?.nomDonneur + ', groupe ' + choix()?.don?.groupeSanguin + '. ' + (choix()?.conforme ? 'La poche sera ajoutée au stock.' : 'La poche sera écartée et le donneur invité à vous rencontrer.') + ' Ce résultat ne pourra plus être modifié.'"

@@ -1,5 +1,7 @@
 package com.bloodzone.repository;
 
+import java.time.LocalDateTime;
+
 import com.bloodzone.entity.DemandeUrgente;
 import com.bloodzone.entity.ProfilDonneur;
 import com.bloodzone.entity.ProfilEtablissement;
@@ -22,4 +24,5 @@ public interface RendezVousDonRepository extends JpaRepository<RendezVousDon, Lo
     long countByProfilEtablissementAndStatut(ProfilEtablissement profilEtablissement, StatutRendezVous statut);
     long countByProfilEtablissementAndStatutAndDateRendezVousGreaterThanEqual(ProfilEtablissement profilEtablissement, StatutRendezVous statut, LocalDate date);
     long countByViaPartageTrue();
+    List<RendezVousDon> findTop8ByDateCreationAfterAndStatutNotOrderByDateCreationDesc(LocalDateTime depuis, StatutRendezVous statut);
 }

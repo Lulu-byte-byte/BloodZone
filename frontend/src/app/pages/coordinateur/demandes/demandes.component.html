@@ -1,16 +1,16 @@
 <div class="page">
-  <div class="intro"><h1>Demandes du réseau</h1></div>
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <div class="intro"><h1>{{ 'Demandes du réseau' | tr }}</h1></div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   @if (demandes(); as liste) {
     @if (liste.length) {
-      <table class="fiches"><thead><tr><th>Groupe</th><th>Établissement</th><th>Avancement</th><th>Limite</th><th>État</th></tr></thead><tbody>
+      <table class="fiches"><thead><tr><th>{{ 'Groupe' | tr }}</th><th>{{ 'Établissement' | tr }}</th><th>{{ 'Avancement' | tr }}</th><th>{{ 'Limite' | tr }}</th><th>{{ 'État' | tr }}</th></tr></thead><tbody>
         @for (d of liste; track d.id) {
           <tr><td class="groupe">{{ d.groupeSanguinRecherche }}</td><td><b>{{ d.nomEtablissement }}</b>{{ d.villeEtablissement ? ', ' + d.villeEtablissement : '' }}</td>
           <td class="pleine"><bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="20" /></td>
-          <td>{{ d.dateLimite | date: 'd MMM y' }}</td>
-          <td><span class="etat" [class.rouge]="d.statut === 'OUVERTE'" [class.etat--plein]="d.statut === 'OUVERTE' || d.motifCloture === 'COMPLETE'" [class.bleu]="d.motifCloture === 'COMPLETE'" [class.etat--fin]="d.statut !== 'OUVERTE' && d.motifCloture !== 'COMPLETE'">{{ d.statut === 'OUVERTE' ? 'En cours' : d.motifCloture === 'COMPLETE' ? 'Complète' : d.motifCloture === 'ETABLISSEMENT' ? 'Fermée' : 'Expirée' }}</span></td></tr>
+          <td>{{ d.dateLimite | dateL: 'd MMM y' }}</td>
+          <td><span class="etat" [class.rouge]="d.statut === 'OUVERTE'" [class.etat--plein]="d.statut === 'OUVERTE' || d.motifCloture === 'COMPLETE'" [class.bleu]="d.motifCloture === 'COMPLETE'" [class.etat--fin]="d.statut !== 'OUVERTE' && d.motifCloture !== 'COMPLETE'">{{ d.statut === 'OUVERTE' ? ('En cours' | tr) : d.motifCloture === 'COMPLETE' ? ('Complète' | tr) : d.motifCloture === 'ETABLISSEMENT' ? ('Fermée' | tr) : ('Expirée' | tr) }}</span></td></tr>
         }
       </tbody></table>
-    } @else { <p class="vide">Aucune demande n'a encore été publiée.</p> }
-  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+    } @else { <p class="vide">{{ "Aucune demande n'a encore été publiée." | tr }}</p> }
+  } @else if (!erreur()) { <p role="status">{{ 'Chargement…' | tr }}</p> }
 </div>

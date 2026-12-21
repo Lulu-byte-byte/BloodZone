@@ -4,51 +4,75 @@
       <bz-avatar [nom]="p.nomEtablissement ?? p.nom" [photo]="service.photo()" style="--t: 112px" />
       <div>
         <h1>{{ p.nomEtablissement ?? p.nom }}</h1>
-        <p>{{ p.email }}. Inscrit depuis {{ p.dateCreation | date: 'MMMM y' }}</p>
+        <p>{{ p.email }}{{ '. Inscrit depuis' | tr }} {{ p.dateCreation | dateL: 'MMMM y' }}</p>
         <div class="actions">
           <input #fichier class="sr" type="file" id="photo" accept="image/jpeg,image/png,image/heic,image/webp" (change)="choisirPhoto(fichier)">
-          <label for="photo" class="btn btn--mini">{{ envoiPhoto() ? 'Envoi…' : p.photoMiseAJour ? 'Changer la photo' : p.role === 'ETABLISSEMENT' ? 'Ajouter le logo' : 'Ajouter une photo' }}</label>
-          @if (p.photoMiseAJour) { <button type="button" class="lien" (click)="retirerPhoto()">Retirer</button> }
+          <label for="photo" class="btn btn--mini">{{ envoiPhoto() ? ('Envoi…' | tr) : p.photoMiseAJour ? ('Changer la photo' | tr) : p.role === 'ETABLISSEMENT' ? ('Ajouter le logo' | tr) : ('Ajouter une photo' | tr) }}</label>
+          @if (p.photoMiseAJour) { <button type="button" class="lien" (click)="retirerPhoto()">{{ 'Retirer' | tr }}</button> }
         </div>
       </div>
     </section>
 
-    @if (succes()) { <p class="message message--ok" role="status">{{ succes() }}</p> }
-    @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+    @if (succes()) { <p class="message message--ok" role="status">{{ succes() | tr }}</p> }
+    @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
 
     <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="enregistrer()">
-      <div class="champ"><label for="nom">{{ p.role === 'ETABLISSEMENT' ? 'Responsable du compte' : 'Nom' }}</label><input id="nom" formControlName="nom" autocomplete="name"></div>
+      <div class="champ"><label for="nom">{{ p.role === 'ETABLISSEMENT' ? ('Responsable du compte' | tr) : ('Nom' | tr) }}</label><input id="nom" formControlName="nom" autocomplete="name"></div>
       @if (p.role === 'DONNEUR') {
         @if (p.groupeVerifie) {
-          <div><b>Groupe sanguin</b><p><b class="groupe--grand">{{ p.groupeSanguin }}</b> <span class="bleu">vérifié par une banque de sang</span></p></div>
+          <div><b>{{ 'Groupe sanguin' | tr }}</b><p><b class="groupe--grand">{{ p.groupeSanguin }}</b> <span class="bleu">{{ 'vérifié par une banque de sang' | tr }}</span></p></div>
         } @else {
-          <fieldset class="choix"><legend>Groupe sanguin</legend>
+          <fieldset class="choix"><legend>{{ 'Groupe sanguin' | tr }}</legend>
             @for (g of groupes; track g) { <button type="button" [attr.aria-pressed]="formulaire.value.groupeSanguin === g" (click)="formulaire.patchValue({ groupeSanguin: g })">{{ g }}</button> }
-            <button type="button" [attr.aria-pressed]="!formulaire.value.groupeSanguin" (click)="formulaire.patchValue({ groupeSanguin: '' })">Je ne sais pas</button>
+            <button type="button" [attr.aria-pressed]="!formulaire.value.groupeSanguin" (click)="formulaire.patchValue({ groupeSanguin: '' })">{{ 'Je ne sais pas' | tr }}</button>
           </fieldset>
         }
         <div class="deux">
-          <div class="champ"><label for="naissance">Date de naissance</label><input id="naissance" type="date" formControlName="dateNaissance" [max]="aujourdhui" autocomplete="bday"></div>
-          <div class="champ"><label for="don">Dernier don, même ailleurs</label><input id="don" type="date" formControlName="dateDernierDon" [max]="aujourdhui"></div>
+          <div class="champ"><label for="naissance">{{ 'Date de naissance' | tr }}</label><input id="naissance" type="date" formControlName="dateNaissance" [max]="aujourdhui" autocomplete="bday"></div>
+          <div class="champ"><label for="don">{{ 'Dernier don, même ailleurs' | tr }}</label><input id="don" type="date" formControlName="dateDernierDon" [max]="aujourdhui"></div>
         </div>
       }
       @if (p.role === 'ETABLISSEMENT') {
-        <div class="champ"><label for="etab">Nom de l'établissement</label><input id="etab" formControlName="nomEtablissement"></div>
-        <div class="champ"><label for="adresse">Quartier ou adresse</label><input id="adresse" formControlName="adresse"></div>
+        <div class="champ"><label for="etab">{{ "Nom de l'établissement" | tr }}</label><input id="etab" formControlName="nomEtablissement"></div>
+        <div class="champ"><label for="adresse">{{ 'Quartier ou adresse' | tr }}</label><input id="adresse" formControlName="adresse"></div>
       }
       @if (p.role !== 'COORDINATEUR') {
         <div class="deux">
-          <div class="champ"><label for="ville">Ville</label><input id="ville" formControlName="ville" list="villes"></div>
-          <div class="champ"><label for="tel">Téléphone</label><input id="tel" type="tel" formControlName="telephone" autocomplete="tel"></div>
+          <div class="champ"><label for="ville">{{ 'Ville' | tr }}</label><input id="ville" formControlName="ville" list="villes"></div>
+          <div class="champ"><label for="tel">{{ 'Téléphone' | tr }}</label><input id="tel" type="tel" inputmode="tel" formControlName="telephone" autocomplete="tel" placeholder="6 77 12 34 56" bzChamp>@if (formulaire.controls.telephone.touched && formulaire.controls.telephone.invalid) { <span class="erreur-champ">{{ '9 chiffres commençant par 6 ou 2.' | tr }}</span> }</div>
         </div>
         <datalist id="villes">@for (v of villes; track v) { <option [value]="v"></option> }</datalist>
       }
       @if (p.role === 'DONNEUR') {
-        <label class="case"><input type="checkbox" formControlName="alertesEmail"><span>M'écrire quand un patient de ma ville a un besoin très urgent</span></label>
-        <p class="petit">Votre téléphone n'est visible que par l'établissement où vous prenez rendez-vous.</p>
+        <label class="case"><input type="checkbox" formControlName="alertesEmail"><span>{{ "M'écrire quand un patient de ma ville a un besoin très urgent" | tr }}</span></label>
+        <p class="petit">{{ "Votre téléphone n'est visible que par l'établissement où vous prenez rendez-vous." | tr }}</p>
       }
-      <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+      <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? ('Enregistrement…' | tr) : ('Enregistrer' | tr) }}</button>
     </form>
-    <div class="actions"><button type="button" class="lien" (click)="auth.deconnecter()">Se déconnecter</button><button type="button" class="lien" (click)="partout()">Déconnecter tous mes appareils</button></div>
+    <div class="actions"><button type="button" class="lien" (click)="auth.deconnecter()">{{ 'Se déconnecter' | tr }}</button><button type="button" class="lien" (click)="partout()">{{ 'Déconnecter tous mes appareils' | tr }}</button></div>
+
+    <section class="suppression" aria-labelledby="t-suppr">
+      <h2 id="t-suppr">{{ 'Supprimer mon compte' | tr }}</h2>
+      @if (p.role === 'DONNEUR') {
+        <p>{{ "Votre nom, votre email, votre téléphone, votre date de naissance, votre ville et votre photo seront effacés, et vos rendez-vous à venir annulés. Vos dons passés restent enregistrés de façon anonyme pour la traçabilité des poches. C'est définitif." | tr }}</p>
+        @if (!suppressionOuverte()) {
+          <button type="button" class="btn" (click)="suppressionOuverte.set(true)">{{ 'Supprimer mon compte…' | tr }}</button>
+        } @else {
+          <form class="formulaire" (submit)="$event.preventDefault(); supprimerCompte()">
+            @if (erreurSuppression()) { <p class="message message--erreur" role="alert">{{ erreurSuppression() | tr }}</p> }
+            @if (p.methodeConnexion === 'EMAIL') {
+              <div class="champ"><label for="mdp-suppr">{{ 'Votre mot de passe' | tr }}</label><input id="mdp-suppr" type="password" autocomplete="current-password" required (input)="mdpSuppr.set($any($event.target).value)"></div>
+            }
+            <div class="champ"><label for="mot-suppr">{{ 'Tapez SUPPRIMER pour confirmer' | tr }}</label><input id="mot-suppr" autocomplete="off" autocapitalize="characters" required (input)="motSuppr.set($any($event.target).value)"></div>
+            <div class="actions">
+              <button class="btn btn--agir" [disabled]="suppressionEnCours()">{{ suppressionEnCours() ? ('Suppression…' | tr) : ('Supprimer définitivement' | tr) }}</button>
+              <button type="button" class="lien" (click)="suppressionOuverte.set(false)">{{ 'Annuler' | tr }}</button>
+            </div>
+          </form>
+        }
+      } @else {
+        <p>{{ 'Pour fermer ce compte, écrivez au coordinateur depuis la' | tr }} <a routerLink="/contact">{{ 'page Contact' | tr }}</a>.</p>
+      }
+    </section>
   </div>
-} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }
+} @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> } @else { <p role="status">{{ 'Chargement…' | tr }}</p> }

@@ -1,16 +1,18 @@
+import { TrPipe } from '../../../core/i18n/tr.pipe';
 import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 
 /** S'appuie sur <dialog> : le focus reste dans la boîte et Échap la ferme. */
 @Component({
   selector: 'bz-confirm-dialog',
   standalone: true,
+  imports: [TrPipe],
   template: `
     <dialog #boite (cancel)="$event.preventDefault(); annuler.emit()" aria-labelledby="titre-confirmation">
-      <h2 id="titre-confirmation">{{ titre() }}</h2>
-      <p>{{ message() }}</p>
+      <h2 id="titre-confirmation">{{ titre() | tr }}</h2>
+      <p>{{ message() | tr }}</p>
       <div class="actions">
-        <button type="button" class="btn btn--agir" (click)="confirmer.emit()">{{ texteConfirmer() }}</button>
-        <button type="button" class="btn" (click)="annuler.emit()">{{ texteAnnuler() }}</button>
+        <button type="button" class="btn btn--agir" (click)="confirmer.emit()">{{ texteConfirmer() | tr }}</button>
+        <button type="button" class="btn" (click)="annuler.emit()">{{ texteAnnuler() | tr }}</button>
       </div>
     </dialog>
   `,

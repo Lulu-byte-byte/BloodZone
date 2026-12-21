@@ -1,20 +1,20 @@
 <div class="page">
-  <div class="intro"><h1>Mes dons</h1><p>Chaque poche est analysée avant d'être donnée à un patient.</p></div>
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <div class="intro"><h1>{{ 'Mes dons' | tr }}</h1><p>{{ "Chaque poche est analysée avant d'être donnée à un patient." | tr }}</p></div>
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   @if (dons(); as liste) {
     @if (liste.length) {
-      <table class="fiches"><thead><tr><th>Date</th><th>Établissement</th><th>Groupe</th><th class="nombre">Volume</th><th>Suivi</th></tr></thead><tbody>
+      <table class="fiches"><thead><tr><th>{{ 'Date' | tr }}</th><th>{{ 'Établissement' | tr }}</th><th>{{ 'Groupe' | tr }}</th><th class="nombre">{{ 'Volume' | tr }}</th><th>{{ 'Suivi' | tr }}</th></tr></thead><tbody>
         @for (d of liste; track d.id) {
-          <tr><td><b>{{ d.dateDon | date: 'd MMMM y' }}</b></td><td>{{ d.nomEtablissement }}</td><td class="groupe">{{ d.groupeSanguin }}</td><td class="nombre">{{ d.quantiteMl }} mL</td>
+          <tr><td><b>{{ d.dateDon | dateL: 'd MMMM y' }}</b></td><td>{{ d.nomEtablissement }}</td><td class="groupe">{{ d.groupeSanguin }}</td><td class="nombre">{{ d.quantiteMl }} {{ 'mL' | tr }}</td>
           <td class="pleine">
             @switch (d.statutValidation) {
-              @case ('VALIDE') { <span class="etat etat--plein bleu">Disponible pour un patient</span> }
-              @case ('EN_ANALYSE') { <span class="etat">En cours d'analyse</span> }
-              @default { L'établissement souhaite vous parler }
+              @case ('VALIDE') { <span class="etat etat--plein bleu">{{ 'Disponible pour un patient' | tr }}</span> }
+              @case ('EN_ANALYSE') { <span class="etat">{{ "En cours d'analyse" | tr }}</span> }
+              @default { {{ "L'établissement souhaite vous parler" | tr }} }
             }
           </td></tr>
         }
       </tbody></table>
-    } @else { <div class="vide"><p>Votre premier don apparaîtra ici, avec son suivi.</p><a class="btn btn--agir" routerLink="/donneur/rendez-vous">Prendre rendez-vous</a></div> }
-  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+    } @else { <div class="vide"><p>{{ 'Votre premier don apparaîtra ici, avec son suivi.' | tr }}</p><a class="btn btn--agir" routerLink="/donneur/rendez-vous">{{ 'Prendre rendez-vous' | tr }}</a></div> }
+  } @else if (!erreur()) { <p role="status">{{ 'Chargement…' | tr }}</p> }
 </div>

@@ -8,6 +8,15 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    # Le projet reste sur Angular 21 : pas de version majeure d'Angular ni de TypeScript.
+    # Les corrections et versions mineures continuent d'arriver.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
     groups:
       angular:
         patterns: ['@angular/*', '@angular-devkit/*', 'typescript', 'zone.js']

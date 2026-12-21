@@ -1,51 +1,51 @@
 <div class="page">
-  <h1>Donneurs</h1>
-  @if (succes()) { <p class="message message--ok" role="status">{{ succes() }}</p> }
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
+  <h1>{{ 'Donneurs' | tr }}</h1>
+  @if (succes()) { <p class="message message--ok" role="status">{{ succes() | tr }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
 
   @if (liste()) {
     @for (j of aVenir(); track j.date) {
       <section class="bloc">
-        <h2>{{ j.date === aujourdhui ? "Aujourd'hui" : (j.date | date: 'EEEE d MMMM') }}@if (j.date < aujourdhui) {<span class="rouge">, à régulariser</span>}</h2>
+        <h2>{{ j.date === aujourdhui ? ("Aujourd'hui" | tr) : (j.date | dateL: 'EEEE d MMMM') }}@if (j.date < aujourdhui) {<span class="rouge">{{ ', à régulariser' | tr }}</span>}</h2>
         <ul class="liste">
           @for (r of j.rdv; track r.id) {
             <li>
               <b class="h">{{ heure(r.creneauHoraire) }}</b>
               <div>
                 <h3>{{ r.nomDonneur }}</h3>
-                <p><span class="groupe">{{ r.groupeSanguin ?? '?' }}</span> {{ !r.groupeSanguin ? 'groupe à tester' : r.groupeVerifie ? 'vérifié' : 'déclaré, à tester' }}{{ r.groupeDemande ? '. Pour un patient ' + r.groupeDemande : '. Pour la réserve' }}</p>
+                <p><span class="groupe">{{ r.groupeSanguin ?? '?' }}</span> {{ !r.groupeSanguin ? ('groupe à tester' | tr) : r.groupeVerifie ? ('vérifié' | tr) : ('déclaré, à tester' | tr) }}{{ r.groupeDemande ? ('. Pour un patient ' | tr) + r.groupeDemande : ('. Pour la réserve' | tr) }}</p>
                 @if (r.telephoneDonneur) { <p><a [href]="'tel:' + r.telephoneDonneur">{{ r.telephoneDonneur }}</a></p> }
               </div>
               @if (ouvert() !== r.id) {
                 <div class="actions">
-                  @if (r.statut === 'PLANIFIE') { <button type="button" class="btn btn--ok btn--mini" [disabled]="envoi()" (click)="changer(r, 'CONFIRME')">Confirmer</button> }
-                  @else if (j.date <= aujourdhui) { <button type="button" class="btn btn--agir btn--mini" (click)="preparer(r)">Enregistrer le don</button> }
-                  @else { <span class="etat etat--plein bleu">Confirmé</span> }
-                  @if (j.date <= aujourdhui) { <button type="button" class="lien" (click)="changer(r, 'ABSENT')">Absent</button> }
-                  @else { <button type="button" class="lien" (click)="aAnnuler.set(r)">Annuler</button> }
+                  @if (r.statut === 'PLANIFIE') { <button type="button" class="btn btn--ok btn--mini" [disabled]="envoi()" (click)="changer(r, 'CONFIRME')">{{ 'Confirmer' | tr }}</button> }
+                  @else if (j.date <= aujourdhui) { <button type="button" class="btn btn--agir btn--mini" (click)="preparer(r)">{{ 'Enregistrer le don' | tr }}</button> }
+                  @else { <span class="etat etat--plein bleu">{{ 'Confirmé' | tr }}</span> }
+                  @if (j.date <= aujourdhui) { <button type="button" class="lien" (click)="changer(r, 'ABSENT')">{{ 'Absent' | tr }}</button> }
+                  @else { <button type="button" class="lien" (click)="aAnnuler.set(r)">{{ 'Annuler' | tr }}</button> }
                 </div>
               } @else {
                 <form class="don" (submit)="enregistrer($event, r)">
-                  <fieldset class="choix"><legend>Groupe testé sur place</legend>
+                  <fieldset class="choix"><legend>{{ 'Groupe testé sur place' | tr }}</legend>
                     @for (g of groupes; track g) { <button type="button" [attr.aria-pressed]="groupe() === g" (click)="groupe.set(g)">{{ g }}</button> }
                   </fieldset>
-                  <div class="champ"><label [for]="'ml' + r.id">Volume prélevé (mL)</label><input [id]="'ml' + r.id" type="number" min="200" max="500" inputmode="numeric" [value]="volume()" (input)="volume.set($any($event.target).valueAsNumber)"></div>
-                  <div class="actions"><button class="btn btn--agir btn--mini" [disabled]="envoi()">Enregistrer le don</button><button type="button" class="lien" (click)="ouvert.set(null)">Retour</button></div>
+                  <div class="champ"><label [for]="'ml' + r.id">{{ 'Volume prélevé (mL)' | tr }}</label><input [id]="'ml' + r.id" type="number" min="200" max="500" inputmode="numeric" [value]="volume()" (input)="volume.set($any($event.target).valueAsNumber)"></div>
+                  <div class="actions"><button class="btn btn--agir btn--mini" [disabled]="envoi()">{{ 'Enregistrer le don' | tr }}</button><button type="button" class="lien" (click)="ouvert.set(null)">{{ 'Retour' | tr }}</button></div>
                 </form>
               }
             </li>
           }
         </ul>
       </section>
-    } @empty { <div class="vide"><p>Aucun donneur attendu. Les rendez-vous pris en ligne apparaîtront ici.</p><a class="btn btn--agir" routerLink="/etablissement/demandes">Demander des donneurs</a></div> }
+    } @empty { <div class="vide"><p>{{ 'Aucun donneur attendu. Les rendez-vous pris en ligne apparaîtront ici.' | tr }}</p><a class="btn btn--agir" routerLink="/etablissement/demandes">{{ 'Demander des donneurs' | tr }}</a></div> }
 
     @if (passes().length) {
-      <section class="bloc"><h2>Passés</h2>
-        <table class="fiches"><thead><tr><th>Date</th><th>Donneur</th><th>Groupe</th><th>Résultat</th></tr></thead><tbody>
-          @for (r of passes(); track r.id) { <tr><td>{{ r.dateRendezVous | date: 'd MMM y' }}</td><td>{{ r.nomDonneur }}</td><td class="groupe">{{ r.groupeSanguin }}</td><td><span class="etat" [class.etat--plein]="r.statut === 'EFFECTUE'" [class.bleu]="r.statut === 'EFFECTUE'" [class.etat--fin]="r.statut !== 'EFFECTUE'">{{ r.statut === 'EFFECTUE' ? 'Don fait' : r.statut === 'ABSENT' ? 'Absent' : 'Annulé' }}</span></td></tr> }
+      <section class="bloc"><h2>{{ 'Passés' | tr }}</h2>
+        <table class="fiches"><thead><tr><th>{{ 'Date' | tr }}</th><th>{{ 'Donneur' | tr }}</th><th>{{ 'Groupe' | tr }}</th><th>{{ 'Résultat' | tr }}</th></tr></thead><tbody>
+          @for (r of passes(); track r.id) { <tr><td>{{ r.dateRendezVous | dateL: 'd MMM y' }}</td><td>{{ r.nomDonneur }}</td><td class="groupe">{{ r.groupeSanguin }}</td><td><span class="etat" [class.etat--plein]="r.statut === 'EFFECTUE'" [class.bleu]="r.statut === 'EFFECTUE'" [class.etat--fin]="r.statut !== 'EFFECTUE'">{{ r.statut === 'EFFECTUE' ? ('Don fait' | tr) : r.statut === 'ABSENT' ? ('Absent' | tr) : ('Annulé' | tr) }}</span></td></tr> }
         </tbody></table>
       </section>
     }
-  } @else if (!erreur()) { <p role="status">Chargement…</p> }
+  } @else if (!erreur()) { <p role="status">{{ 'Chargement…' | tr }}</p> }
 </div>
 <bz-confirm-dialog [ouvert]="!!aAnnuler()" titre="Annuler ce rendez-vous ?" message="Le donneur sera prévenu et pourra choisir une autre date." texteConfirmer="Annuler le rendez-vous" (confirmer)="changer(aAnnuler()!, 'ANNULE')" (annuler)="aAnnuler.set(null)" />
