@@ -103,8 +103,7 @@ test('un donneur se connecte et arrive sur son tableau de bord', async ({ page }
 
 /** Sur téléphone, le sélecteur de langue est dans le menu. */
 async function ouvrirMenu(page: Page) {
-  const menu = page.locator('button.burger');
-  if (await menu.isVisible()) await menu.click();
+  if ((page.viewportSize()?.width ?? 1280) <= 900) await page.locator('button.burger').click();
 }
 
 test('le site passe en anglais et retient ce choix', async ({ page }) => {
