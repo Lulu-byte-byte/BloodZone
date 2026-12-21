@@ -71,6 +71,16 @@ jobs:
           cache: maven
       - run: mvn -B -q package -DskipTests
         working-directory: backend
+      - uses: actions/checkout@v5
+        with: { ref: 7fc30d61b31d10e1f5f6da6562ae25f051d2a2b7, path: ancien }
+      - name: Version en ligne, pour créer la base actuelle
+        run: |
+          (cd ancien/backend && mvn -B -q package -DskipTests)
+          java -jar ancien/backend/target/blood-zone.jar > ancien.log 2>&1 & P=$!
+          for i in $(seq 1 60); do grep -q 'Started BloodZone' ancien.log && break; sleep 2; done
+          curl -s -X POST localhost:8080/api/auth/connexion -H 'content-type: application/json' -d '{"email":"coordination@essai.cm","motDePasse":"motdepasse-coordination"}' | cut -c1-40; echo
+          sleep 2; kill $P; sleep 4
+          PGPASSWORD=essai psql -h localhost -U postgres bloodzone -c "select conname from pg_constraint where contype='c' and conrelid='journal_securite'::regclass"
       - name: Parcours complet
         run: |
           java -jar backend/target/blood-zone.jar > backend.log 2>&1 &
