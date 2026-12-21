@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GROUPES_SANGUINS, TableauDeBordCoordinateur } from '../../../core/models/modeles';
 import { duree, messageErreur } from '../../../core/outils';
@@ -10,6 +10,7 @@ import { BarresMoisComponent } from '../../../shared/components/barres-mois/barr
   standalone: true,
   imports: [RouterLink, BarresMoisComponent],
   templateUrl: './tableau-de-bord.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tableau-de-bord.component.scss'
 })
 export class CoordinateurDashboardComponent {

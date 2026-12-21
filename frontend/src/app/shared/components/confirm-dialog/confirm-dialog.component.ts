@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, input, output, viewChild, ChangeDetectionStrategy } from '@angular/core';
 
 /** S'appuie sur <dialog> : le focus reste dans la boîte et Échap la ferme. */
 @Component({
@@ -14,6 +14,7 @@ import { Component, ElementRef, effect, input, output, viewChild } from '@angula
       </div>
     </dialog>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     dialog { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 8px; padding: 24px; color: var(--marine); }
     dialog::backdrop { background: rgb(20 33 61 / .6); }

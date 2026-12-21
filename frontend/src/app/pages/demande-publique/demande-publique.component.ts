@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DemandePublique } from '../../core/models/modeles';
@@ -14,6 +14,7 @@ import { PartageComponent } from '../../shared/components/partage/partage.compon
   standalone: true,
   imports: [DatePipe, RouterLink, GouttesComponent, PartageComponent],
   templateUrl: './demande-publique.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './demande-publique.component.scss'
 })
 export class DemandePubliqueComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { messageErreur } from '../../core/outils';
@@ -8,6 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
   selector: 'bz-connexion',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './connexion.component.html'
 })
 export class ConnexionComponent implements OnInit {

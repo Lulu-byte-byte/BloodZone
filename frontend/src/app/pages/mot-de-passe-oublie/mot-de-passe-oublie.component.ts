@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { messageErreur } from '../../core/outils';
@@ -8,6 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
   selector: 'bz-mot-de-passe-oublie',
   standalone: true,
   imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './mot-de-passe-oublie.component.html'
 })
 export class MotDePasseOublieComponent {

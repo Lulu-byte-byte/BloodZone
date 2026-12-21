@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DemandeUrgente, TableauDeBordDonneur } from '../../../core/models/modeles';
 import { dateIso, heureCourte, joursEntre, messageErreur } from '../../../core/outils';
@@ -10,6 +10,7 @@ import { DonneurService } from '../../../core/services/donneur.service';
   standalone: true,
   imports: [DatePipe, RouterLink],
   templateUrl: './tableau-de-bord.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tableau-de-bord.component.scss'
 })
 export class DonneurDashboardComponent implements OnInit {

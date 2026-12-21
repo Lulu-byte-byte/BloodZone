@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'bz-avatar',
@@ -6,6 +6,7 @@ import { Component, computed, input } from '@angular/core';
   template: `
     @if (photo()) { <img [src]="photo()" alt=""> } @else { <span aria-hidden="true">{{ initiales() }}</span> }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: inline-flex; width: var(--t, 38px); height: var(--t, 38px); flex: none; border-radius: 50%; overflow: hidden; background: var(--bleu); color: var(--blanc); }
     img { width: 100%; height: 100%; object-fit: cover; }

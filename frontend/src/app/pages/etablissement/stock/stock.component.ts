@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { StockSang } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
 import { EtablissementService } from '../../../core/services/etablissement.service';
@@ -9,6 +9,7 @@ import { EtablissementService } from '../../../core/services/etablissement.servi
   standalone: true,
   imports: [DatePipe],
   templateUrl: './stock.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './stock.component.scss'
 })
 export class StockComponent implements OnInit {

@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { GROUPES_SANGUINS, StatistiquesPubliques } from '../../core/models/modeles';
 import { AuthService } from '../../core/services/auth.service';
@@ -16,6 +16,7 @@ function peutDonner(donneur: string, receveur: string): boolean {
   standalone: true,
   imports: [DecimalPipe, RouterLink, GouttesComponent],
   templateUrl: './accueil.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './accueil.component.scss'
 })
 export class AccueilComponent implements OnInit {

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DemandeUrgente } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
 import { CoordinateurService } from '../../../core/services/coordinateur.service';
@@ -9,6 +9,7 @@ import { GouttesComponent } from '../../../shared/components/gouttes/gouttes.com
   selector: 'bz-coordinateur-demandes',
   standalone: true,
   imports: [DatePipe, GouttesComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './demandes.component.html'
 })
 export class DemandesComponent {

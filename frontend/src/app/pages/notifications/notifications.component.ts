@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { NotificationApp } from '../../core/models/modeles';
 import { messageErreur } from '../../core/outils';
@@ -10,6 +10,7 @@ import { NotificationService } from '../../core/services/notification.service';
   standalone: true,
   imports: [DatePipe],
   templateUrl: './notifications.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './notifications.component.scss'
 })
 export class NotificationsComponent implements OnInit {

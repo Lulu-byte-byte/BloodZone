@@ -20,5 +20,5 @@
   } @else if (!erreur()) { <p role="status">Chargement…</p> }
 </div>
 <bz-confirm-dialog [ouvert]="!!choix()" [titre]="choix()?.conforme ? 'Poche conforme ?' : 'Poche non conforme ?'"
-  [message]="'Don de ' + choix()?.don?.nomDonneur + ', groupe ' + choix()?.don?.groupeSanguin + '. ' + (choix()?.conforme ? 'La poche sera ajoutée au stock.' : 'La poche sera écartée et le donneur invité à vous rencontrer.') + ' Ce résultat ne pourra plus être modifié.'"
+  [message]="'Don de ' + (choix()?.don?.nomDonneur ?? '') + ', groupe ' + (choix()?.don?.groupeSanguin ?? '') + '. ' + (choix()?.conforme ? 'La poche sera ajoutée au stock.' : 'La poche sera écartée et le donneur invité à vous rencontrer.') + ' Ce résultat ne pourra plus être modifié.'"
   texteConfirmer="Enregistrer le résultat" (confirmer)="enregistrer()" (annuler)="choix.set(null)" />

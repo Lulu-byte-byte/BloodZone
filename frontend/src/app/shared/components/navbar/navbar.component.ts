@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Role } from '../../../core/models/modeles';
@@ -34,6 +34,7 @@ const LIENS: Record<Role, { chemin: string; libelle: string; icone: string }[]> 
   standalone: true,
   imports: [RouterLink, RouterLinkActive, RouterOutlet, AvatarComponent],
   templateUrl: './navbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.component.scss'
 })
 export class NavbarComponent implements OnInit {
