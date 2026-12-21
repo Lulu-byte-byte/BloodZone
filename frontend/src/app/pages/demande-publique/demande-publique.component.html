@@ -1,6 +1,5 @@
 @if (demande(); as d) {
   <header class="bandeau" [class.close]="!d.ouverte || !d.donneursManquants">
-    <a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a>
     <div>
       <h1>
         @if (d.ouverte && d.donneursManquants) { Un patient a besoin de vous{{ d.villeEtablissement ? ' à ' + d.villeEtablissement : '' }} }
@@ -10,7 +9,7 @@
       <p class="groupe" [attr.aria-label]="'Groupe ' + d.groupeSanguinRecherche">{{ d.groupeSanguinRecherche }}</p>
     </div>
   </header>
-  <main class="etroit">
+  <div class="etroit">
     <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="46" />
 
     @if (d.ouverte && d.donneursManquants) {
@@ -42,11 +41,10 @@
       </ul>
       <p><b>Le don est gratuit.</b> Personne ne doit vous payer ni vous demander d'argent.</p>
     </section>
-  </main>
+  </div>
 } @else {
-  <header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
-  <main class="etroit">
+  <div class="etroit">
     @if (erreur()) { <h1>Demande introuvable</h1><p>{{ erreur() }}</p><a class="btn" routerLink="/">Retour à l'accueil</a> }
     @else { <p role="status">Chargement de la demande…</p> }
-  </main>
+  </div>
 }

@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -11,7 +12,7 @@ import { AvatarComponent } from '../../shared/components/avatar/avatar.component
 @Component({
   selector: 'bz-profil',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, AvatarComponent],
+  imports: [DatePipe, ReactiveFormsModule, AvatarComponent, RouterLink],
   templateUrl: './profil.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profil.component.scss'
@@ -52,6 +53,22 @@ export class ProfilComponent implements OnInit {
     if (!v.nom.trim()) return this.erreur.set('Indiquez votre nom.');
     this.envoi.set(true);
     this.suivre(this.service.mettreAJour({ ...v, dateNaissance: v.dateNaissance || null, dateDernierDon: v.dateDernierDon || null }), 'Profil enregistré.');
+  }
+
+  suppressionOuverte = signal(false);
+  suppressionEnCours = signal(false);
+  erreurSuppression = signal<string | null>(null);
+
+  mdpSuppr = signal('');
+  motSuppr = signal('');
+
+  supprimerCompte() {
+    this.suppressionEnCours.set(true);
+    this.erreurSuppression.set(null);
+    this.service.supprimerCompte(this.mdpSuppr(), this.motSuppr()).subscribe({
+      next: () => { this.service.oublier(); this.auth.deconnecter('/'); },
+      error: (e) => { this.suppressionEnCours.set(false); this.erreurSuppression.set(messageErreur(e)); }
+    });
   }
 
   partout() {

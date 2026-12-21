@@ -25,6 +25,7 @@ const LIENS: Record<Role, { chemin: string; libelle: string; icone: string }[]> 
     { chemin: '/coordinateur/tableau-de-bord', libelle: 'Réseau', icone: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
     { chemin: '/coordinateur/utilisateurs', libelle: 'Comptes', icone: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
     { chemin: '/coordinateur/demandes', libelle: 'Demandes', icone: 'M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12z' },
+    { chemin: '/coordinateur/messages', libelle: 'Messages', icone: 'M3 6h18v12H3zM3 6l9 7 9-7' },
     { chemin: '/coordinateur/alertes', libelle: 'Alerte', icone: 'M4 10v4h4l8 5V5l-8 5zM19 9v6' }
   ]
 };
