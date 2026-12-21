@@ -15,6 +15,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 
 /** Ce que voit une personne non connectée. Jamais le nom d'un patient ni d'un donneur. */
@@ -27,13 +31,32 @@ public class PublicService {
     private final ProfilEtablissementRepository profilEtablissementRepository;
     private final DonRepository donRepository;
     private final SuiviDemandeService suiviDemandeService;
+    private final Clock horloge;
+
+    static final int DEMANDES_AFFICHEES = 6;
 
     @Transactional(readOnly = true)
     public DemandePubliqueResponse demande(String code) {
-        DemandeUrgenteResponse d = demandeUrgenteRepository.findByCodePartage(code.toUpperCase(Locale.ROOT))
+        return versPublic(demandeUrgenteRepository.findByCodePartage(code.toUpperCase(Locale.ROOT))
                 .filter(x -> x.getProfilEtablissement().getUtilisateur().peutSeConnecter())
                 .map(suiviDemandeService::versDto)
-                .orElseThrow(() -> new RessourceNonTrouveeException("Cette demande n'existe pas ou n'est plus disponible"));
+                .orElseThrow(() -> new RessourceNonTrouveeException("Cette demande n'existe pas ou n'est plus disponible")));
+    }
+
+    /** Les demandes ouvertes où il manque encore quelqu'un, la date limite la plus proche d'abord. */
+    @Transactional(readOnly = true)
+    public List<DemandePubliqueResponse> demandesOuvertes() {
+        return suiviDemandeService.versDto(demandeUrgenteRepository.findByStatutAndDateLimiteAfter(StatutDemande.OUVERTE, LocalDateTime.now(horloge)).stream()
+                        .filter(x -> x.getProfilEtablissement().getUtilisateur().peutSeConnecter())
+                        .toList()).stream()
+                .filter(d -> d.getDonneursManquants() > 0)
+                .sorted(Comparator.comparing(DemandeUrgenteResponse::getDateLimite, Comparator.nullsLast(Comparator.naturalOrder())))
+                .limit(DEMANDES_AFFICHEES)
+                .map(this::versPublic)
+                .toList();
+    }
+
+    private DemandePubliqueResponse versPublic(DemandeUrgenteResponse d) {
         return DemandePubliqueResponse.builder()
                 .id(d.getId())
                 .etablissementId(d.getProfilEtablissementId())

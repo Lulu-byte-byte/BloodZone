@@ -18,6 +18,7 @@ public interface DemandeUrgenteRepository extends JpaRepository<DemandeUrgente, 
     List<DemandeUrgente> findAllByOrderByDateCreationDesc();
     List<DemandeUrgente> findByGroupeSanguinRechercheInAndStatutAndDateLimiteAfter(Collection<GroupeSanguin> groupes, StatutDemande statut, LocalDateTime maintenant);
     Optional<DemandeUrgente> findByCodePartage(String codePartage);
+    List<DemandeUrgente> findByStatutAndDateLimiteAfter(StatutDemande statut, LocalDateTime maintenant);
     long countByProfilEtablissementAndStatut(ProfilEtablissement profilEtablissement, StatutDemande statut);
     long countByStatut(StatutDemande statut);
     List<DemandeUrgente> findByStatutAndDateLimiteBefore(StatutDemande statut, LocalDateTime dateLimite);

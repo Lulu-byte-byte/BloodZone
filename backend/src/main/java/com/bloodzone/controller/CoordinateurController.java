@@ -1,5 +1,8 @@
 package com.bloodzone.controller;
 
+import com.bloodzone.dto.compte.MessageContactResponse;
+import com.bloodzone.service.ContactService;
+
 import com.bloodzone.security.UtilisateurPrincipal;
 import com.bloodzone.service.JournalService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,6 +25,18 @@ public class CoordinateurController {
 
     private final CoordinateurService coordinateurService;
     private final JournalService journalService;
+    private final ContactService contactService;
+
+    @GetMapping("/messages")
+    public ResponseEntity<List<MessageContactResponse>> messages() {
+        return ResponseEntity.ok(contactService.lister());
+    }
+
+    @PutMapping("/messages/{id}/traite")
+    public ResponseEntity<Void> messageTraite(@PathVariable Long id) {
+        contactService.marquerTraite(id);
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping("/tableau-de-bord")
     public ResponseEntity<TableauDeBordCoordinateurResponse> tableauDeBord() {
