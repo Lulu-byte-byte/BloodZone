@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Don } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
@@ -8,7 +8,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 @Component({
   selector: 'bz-etablissement-dons',
   standalone: true,
-  imports: [DatePipe, ConfirmDialogComponent],
+  imports: [ConfirmDialogComponent, TrPipe, DateLPipe],
   templateUrl: './dons.component.html',
   styleUrl: './dons.component.scss'
 })

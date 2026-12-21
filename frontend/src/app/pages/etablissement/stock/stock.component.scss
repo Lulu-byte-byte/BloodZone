@@ -1,12 +1,11 @@
 table { max-width: 680px; }
 .groupe { font-size: 22px; }
 .pas { display: flex; }
-.pas button, .pas input { height: 46px; border: 1px solid var(--marine); background: var(--blanc); text-align: center; }
-.pas button { width: 46px; font-size: 22px; cursor: pointer; }
-.pas button:first-child { border-radius: 6px 0 0 6px; }
-.pas button:last-child { border-radius: 0 6px 6px 0; }
+.pas { gap: 6px; align-items: center; }
+.pas button, .pas input { height: 46px; border: 0; background: var(--blanc); text-align: center; }
+.pas button { width: 46px; font-size: 22px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(20 33 61 / .18); cursor: pointer; }
 .pas button:hover:not(:disabled) { background: var(--marine); color: var(--blanc); }
 .pas button:disabled { opacity: .4; }
-.pas input { width: 72px; border-width: 1px 0; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
+.pas input { width: 72px; border-radius: 8px; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
 .pas input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 @media (max-width: 480px) { .date { font-size: 15px; } }

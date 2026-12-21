@@ -53,6 +53,7 @@ class ParcoursDonTest {
     @Autowired ProfilDonneurRepository profilsDonneurs;
     @Autowired ProfilEtablissementRepository profilsEtablissements;
     @Autowired NotificationRepository notifications;
+    @Autowired com.bloodzone.service.PublicService publics;
 
     private Utilisateur hopital;
     private ProfilEtablissement profilHopital;
@@ -106,5 +107,16 @@ class ParcoursDonTest {
         assertThat(stock("O-")).isEqualTo(1);
         assertThat(etablissements.tableauDeBord(hopital).getDonsCollectesMois()).isEqualTo(1);
         assertThat(donneurs.tableauDeBord(awa).getProchaineDateEligibilite()).isEqualTo(JOUR.plusDays(90));
+
+        var stats = publics.statistiques();
+        assertThat(stats.getDemandesCompletees()).isEqualTo(1);
+        assertThat(stats.getVilles()).isEqualTo(1);
+        assertThat(stats.getPochesCeMois()).isEqualTo(1);
+        assertThat(stats.getDelaiMedianHeures()).as("pas de médiane sur une seule demande").isNull();
+        var activite = publics.activite();
+        assertThat(activite).extracting(a -> a.getType())
+                .contains("RESERVATION", "DEMANDE_OUVERTE", "DEMANDE_COMPLETE");
+        assertThat(activite).allSatisfy(a -> assertThat(a.getVille()).isEqualTo("Yaoundé"));
+        assertThat(activite.toString()).doesNotContain("awa@test.cm");
     }
 }

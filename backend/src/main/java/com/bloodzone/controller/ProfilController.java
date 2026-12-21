@@ -2,6 +2,8 @@ package com.bloodzone.controller;
 
 import com.bloodzone.dto.auth.MessageResponse;
 import com.bloodzone.service.AuthService;
+import com.bloodzone.service.CompteService;
+import com.bloodzone.dto.compte.SuppressionCompteRequest;
 import com.bloodzone.service.PhotoService;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,6 +27,7 @@ public class ProfilController {
     private final ProfilService profilService;
     private final PhotoService photoService;
     private final AuthService authService;
+    private final CompteService compteService;
 
     @GetMapping
     public ResponseEntity<ProfilResponse> consulter(@AuthenticationPrincipal UtilisateurPrincipal principal) {
@@ -53,6 +56,12 @@ public class ProfilController {
     public ResponseEntity<ProfilResponse> supprimerPhoto(@AuthenticationPrincipal UtilisateurPrincipal principal) {
         photoService.supprimer(principal.getUtilisateur());
         return ResponseEntity.ok(profilService.consulter(principal.getUtilisateur()));
+    }
+
+    @PostMapping("/suppression")
+    public ResponseEntity<MessageResponse> supprimerCompte(@AuthenticationPrincipal UtilisateurPrincipal principal,
+                                                           @RequestBody SuppressionCompteRequest req) {
+        return ResponseEntity.ok(compteService.supprimer(principal.getUtilisateur(), req));
     }
 
     @PostMapping("/deconnexion-partout")

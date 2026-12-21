@@ -1,18 +1,19 @@
-<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
-<main class="etroit">
-  <h1>Connexion</h1>
-  @if (info()) { <p class="message" role="status">{{ info() }}</p> }
-  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
-  @if (aActiver()) { <a [routerLink]="'/verification-code'" [queryParams]="{ email: formulaire.value.email }">Saisir mon code d'activation</a> }
+<div class="etroit">
+  <h1>{{ 'Connexion' | tr }}</h1>
+  @if (info()) { <p class="message" role="status">{{ info() | tr }}</p> }
+  @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
+  @if (aActiver()) { <a [routerLink]="'/verification-code'" [queryParams]="{ email: formulaire.value.email }">{{ "Saisir mon code d'activation" | tr }}</a> }
+
+  <bz-bouton-google />
+  <p class="separateur"><span>{{ 'ou avec votre email' | tr }}</span></p>
 
   <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="soumettre()">
-    <div class="champ"><label for="email">Email</label><input id="email" type="email" formControlName="email" autocomplete="email"></div>
-    <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" type="password" formControlName="motDePasse" autocomplete="current-password"></div>
-    @if (codeDemande()) { <div class="champ"><label for="code">Code reçu par email</label><input id="code" inputmode="numeric" maxlength="6" formControlName="code" autocomplete="one-time-code"></div> }
-    <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ envoi() ? 'Connexion…' : 'Se connecter' }}</button>
-    <a routerLink="/mot-de-passe-oublie" [queryParams]="{ email: formulaire.value.email || null }">Mot de passe oublié</a>
+    <div class="champ"><label for="email">{{ 'Email' | tr }}</label><input id="email" type="email" formControlName="email" autocomplete="email"></div>
+    <div class="champ"><label for="mdp">{{ 'Mot de passe' | tr }}</label><input id="mdp" type="password" formControlName="motDePasse" autocomplete="current-password"></div>
+    @if (codeDemande()) { <div class="champ"><label for="code">{{ 'Code reçu par email' | tr }}</label><input id="code" inputmode="numeric" maxlength="6" formControlName="code" autocomplete="one-time-code"></div> }
+    <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ envoi() ? ('Connexion…' | tr) : ('Se connecter' | tr) }}</button>
+    <a routerLink="/mot-de-passe-oublie" [queryParams]="{ email: formulaire.value.email || null }">{{ 'Mot de passe oublié' | tr }}</a>
   </form>
 
-  <a class="btn btn--large" [href]="auth.urlConnexionGoogle()">Continuer avec Google</a>
-  <p>Pas encore de compte ? <a routerLink="/inscription">Inscrivez-vous</a></p>
-</main>
+  <p>{{ 'Pas encore de compte ?' | tr }} <a routerLink="/inscription">{{ 'Inscrivez-vous' | tr }}</a></p>
+</div>

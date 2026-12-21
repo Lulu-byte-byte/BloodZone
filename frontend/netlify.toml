@@ -2,6 +2,7 @@
 base = "frontend"
 command = "npm run build"
 publish = "dist/blood-zone-frontend/browser"
+edge_functions = "netlify/edge-functions"
 
 [build.environment]
 NODE_VERSION = "22"
@@ -11,11 +12,22 @@ from = "/*"
 to = "/index.html"
 status = 200
 
-# Si l'adresse du backend change, la modifier aussi dans connect-src
+# Le service worker et le manifeste doivent toujours être relus, sinon les mises à jour n'arrivent pas
+[[headers]]
+for = "/ngsw-worker.js"
+  [headers.values]
+  Cache-Control = "no-cache"
+
+[[headers]]
+for = "/ngsw.json"
+  [headers.values]
+  Cache-Control = "no-cache"
+
+# Si l'adresse du backend change, la modifier aussi dans connect-src et dans netlify/edge-functions
 [[headers]]
 for = "/*"
   [headers.values]
-  Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://bloodzone.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://bloodzone.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
   Strict-Transport-Security = "max-age=31536000"
   X-Content-Type-Options = "nosniff"
   X-Frame-Options = "DENY"

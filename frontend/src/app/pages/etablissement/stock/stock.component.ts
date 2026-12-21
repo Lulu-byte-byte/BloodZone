@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { StockSang } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
@@ -7,7 +7,7 @@ import { EtablissementService } from '../../../core/services/etablissement.servi
 @Component({
   selector: 'bz-etablissement-stock',
   standalone: true,
-  imports: [DatePipe],
+  imports: [TrPipe, DateLPipe],
   templateUrl: './stock.component.html',
   styleUrl: './stock.component.scss'
 })

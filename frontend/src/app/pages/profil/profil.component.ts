@@ -1,9 +1,11 @@
-import { DatePipe } from '@angular/common';
+import { TrPipe, DateLPipe } from '../../core/i18n/tr.pipe';
+import { RouterLink } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { GROUPES_SANGUINS, ProfilResponse, VILLES } from '../../core/models/modeles';
-import { dateIso, messageErreur } from '../../core/outils';
+import { dateIso, messageErreur, normaliserTelephone, telephoneCamerounais } from '../../core/outils';
+import { ChampValideDirective } from '../../shared/directives/champ-valide.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { ProfilService } from '../../core/services/profil.service';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
@@ -11,7 +13,7 @@ import { AvatarComponent } from '../../shared/components/avatar/avatar.component
 @Component({
   selector: 'bz-profil',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, AvatarComponent],
+  imports: [ReactiveFormsModule, AvatarComponent, RouterLink, ChampValideDirective, TrPipe, DateLPipe],
   templateUrl: './profil.component.html',
   styleUrl: './profil.component.scss'
 })
@@ -28,7 +30,7 @@ export class ProfilComponent implements OnInit {
   erreur = signal<string | null>(null);
 
   formulaire = inject(FormBuilder).nonNullable.group({
-    nom: '', groupeSanguin: '', dateNaissance: '', dateDernierDon: '', ville: '', telephone: '',
+    nom: '', groupeSanguin: '', dateNaissance: '', dateDernierDon: '', ville: '', telephone: ['', telephoneCamerounais],
     nomEtablissement: '', adresse: '', alertesEmail: true
   });
 
@@ -49,8 +51,25 @@ export class ProfilComponent implements OnInit {
   enregistrer() {
     const v = this.formulaire.getRawValue();
     if (!v.nom.trim()) return this.erreur.set('Indiquez votre nom.');
+    if (this.formulaire.controls.telephone.invalid) return this.erreur.set('Ce numéro ne semble pas camerounais : 9 chiffres commençant par 6 ou 2.');
     this.envoi.set(true);
-    this.suivre(this.service.mettreAJour({ ...v, dateNaissance: v.dateNaissance || null, dateDernierDon: v.dateDernierDon || null }), 'Profil enregistré.');
+    this.suivre(this.service.mettreAJour({ ...v, telephone: normaliserTelephone(v.telephone) ?? v.telephone, dateNaissance: v.dateNaissance || null, dateDernierDon: v.dateDernierDon || null }), 'Profil enregistré.');
+  }
+
+  suppressionOuverte = signal(false);
+  suppressionEnCours = signal(false);
+  erreurSuppression = signal<string | null>(null);
+
+  mdpSuppr = signal('');
+  motSuppr = signal('');
+
+  supprimerCompte() {
+    this.suppressionEnCours.set(true);
+    this.erreurSuppression.set(null);
+    this.service.supprimerCompte(this.mdpSuppr(), this.motSuppr()).subscribe({
+      next: () => { this.service.oublier(); this.auth.deconnecter('/'); },
+      error: (e) => { this.suppressionEnCours.set(false); this.erreurSuppression.set(messageErreur(e)); }
+    });
   }
 
   partout() {

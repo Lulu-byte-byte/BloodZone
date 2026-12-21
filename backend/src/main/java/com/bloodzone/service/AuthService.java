@@ -155,10 +155,9 @@ public class AuthService {
     public MessageResponse renvoyerCode(RenvoiCodeRequest req) {
         utilisateurRepository.findByEmailIgnoreCase(req.getEmail().trim())
                 .filter(u -> !u.isCompteActif() && !u.estSuspendu())
-                .ifPresent(u -> {
-                    if (codeTropRecent(u, ObjetCode.ACTIVATION)) throw new RegleMetierException("Patientez une minute avant de redemander un code");
-                    envoyerCode(u, ObjetCode.ACTIVATION);
-                });
+                // Même réponse dans tous les cas : un code trop récent n'est simplement pas renvoyé
+                .filter(u -> !codeTropRecent(u, ObjetCode.ACTIVATION))
+                .ifPresent(u -> envoyerCode(u, ObjetCode.ACTIVATION));
         return new MessageResponse("Si un compte attend son activation, un nouveau code vient d'être envoyé.");
     }
 

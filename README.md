@@ -23,7 +23,7 @@ Ces valeurs doivent être validées par la banque de sang partenaire avant tout 
 
 ## Technique
 
-Spring Boot 4.2 (Java 17), PostgreSQL, JWT et connexion Google, Angular 21 (Node 22).
+Spring Boot 4.2 (Java 17), PostgreSQL, JWT et connexion Google, Angular 22 (Node 22).
 
 ## Démarrer en local
 
@@ -37,6 +37,8 @@ cd frontend && npm install && npm start  # http://localhost:4200
 - Spring Boot exige `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` au démarrage ; sans projet Google, donnez-leur une valeur quelconque.
 
 ## Production : variables du backend
+
+La procédure complète de mise en ligne est dans [DEPLOIEMENT.md](DEPLOIEMENT.md).
 
 | Variable | Rôle |
 |---|---|
@@ -68,3 +70,15 @@ cd backend && mvn verify
 ```
 
 Ils sont aussi lancés à chaque envoi sur GitHub (`.github/workflows/ci.yml`).
+
+## Site public
+
+Pages : accueil, Donner son sang, Demandes urgentes, Hôpitaux, Conseils (articles dans `frontend/src/app/pages/conseils/articles.ts`), Contact, Confidentialité, Conditions d'utilisation, Accessibilité.
+
+- Les messages de la page Contact sont enregistrés en base et apparaissent chez les coordinateurs (menu Messages), avec une notification.
+- Les photos sont dans `frontend/src/assets/photos/` (licence Unsplash). Pour les remplacer par des photos d'une vraie collecte, gardez les mêmes noms de fichiers et obtenez l'accord écrit des personnes reconnaissables.
+- Avant la mise en ligne, faites relire les articles et les pages Confidentialité et Conditions, et ajoutez-y le nom de la structure responsable du site.
+
+## Suppression de compte
+
+Un donneur supprime son compte depuis son profil (mot de passe et mot SUPPRIMER). Ses informations personnelles sont effacées, ses rendez-vous à venir annulés ; ses dons passés restent, rattachés à un compte anonyme, pour la traçabilité des poches. Les comptes d'établissement se ferment par le coordinateur.
