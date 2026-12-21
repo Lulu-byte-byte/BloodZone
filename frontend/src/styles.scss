@@ -244,3 +244,7 @@ th.nombre, td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .roue { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid rgb(255 255 255 / .3); border-top-color: var(--blanc); animation: roue .9s linear infinite; }
 @keyframes roue { to { transform: rotate(360deg); } }
 @media (max-width: 760px) { .bandeau-info { bottom: 76px; } }
+
+/* « ou avec votre email » entre la connexion Google et le formulaire */
+.separateur { display: flex; align-items: center; gap: 12px; margin: 4px 0; font-size: 13px; color: var(--gris); }
+.separateur::before, .separateur::after { content: ''; flex: 1; height: 1px; background: var(--bord); }

@@ -6,6 +6,10 @@
   </div>
   @if (etablissement()) { <p class="message">{{ "Un coordinateur vérifie chaque établissement avant d'ouvrir son accès." | tr }}</p> }
 
+  @if (!etablissement()) {
+    <bz-bouton-google />
+    <p class="separateur"><span>{{ 'ou avec votre email' | tr }}</span></p>
+  }
   <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="soumettre()">
     <div class="champ"><label for="nom">{{ etablissement() ? ('Votre nom (responsable)' | tr) : ('Votre nom' | tr) }}</label><input id="nom" formControlName="nom" autocomplete="name" bzChamp aria-describedby="err-nom">@if (aRevoir('nom')) { <span class="erreur-champ" id="err-nom">{{ 'Indiquez votre nom.' | tr }}</span> }</div>
     @if (etablissement()) {
@@ -21,6 +25,5 @@
     @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
     <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ envoi() ? ('Création…' | tr) : ('Créer mon compte' | tr) }}</button>
   </form>
-  @if (!etablissement()) { <a class="btn btn--large" [href]="auth.urlConnexionGoogle()">{{ 'Continuer avec Google' | tr }}</a> }
   <p>{{ 'Déjà inscrit ?' | tr }} <a routerLink="/connexion">{{ 'Connectez-vous' | tr }}</a></p>
 </div>
