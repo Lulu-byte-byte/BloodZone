@@ -15,7 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
       </header>
       <div class="avec-cote">
         <div class="texte-long">
-          <img class="photo-large" src="assets/photos/collecte.jpg" alt="Une soignante gantée fait une prise de sang au bras d'un donneur">
+          <img class="photo-large" src="assets/photos/collecte.jpg" alt="Une médecin reçoit une jeune patiente dans son cabinet">
           <h2>Qui peut donner&nbsp;?</h2>
           <p>BloodZone applique les règles suivantes pour vous dire si vous pouvez prendre rendez-vous :</p>
           <ul>

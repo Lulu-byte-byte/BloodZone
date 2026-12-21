@@ -47,7 +47,7 @@ export const ARTICLES: Article[] = [
     titre: 'Ce que l\'analyse vérifie avant qu\'une poche serve',
     categorie: 'Comprendre',
     photo: 'assets/photos/laboratoire.jpg',
-    legende: 'Deux biologistes examinent un tube de sang',
+    legende: 'Une biologiste manipule une pipette au laboratoire',
     resume: 'Pourquoi votre poche n\'est pas transfusée le jour même, et pourquoi BloodZone ne la compte dans le stock qu\'après l\'analyse.',
     sections: [
       {

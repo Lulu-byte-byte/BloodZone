@@ -21,7 +21,7 @@
     }
   </div>
   <div class="visuel">
-    <img src="assets/photos/collecte.jpg" alt="Une soignante gantée fait une prise de sang au bras d'un donneur" fetchpriority="high">
+    <img src="assets/photos/collecte.jpg" alt="Une médecin reçoit une jeune patiente dans son cabinet" fetchpriority="high">
     @if (demandes()[0]; as d) {
       <a class="apercu" [routerLink]="['/d', d.code]">
         <span class="haut">
@@ -47,7 +47,7 @@
   <p class="surtitre bleu">Comment ça marche</p>
   <h2 id="t-marche" class="titre-section">Trois étapes, de la demande à la poche analysée.</h2>
   <ol class="etapes">
-    <li><img src="assets/photos/controle.jpg" alt="Un médecin prend la tension d'un patient" loading="lazy"><div><span class="num">Étape 1</span><h3>L'hôpital ouvre la demande</h3><p>Lui seul peut le faire, ce qui évite les fausses demandes. Le nom du patient n'apparaît jamais.</p></div></li>
+    <li><img src="assets/photos/controle.jpg" alt="Un médecin en blouse blanche dans son cabinet" loading="lazy"><div><span class="num">Étape 1</span><h3>L'hôpital ouvre la demande</h3><p>Lui seul peut le faire, ce qui évite les fausses demandes. Le nom du patient n'apparaît jamais.</p></div></li>
     <li><img src="assets/photos/mains.jpg" alt="Quatre mains se tiennent par les poignets" loading="lazy"><div><span class="num">Étape 2</span><h3>La famille partage le lien</h3><p>WhatsApp, SMS, église, tontine, quartier : le lien se met à jour tout seul.</p></div></li>
     <li><img src="assets/photos/prelevement.jpg" alt="Une main gantée pose l'aiguille d'un prélèvement" loading="lazy"><div><span class="num">Étape 3</span><h3>Les donneurs réservent</h3><p>Ils choisissent un créneau. Quand plus personne ne manque, la demande se ferme.</p></div></li>
   </ol>
