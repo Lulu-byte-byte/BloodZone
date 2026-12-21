@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DemandePublique, GROUPES_SANGUINS, StatistiquesPubliques } from '../../core/models/modeles';
@@ -15,7 +15,7 @@ function peutDonner(donneur: string, receveur: string): boolean {
 @Component({
   selector: 'bz-accueil',
   standalone: true,
-  imports: [DecimalPipe, RouterLink, ListeDemandesComponent],
+  imports: [DatePipe, DecimalPipe, RouterLink, ListeDemandesComponent],
   templateUrl: './accueil.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './accueil.component.scss'
@@ -41,6 +41,11 @@ export class AccueilComponent implements OnInit {
       next: (d) => { this.demandes.set(d); this.charge.set(true); },
       error: () => this.charge.set(true)
     });
+  }
+
+  segments(d: DemandePublique): string[] {
+    return Array.from({ length: d.quantiteNecessaire }, (_, i) =>
+      i < d.pochesRecueillies ? 'fait' : i < d.pochesRecueillies + d.donneursAttendus ? 'attendu' : '');
   }
 
   ouvrir(evenement: Event, saisie: string) {

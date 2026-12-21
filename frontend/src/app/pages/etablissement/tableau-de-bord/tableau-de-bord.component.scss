@@ -1,11 +1,17 @@
-.rdv { display: grid; grid-template-columns: 70px 1fr; gap: 12px; align-items: baseline; }
-.h { font-size: 20px; }
-.stock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.stock li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; border-radius: 16px; background: var(--fond); }
-.stock svg { width: 64px; height: 64px; }
-.fond-anneau { fill: none; stroke: #E1E6EE; stroke-width: 7; }
-.anneau { fill: none; stroke: var(--bleu); stroke-width: 7; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 32px 32px; }
-.bas .anneau { stroke: var(--rouge); }
-.stock text { font-family: var(--titres); font-size: 16px; font-weight: 800; fill: var(--marine); }
-.bas text { fill: var(--rouge); }
-.stock .groupe { font-size: 15px; }
+.entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 20px; }
+.alertes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.alertes a { text-decoration: none; }
+.rdv { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.h { font-size: 13px; font-variant-numeric: tabular-nums; }
+.qui { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; font-size: 14px; }
+.qui b { font-weight: 600; }
+.qui span { font-size: 12px; color: var(--gris); }
+.stock { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.stock li { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 10px; background: var(--fond); }
+.stock .g { font-size: 12px; font-weight: 600; color: var(--gris); }
+.stock b { font-size: 22px; letter-spacing: -.02em; }
+.niveau { height: 4px; margin-top: 8px; border-radius: 2px; background: rgb(20 33 61 / .08); overflow: hidden; }
+.niveau span { display: block; height: 100%; border-radius: 2px; background: var(--marine); }
+.bas { background: var(--fond-rouge) !important; }
+.bas b, .bas .g { color: var(--rouge); }
+.bas .niveau span { background: var(--rouge); }
