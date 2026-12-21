@@ -51,7 +51,7 @@ import { ARTICLES } from './articles';
     </div>
   `,
   styles: `
-    .recherche { width: 100%; min-height: 48px; margin-top: 10px; padding: 10px 16px; border: 1px solid rgb(20 33 61 / .35); border-radius: 999px; }
+    .recherche { width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 12px; border: 0; box-shadow: inset 0 0 0 1px rgb(20 33 61 / .2); border-radius: 8px; }
     .lien { min-height: 36px; padding: 4px 0; } .lien[aria-pressed=true] { color: var(--rouge); }
   `
 })
