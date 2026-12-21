@@ -1,5 +1,4 @@
-<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
-<main class="etroit">
+<div class="etroit">
   <div class="intro"><h1>Vérifiez votre email</h1><p>Nous avons envoyé un code à 6 chiffres à <b>{{ email }}</b>. Regardez aussi dans les courriers indésirables.</p></div>
   @if (info()) { <p class="message message--ok" role="status">{{ info() }}</p> }
   @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
@@ -8,4 +7,4 @@
     <button class="btn btn--agir btn--large" [disabled]="envoi()">Activer mon compte</button>
   </form>
   <button type="button" class="lien" (click)="renvoyer()">Renvoyer un code</button>
-</main>
+</div>

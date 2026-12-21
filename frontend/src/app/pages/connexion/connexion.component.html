@@ -1,5 +1,4 @@
-<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
-<main class="etroit">
+<div class="etroit">
   <h1>Connexion</h1>
   @if (info()) { <p class="message" role="status">{{ info() }}</p> }
   @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> }
@@ -15,4 +14,4 @@
 
   <a class="btn btn--large" [href]="auth.urlConnexionGoogle()">Continuer avec Google</a>
   <p>Pas encore de compte ? <a routerLink="/inscription">Inscrivez-vous</a></p>
-</main>
+</div>

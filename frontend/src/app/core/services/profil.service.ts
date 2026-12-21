@@ -33,6 +33,10 @@ export class ProfilService {
     return this.http.delete<ProfilResponse>(`${this.base}/photo`).pipe(tap((p) => this.chargerPhoto(p)));
   }
 
+  supprimerCompte(motDePasse: string, confirmation: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.base}/suppression`, { motDePasse, confirmation });
+  }
+
   oublier() {
     this.remplacer(null);
     this.versionPhoto = null;

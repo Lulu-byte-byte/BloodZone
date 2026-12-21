@@ -18,11 +18,12 @@ import { PointMensuel } from '../../../core/models/modeles';
     </ol>
   `,
   styles: [`
-    ol { display: flex; gap: 10px; border-bottom: 2px solid var(--marine); margin-bottom: 28px; height: 160px; }
+    ol { display: flex; gap: 12px; margin-bottom: 30px; height: 190px; }
     li { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
-    .barre { width: 100%; max-width: 46px; background: var(--marine); flex: 0 1 auto; max-height: calc(100% - 28px); }
+    .barre { width: 100%; max-width: 46px; min-height: 6px; border-radius: 12px 12px 6px 6px; background: #C9D2E1; flex: 0 1 auto; max-height: calc(100% - 28px); transition: height .4s; }
+    strong { font-family: var(--titres); font-size: 14px; font-weight: 800; margin-bottom: 6px; }
     li:last-child .barre { background: var(--bleu); }
-    .mois { position: absolute; top: calc(100% + 5px); font-size: 15px; }
+    .mois { position: absolute; top: calc(100% + 6px); font-size: 13px; color: var(--gris); }
   `]
 })
 export class BarresMoisComponent {

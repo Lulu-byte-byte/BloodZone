@@ -1,8 +1,8 @@
-.liste li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 20px; padding: 22px 0; }
+.liste li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 20px; padding: 20px; }
 .liste li.rien { display: block; }
 .liste li.close .groupe--grand { font-weight: 500; }
-.formulaire { max-width: 560px; border-top: 2px solid var(--marine); padding-top: 22px; }
+.formulaire { max-width: 620px; padding: 26px; border-radius: 22px; background: var(--blanc); box-shadow: var(--ombre); }
 legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
-.publiee { border: 2px solid var(--bleu); border-radius: 10px; padding: 22px; max-width: 620px; }
-.code { font-size: 28px; font-weight: 800; letter-spacing: .08em; }
+.publiee { border-radius: 22px; padding: 24px; max-width: 620px; background: var(--fond-bleu); }
+.code { font-family: var(--titres); font-size: 28px; font-weight: 800; letter-spacing: .08em; }
 @media (max-width: 480px) { .liste li { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; } }

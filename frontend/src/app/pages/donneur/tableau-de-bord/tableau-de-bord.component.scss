@@ -1,14 +1,15 @@
-.reponse { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding: clamp(22px, 4vw, 38px); background: var(--marine); color: var(--blanc); border-radius: 10px; }
+.reponse { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding: clamp(24px, 4vw, 44px); background: var(--marine); color: var(--blanc); border-radius: 26px; position: relative; overflow: hidden; box-shadow: 0 30px 60px -30px rgb(20 33 61 / .8); }
+.reponse::after { content: ''; position: absolute; width: 340px; height: 340px; right: -100px; top: -140px; border-radius: 50%; border: 50px solid rgb(255 255 255 / .05); pointer-events: none; }
+.reponse > * { position: relative; }
 .reponse h1 { max-width: 22ch; }
 .reponse p { margin-top: 10px; max-width: 52ch; }
-.reponse .btn { border-color: var(--blanc); }
-.reponse .btn--agir { border-color: var(--rouge); }
+.reponse .btn:not(.btn--agir) { box-shadow: none; }
 .reponse .btn:hover { background: var(--blanc); color: var(--marine); }
 .attente { flex: 1; }
 .delai { height: 10px; margin-top: 20px; border-radius: 5px; background: rgb(255 255 255 / .25); overflow: hidden; }
 .delai span { display: block; height: 100%; background: var(--blanc); }
 .ligne { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 14px; text-decoration: none; }
 .ligne:hover b { text-decoration: underline; }
-.carnet { border-top: 2px solid var(--marine); }
-.carnet > div { display: flex; justify-content: space-between; gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--filet); }
+.carnet { display: flex; flex-direction: column; gap: 8px; }
+.carnet > div { display: flex; justify-content: space-between; gap: 18px; padding: 12px 16px; border-radius: 14px; background: var(--fond); }
 .carnet dd { text-align: right; }

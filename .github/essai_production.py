@@ -84,6 +84,8 @@ verifier("demande publiée", r[0] == 200 and r[1]["donneursManquants"] == 2, r)
 demande = r[1]
 verifier("donneur prévenu", appel("GET", "/api/notifications/non-lues", jeton=d)[1]["total"] == 1)
 verifier("lien public", appel("GET", "/api/public/demandes/" + demande["codePartage"])[0] == 200)
+r = appel("GET", "/api/public/demandes")
+verifier("demande visible sur l'accueil", r[0] == 200 and any(x["code"] == demande["codePartage"] for x in r[1]), r)
 jour = str(datetime.date.today() + datetime.timedelta(days=2))
 lieu = demande["profilEtablissementId"]
 r = appel("GET", f"/api/donneur/etablissements/{lieu}/creneaux?date={jour}", jeton=d)
@@ -105,5 +107,16 @@ for nom, chemin, jeton in [("donneur", "/api/donneur/tableau-de-bord", d), ("ét
 verifier("rôles étanches", appel("GET", "/api/coordinateur/journal", jeton=d)[0] == 403)
 verifier("injection SQL refusée", connexion("' OR '1'='1", "' OR '1'='1")[0] == 401)
 verifier("essais limités", [connexion(donneur, "faux")[0] for _ in range(6)] == [401] * 5 + [429])
+r = appel("POST", "/api/public/contact", {"nom": "Essai", "email": "essai@essai.cm", "sujet": "Partenariat", "message": "Message envoyé par le test automatique."})
+verifier("message de contact", r[0] == 200, r)
+r = appel("GET", "/api/coordinateur/messages", jeton=coordo)
+verifier("message lu par le coordinateur", r[0] == 200 and r[1] and r[1][0]["sujet"] == "Partenariat", r)
+verifier("renvoi de code muet", appel("POST", "/api/auth/renvoi-code", {"email": "inconnu@essai.cm"})[0] == 200)
 verifier("déconnexion partout", appel("POST", "/api/profil/deconnexion-partout", {}, d)[0] == 200 and appel("GET", "/api/profil", jeton=d)[0] == 401)
+partant = f"partant{SUFFIXE}@essai.cm"
+compte("Partant", partant, "DONNEUR", ville="douala")
+p = connexion(partant)[1]["token"]
+r = appel("POST", "/api/profil/suppression", {"motDePasse": "motdepasse-essai", "confirmation": "SUPPRIMER"}, p)
+verifier("suppression du compte", r[0] == 200, r)
+verifier("compte supprimé inutilisable", connexion(partant)[0] == 401 and appel("GET", "/api/profil", jeton=p)[0] == 401)
 print("Parcours complet réussi")

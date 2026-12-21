@@ -13,6 +13,14 @@ export class PublicService {
     return this.http.get<DemandePublique>(`${this.base}/demandes/${encodeURIComponent(code)}`);
   }
 
+  demandesOuvertes(): Observable<DemandePublique[]> {
+    return this.http.get<DemandePublique[]>(`${this.base}/demandes`);
+  }
+
+  contact(message: { nom: string; email: string; sujet: string; message: string; site: string }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.base}/contact`, message);
+  }
+
   statistiques(): Observable<StatistiquesPubliques> {
     return this.http.get<StatistiquesPubliques>(`${this.base}/statistiques`);
   }

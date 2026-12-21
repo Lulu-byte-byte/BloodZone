@@ -242,3 +242,13 @@ export const VILLES = [
   'Foumban', 'Garoua', 'Guider', 'Kousséri', 'Kribi', 'Kumba', 'Kumbo', 'Limbe', 'Loum', 'Maroua', 'Mbalmayo', 'Mbouda',
   'Meiganga', 'Ngaoundéré', 'Nkongsamba', 'Sangmélima', 'Tiko', 'Yagoua', 'Yaoundé'
 ];
+
+export interface MessageContact {
+  id: number;
+  nom: string;
+  email: string;
+  sujet: string;
+  message: string;
+  dateEnvoi: string;
+  traite: boolean;
+}

@@ -1,5 +1,4 @@
-<header class="public-tete"><a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a></header>
-<main class="etroit">
+<div class="etroit">
   <h1>Créer un compte</h1>
   <div class="choix" role="group" aria-label="Type de compte">
     <button type="button" [attr.aria-pressed]="!etablissement()" (click)="choisir(false)">Je veux donner</button>
@@ -24,4 +23,4 @@
   </form>
   @if (!etablissement()) { <a class="btn btn--large" [href]="auth.urlConnexionGoogle()">Continuer avec Google</a> }
   <p>Déjà inscrit ? <a routerLink="/connexion">Connectez-vous</a></p>
-</main>
+</div>

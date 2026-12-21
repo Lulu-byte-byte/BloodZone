@@ -1,79 +1,108 @@
-<header class="public-tete">
-  <a class="marque" routerLink="/"><span class="goutte"></span>BloodZone</a>
-  <nav class="actions">
-    @if (auth.estConnecte()) {
-      <a class="btn btn--mini" [routerLink]="auth.accueilEspace()">Mon espace</a>
-    } @else {
-      <a routerLink="/connexion" class="lien-tete">Connexion</a>
-      <a class="btn btn--mini" routerLink="/inscription">S'inscrire</a>
+<section class="ouverture">
+  <img src="assets/photos/collecte.jpg" alt="" fetchpriority="high">
+  <div class="voile" aria-hidden="true"></div>
+  <div class="large contenu">
+    <p class="surtitre">Don de sang · Cameroun</p>
+    <h1>Votre proche a besoin de sang&nbsp;? <span class="marque-rouge">Ne cherchez plus seul.</span></h1>
+    <p class="chapeau">L'hôpital vérifie la demande, vous partagez un lien, et chacun voit en direct combien de donneurs il manque encore.</p>
+    <form class="code" (submit)="ouvrir($event, champ.value)">
+      <label for="code" class="sr">Code ou lien de demande reçu</label>
+      <input #champ id="code" autocomplete="off" autocapitalize="characters" placeholder="Collez le code ou le lien reçu">
+      <button class="btn btn--agir">Voir la demande</button>
+    </form>
+    @if (stats(); as s) {
+      @if (s.donneurs > 0 || s.etablissements > 0) {
+        <ul class="chiffres" aria-label="Le réseau aujourd'hui">
+          <li><b>{{ s.donneurs | number }}</b> {{ s.donneurs > 1 ? 'donneurs inscrits' : 'donneur inscrit' }}</li>
+          <li><b>{{ s.etablissements | number }}</b> {{ s.etablissements > 1 ? 'établissements vérifiés' : 'établissement vérifié' }}</li>
+          <li><b>{{ s.pochesRecueillies | number }}</b> {{ s.pochesRecueillies > 1 ? 'poches recueillies' : 'poche recueillie' }}</li>
+        </ul>
+      }
     }
-  </nav>
-</header>
+  </div>
+</section>
 
-<main>
-  <section class="ouverture">
-    <div class="texte">
-      <h1>Votre proche a besoin de sang. Ne cherchez plus seul.</h1>
-      <p>L'hôpital vérifie la demande. Vous partagez un lien. Chacun voit combien de donneurs il manque, et la recherche s'arrête quand le compte est bon.</p>
-      <form class="code" (submit)="ouvrir($event, champ.value)">
-        <label for="code">Vous avez reçu un code de demande&nbsp;?</label>
-        <div>
-          <input #champ id="code" autocomplete="off" autocapitalize="characters" placeholder="Code à 10 caractères">
-          <button class="btn btn--agir">Voir la demande</button>
-        </div>
-      </form>
+<section class="large demandes" aria-labelledby="t-demandes">
+  <h2 id="t-demandes" class="sr">Demandes en cours</h2>
+  <bz-liste-demandes [demandes]="demandes()" [charge]="charge()" [enRelief]="true" />
+  @if (demandes().length) { <p class="toutes"><a routerLink="/demandes">Toutes les demandes →</a></p> }
+</section>
+
+<section class="large section" aria-labelledby="t-marche">
+  <p class="surtitre rouge">Comment ça marche</p>
+  <h2 id="t-marche" class="titre-section">Trois étapes pour trouver les donneurs qui manquent.</h2>
+  <ol class="etapes">
+    <li><img src="assets/photos/controle.jpg" alt="Un médecin prend la tension d'un patient" loading="lazy"><div><span class="num">01</span><h3>L'hôpital ouvre la demande</h3><p>Lui seul peut le faire : c'est ce qui évite les fausses demandes. Le nom du patient n'apparaît jamais.</p></div></li>
+    <li><img src="assets/photos/mains.jpg" alt="Quatre mains se tiennent par les poignets" loading="lazy"><div><span class="num num--bleu">02</span><h3>Vous partagez le lien</h3><p>WhatsApp, SMS, église, tontine, quartier : un seul lien suffit, il se met à jour tout seul.</p></div></li>
+    <li><img src="assets/photos/prelevement.jpg" alt="Une main gantée pose l'aiguille d'un prélèvement" loading="lazy"><div><span class="num num--rouge">03</span><h3>Les donneurs viennent</h3><p>Ils choisissent leur heure. Quand plus personne ne manque, le lien le dit à tout le monde.</p></div></li>
+  </ol>
+</section>
+
+<section class="large section">
+  <div class="panneau">
+    <h2>Le don est gratuit. <span class="marque-rouge">Toujours.</span></h2>
+    <p>Personne ne doit vous payer ni vous demander d'argent contre du sang. Chaque demande est ouverte par un établissement vérifié, et chaque poche est analysée avant de servir.</p>
+  </div>
+</section>
+
+<section class="large section qui" aria-labelledby="t-qui">
+  <div>
+    <p class="surtitre bleu">Compatibilité</p>
+    <h2 id="t-qui" class="titre-section">Qui peut donner à qui&nbsp;?</h2>
+    <p class="aide-qui">Choisissez votre groupe. La banque de sang refait toujours le test avant une transfusion.</p>
+    <div class="choix" role="group" aria-label="Votre groupe sanguin">
+      @for (g of groupes; track g) {
+        <button type="button" [attr.aria-pressed]="groupe() === g" (click)="groupe.set(g)">{{ g }}</button>
+      }
     </div>
-    <figure>
-      <bz-gouttes [total]="3" [recueillies]="1" [attendus]="1" [taille]="78" [legende]="false" />
-      <figcaption>
-        <span><b class="bleu">Pleine</b> : le don est fait</span>
-        <span><b class="bleu">Contour</b> : un donneur est attendu</span>
-        <span><b class="rouge">Pointillés</b> : il manque quelqu'un</span>
-      </figcaption>
-    </figure>
-  </section>
+  </div>
+  <dl class="resultat" aria-live="polite">
+    <div><dt>{{ groupe() }} peut donner à</dt><dd>{{ donneA().join(', ') }}</dd></div>
+    <div><dt>{{ groupe() }} peut recevoir de</dt><dd>{{ recoitDe().join(', ') }}</dd></div>
+  </dl>
+</section>
 
-  @if (stats(); as s) {
-    @if (s.donneurs > 0 || s.etablissements > 0) {
-      <section class="reseau" aria-label="Le réseau aujourd'hui">
-        <dl class="faits">
-          <div><dt>{{ s.donneurs > 1 ? 'donneurs inscrits' : 'donneur inscrit' }}</dt><dd>{{ s.donneurs | number }}</dd></div>
-          <div><dt>{{ s.etablissements > 1 ? 'établissements vérifiés' : 'établissement vérifié' }}</dt><dd>{{ s.etablissements | number }}</dd></div>
-          <div><dt>{{ s.pochesRecueillies > 1 ? 'poches recueillies' : 'poche recueillie' }}</dt><dd>{{ s.pochesRecueillies | number }}</dd></div>
-          <div><dt>{{ s.demandesOuvertes > 1 ? 'demandes en cours' : 'demande en cours' }}</dt><dd [class.rouge]="s.demandesOuvertes">{{ s.demandesOuvertes | number }}</dd></div>
-        </dl>
-      </section>
+<section class="large section hopitaux" aria-labelledby="t-hop">
+  <div class="photo">
+    <img src="assets/photos/soignants.jpg" alt="Deux soignants en tenue verte marchent dans une rue animée" loading="lazy">
+    @if (stats()?.etablissements; as n) {
+      <p class="bulle"><b>{{ n }}</b> {{ n > 1 ? 'établissements vérifiés' : 'établissement vérifié' }}<br>dans le réseau</p>
     }
-  }
-
-  <section class="qui">
-    <div>
-      <h2>Qui peut donner à qui&nbsp;?</h2>
-      <p>Choisissez votre groupe. La banque de sang refait toujours le test avant une transfusion.</p>
-      <div class="choix" role="group" aria-label="Votre groupe sanguin">
-        @for (g of groupes; track g) {
-          <button type="button" [attr.aria-pressed]="groupe() === g" (click)="groupe.set(g)">{{ g }}</button>
-        }
-      </div>
+  </div>
+  <div>
+    <p class="surtitre bleu">Pour les hôpitaux</p>
+    <h2 id="t-hop" class="titre-section">Publiez une demande en deux minutes.</h2>
+    <p class="aide-qui">Demandes, rendez-vous, dons, analyses et stock dans un seul espace, avec un tableau de bord calculé sur vos vrais chiffres.</p>
+    <ul class="puces">
+      <li>Lien public pour la famille</li>
+      <li>Donneurs compatibles prévenus</li>
+      <li>Créneaux limités par heure</li>
+      <li>Stock à jour après analyse</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn--agir" routerLink="/inscription" [queryParams]="{ type: 'etablissement' }">Inscrire mon établissement →</a>
+      <a class="btn" routerLink="/hopitaux">En savoir plus</a>
     </div>
-    <dl aria-live="polite">
-      <div><dt>{{ groupe() }} peut donner à</dt><dd>{{ donneA().join(', ') }}</dd></div>
-      <div><dt>{{ groupe() }} peut recevoir de</dt><dd>{{ recoitDe().join(', ') }}</dd></div>
-    </dl>
-  </section>
+  </div>
+</section>
 
-  <section class="demarche">
-    <h2>Si quelqu'un que vous aimez est hospitalisé</h2>
-    <ol>
-      <li><h3>Demandez à l'hôpital d'ouvrir la demande</h3><p>Lui seul peut le faire : c'est ce qui évite les fausses demandes. Le nom du patient n'apparaît jamais.</p></li>
-      <li><h3>Partagez le lien à vos proches</h3><p>Sur WhatsApp, par SMS ou dans votre église, votre tontine, votre quartier. Un seul lien suffit.</p></li>
-      <li><h3>Suivez les réponses</h3><p>Les donneurs choisissent leur heure. Quand plus personne ne manque, le lien le dit à tout le monde.</p></li>
-    </ol>
-    <p class="gratuit"><b>Le don est gratuit.</b> Si quelqu'un vous demande de l'argent contre du sang, prévenez l'hôpital.</p>
-  </section>
-
-  <section class="appels">
-    <div><h2>Vous voulez donner</h2><p>Inscrivez-vous : vous serez prévenu quand un patient proche de chez vous a besoin de votre groupe.</p><a class="btn" routerLink="/inscription">Devenir donneur</a></div>
-    <div><h2>Vous êtes un hôpital</h2><p>Suivez votre stock, publiez une demande et recevez des donneurs à l'heure. Votre compte est vérifié avant l'ouverture.</p><a class="btn" routerLink="/inscription" [queryParams]="{ type: 'etablissement' }">Inscrire mon établissement</a></div>
-  </section>
-</main>
+<section class="gris" aria-labelledby="t-conseils">
+  <div class="large section">
+    <div class="tete-section">
+      <div><p class="surtitre rouge">Conseils</p><h2 id="t-conseils">Avant et après le don</h2></div>
+      <a routerLink="/conseils">Tous les conseils →</a>
+    </div>
+    <div class="cartes">
+      @for (a of articles; track a.slug) {
+        <article class="carte-article">
+          <img [src]="a.photo" [alt]="a.legende" loading="lazy">
+          <div>
+            <p class="categorie">{{ a.categorie }}</p>
+            <h3><a [routerLink]="['/conseils', a.slug]">{{ a.titre }}</a></h3>
+            <p>{{ a.resume }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

@@ -50,5 +50,29 @@
       <button class="btn btn--agir" [disabled]="envoi()">{{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}</button>
     </form>
     <div class="actions"><button type="button" class="lien" (click)="auth.deconnecter()">Se déconnecter</button><button type="button" class="lien" (click)="partout()">Déconnecter tous mes appareils</button></div>
+
+    <section class="suppression" aria-labelledby="t-suppr">
+      <h2 id="t-suppr">Supprimer mon compte</h2>
+      @if (p.role === 'DONNEUR') {
+        <p>Votre nom, votre email, votre téléphone, votre date de naissance, votre ville et votre photo seront effacés, et vos rendez-vous à venir annulés. Vos dons passés restent enregistrés de façon anonyme pour la traçabilité des poches. C'est définitif.</p>
+        @if (!suppressionOuverte()) {
+          <button type="button" class="btn" (click)="suppressionOuverte.set(true)">Supprimer mon compte…</button>
+        } @else {
+          <form class="formulaire" (submit)="$event.preventDefault(); supprimerCompte()">
+            @if (erreurSuppression()) { <p class="message message--erreur" role="alert">{{ erreurSuppression() }}</p> }
+            @if (p.methodeConnexion === 'EMAIL') {
+              <div class="champ"><label for="mdp-suppr">Votre mot de passe</label><input id="mdp-suppr" type="password" autocomplete="current-password" required (input)="mdpSuppr.set($any($event.target).value)"></div>
+            }
+            <div class="champ"><label for="mot-suppr">Tapez SUPPRIMER pour confirmer</label><input id="mot-suppr" autocomplete="off" autocapitalize="characters" required (input)="motSuppr.set($any($event.target).value)"></div>
+            <div class="actions">
+              <button class="btn btn--agir" [disabled]="suppressionEnCours()">{{ suppressionEnCours() ? 'Suppression…' : 'Supprimer définitivement' }}</button>
+              <button type="button" class="lien" (click)="suppressionOuverte.set(false)">Annuler</button>
+            </div>
+          </form>
+        }
+      } @else {
+        <p>Pour fermer ce compte, écrivez au coordinateur depuis la <a routerLink="/contact">page Contact</a>.</p>
+      }
+    </section>
   </div>
 } @else if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() }}</p> } @else { <p role="status">Chargement…</p> }

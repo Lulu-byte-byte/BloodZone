@@ -8,6 +8,10 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    # TypeScript suit Angular : une version majeure trop récente casse la construction
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       angular:
         patterns: ['@angular/*', '@angular-devkit/*', 'typescript', 'zone.js']
