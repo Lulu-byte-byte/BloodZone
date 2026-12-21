@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { pluriel } from '../../../core/outils';
 
 interface DemandePartageable {
@@ -15,7 +15,6 @@ interface DemandePartageable {
   selector: 'bz-partage',
   standalone: true,
   providers: [DatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="actions">
       <a class="btn" [class.btn--agir]="principal()" [href]="whatsapp()" target="_blank" rel="noopener">Partager sur WhatsApp</a>

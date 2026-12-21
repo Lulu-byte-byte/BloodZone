@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { PointMensuel } from '../../../core/models/modeles';
 
 @Component({
@@ -17,7 +17,6 @@ import { PointMensuel } from '../../../core/models/modeles';
       }
     </ol>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     ol { display: flex; gap: 10px; border-bottom: 2px solid var(--marine); margin-bottom: 28px; height: 160px; }
     li { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }

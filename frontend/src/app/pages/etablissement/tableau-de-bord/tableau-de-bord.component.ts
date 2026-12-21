@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RendezVous, TableauDeBordEtablissement } from '../../../core/models/modeles';
 import { dateIso, heureCourte, messageErreur, pluriel } from '../../../core/outils';
@@ -10,7 +10,6 @@ import { BarresMoisComponent } from '../../../shared/components/barres-mois/barr
   standalone: true,
   imports: [RouterLink, BarresMoisComponent],
   templateUrl: './tableau-de-bord.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tableau-de-bord.component.scss'
 })
 export class EtablissementDashboardComponent implements OnInit {

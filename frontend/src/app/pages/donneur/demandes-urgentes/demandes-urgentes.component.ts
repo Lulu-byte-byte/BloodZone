@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DemandeUrgente } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
@@ -11,7 +11,6 @@ import { GouttesComponent } from '../../../shared/components/gouttes/gouttes.com
   standalone: true,
   imports: [DatePipe, RouterLink, GouttesComponent],
   templateUrl: './demandes-urgentes.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './demandes-urgentes.component.scss'
 })
 export class DemandesUrgentesComponent {

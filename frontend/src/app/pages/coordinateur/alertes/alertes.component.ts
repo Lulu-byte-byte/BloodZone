@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { GROUPES_SANGUINS } from '../../../core/models/modeles';
 import { messageErreur, pluriel } from '../../../core/outils';
 import { CoordinateurService } from '../../../core/services/coordinateur.service';
@@ -8,7 +8,6 @@ import { CoordinateurService } from '../../../core/services/coordinateur.service
   standalone: true,
   imports: [],
   templateUrl: './alertes.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './alertes.component.scss'
 })
 export class AlertesComponent {

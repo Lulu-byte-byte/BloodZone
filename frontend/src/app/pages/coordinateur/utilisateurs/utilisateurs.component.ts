@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { EvenementSecurite, UtilisateurAdmin } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
@@ -11,7 +11,6 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   standalone: true,
   imports: [DatePipe, ConfirmDialogComponent],
   templateUrl: './utilisateurs.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './utilisateurs.component.scss'
 })
 export class UtilisateursComponent implements OnInit {

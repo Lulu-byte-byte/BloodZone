@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Creneau, DemandePublique, Etablissement, RendezVous, TableauDeBordDonneur } from '../../../core/models/modeles';
@@ -13,7 +13,6 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   standalone: true,
   imports: [DatePipe, RouterLink, ConfirmDialogComponent],
   templateUrl: './rendez-vous.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './rendez-vous.component.scss'
 })
 export class RendezVousComponent implements OnInit {

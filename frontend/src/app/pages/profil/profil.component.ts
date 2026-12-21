@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { GROUPES_SANGUINS, ProfilResponse, VILLES } from '../../core/models/modeles';
@@ -14,7 +14,6 @@ import { AvatarComponent } from '../../shared/components/avatar/avatar.component
   standalone: true,
   imports: [DatePipe, ReactiveFormsModule, AvatarComponent, RouterLink],
   templateUrl: './profil.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profil.component.scss'
 })
 export class ProfilComponent implements OnInit {

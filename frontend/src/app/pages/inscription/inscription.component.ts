@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { VILLES } from '../../core/models/modeles';
@@ -9,7 +9,6 @@ import { AuthService } from '../../core/services/auth.service';
   selector: 'bz-inscription',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './inscription.component.html'
 })
 export class InscriptionComponent {

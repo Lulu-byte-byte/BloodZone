@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Don } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
@@ -9,7 +9,6 @@ import { DonneurService } from '../../../core/services/donneur.service';
   selector: 'bz-donneur-historique',
   standalone: true,
   imports: [DatePipe, RouterLink],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './historique.component.html'
 })
 export class HistoriqueComponent {

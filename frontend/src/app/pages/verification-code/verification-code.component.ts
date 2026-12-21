@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { messageErreur } from '../../core/outils';
 import { AuthService } from '../../core/services/auth.service';
@@ -7,7 +7,6 @@ import { AuthService } from '../../core/services/auth.service';
   selector: 'bz-verification-code',
   standalone: true,
   imports: [],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './verification-code.component.html'
 })
 export class VerificationCodeComponent {

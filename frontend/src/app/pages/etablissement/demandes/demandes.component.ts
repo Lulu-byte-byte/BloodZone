@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { DemandeUrgente, GROUPES_SANGUINS } from '../../../core/models/modeles';
 import { dansJours, dateIso, messageErreur } from '../../../core/outils';
@@ -13,7 +13,6 @@ import { PartageComponent } from '../../../shared/components/partage/partage.com
   standalone: true,
   imports: [DatePipe, ReactiveFormsModule, ConfirmDialogComponent, GouttesComponent, PartageComponent],
   templateUrl: './demandes.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './demandes.component.scss'
 })
 export class DemandesComponent implements OnInit {

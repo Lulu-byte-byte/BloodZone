@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Don } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
 import { EtablissementService } from '../../../core/services/etablissement.service';
@@ -10,7 +10,6 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   standalone: true,
   imports: [DatePipe, ConfirmDialogComponent],
   templateUrl: './dons.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dons.component.scss'
 })
 export class DonsComponent implements OnInit {

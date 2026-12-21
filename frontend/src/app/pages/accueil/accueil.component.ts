@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DemandePublique, GROUPES_SANGUINS, StatistiquesPubliques } from '../../core/models/modeles';
 import { AuthService } from '../../core/services/auth.service';

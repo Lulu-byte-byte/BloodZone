@@ -1,4 +1,4 @@
-import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 /** La signature de BloodZone : une goutte par donneur nécessaire. */
 @Component({
@@ -17,7 +17,6 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
     }
     @if (legende()) { <p>{{ resume() }}</p> }
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .gouttes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     svg { width: var(--t); height: calc(var(--t) * 1.2); }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ProfilService } from '../../core/services/profil.service';
@@ -6,7 +6,6 @@ import { ProfilService } from '../../core/services/profil.service';
 @Component({
   selector: 'bz-connexion-google-succes',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<main class="etroit"><p role="status">Connexion en cours…</p></main>`
 })
 export class ConnexionGoogleSuccesComponent implements OnInit {
