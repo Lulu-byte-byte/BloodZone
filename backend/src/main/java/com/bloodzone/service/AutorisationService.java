@@ -180,7 +180,7 @@ public class AutorisationService {
     }
 
     /** Chaque ouverture du document est inscrite au journal, avec le nom du coordinateur. */
-    @Transactional(readOnly = true)
+    @Transactional
     public PieceAutorisation ouvrirPiece(Utilisateur coordinateur, Long utilisateurId) {
         ProfilEtablissement profil = etablissementDe(utilisateurId);
         PieceAutorisation piece = pieceAutorisationRepository.findById(profil.getId())

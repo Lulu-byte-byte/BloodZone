@@ -4,11 +4,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { ARTICLES } from './articles';
+import { IllustrationComponent } from '../../shared/components/illustration/illustration.component';
 
 @Component({
   selector: 'bz-article',
   standalone: true,
-  imports: [RouterLink, TrPipe],
+  imports: [RouterLink, TrPipe, IllustrationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="large">
@@ -20,7 +21,7 @@ import { ARTICLES } from './articles';
               <h1>{{ a.titre | tr }}</h1>
               <p>{{ a.resume | tr }}</p>
             </header>
-            <img class="photo-large" [src]="a.photo" width="900" height="600" [alt]="a.legende">
+            <bz-illustration class="dessin" [nom]="a.illustration" />
             @for (s of a.sections; track s.titre) {
               <h2>{{ s.titre | tr }}</h2>
               @for (p of s.paragraphes; track $index) { <p>{{ p | tr }}</p> }
