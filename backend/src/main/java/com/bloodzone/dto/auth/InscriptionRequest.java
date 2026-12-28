@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.bloodzone.dto.autorisation.DossierAutorisationRequest;
 
 @Data
 @NoArgsConstructor
@@ -34,4 +35,7 @@ public class InscriptionRequest {
     private String ville;
     private String adresse;
     private String telephone;
+
+    /** Établissement : ce qui accompagne la copie de l'acte d'autorisation. */
+    private DossierAutorisationRequest autorisation;
 }

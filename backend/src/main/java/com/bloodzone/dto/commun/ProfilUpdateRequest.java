@@ -23,4 +23,6 @@ public class ProfilUpdateRequest {
     // etablissement
     private String nomEtablissement;
     private String adresse;
+    private String repere;
+    private String horaires;
 }

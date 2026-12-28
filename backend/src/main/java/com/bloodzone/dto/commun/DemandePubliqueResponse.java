@@ -30,4 +30,9 @@ public class DemandePubliqueResponse {
     private String villeEtablissement;
     private String adresseEtablissement;
     private String telephoneEtablissement;
+    private String repereEtablissement;
+    private String horairesEtablissement;
+    /** Change à chaque nouvelle photo de l'établissement ; nul si aucune. */
+    private LocalDateTime photoEtablissement;
+    private boolean autorisationVerifiee;
 }

@@ -37,4 +37,11 @@ public class ProfilResponse {
     private String typeEtablissement;
     private String adresse;
     private String statutValidation;
+    private String repere;
+    private String horaires;
+    /** Change à chaque nouvelle photo de la façade ; nul si aucune. */
+    private LocalDateTime photoEtablissementMiseAJour;
+    private boolean photoEtablissementValidee;
+    private Long etablissementId;
+    private boolean autorisationVerifiee;
 }
