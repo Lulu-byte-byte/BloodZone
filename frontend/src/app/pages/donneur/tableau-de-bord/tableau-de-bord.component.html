@@ -1,6 +1,20 @@
 @if (donnees(); as d) {
   <div class="page">
-    <section class="reponse" [class.oui]="d.eligibleMaintenant">
+    <div class="salut"><p class="gris-texte">{{ aujourdhui | dateL: 'EEEE d MMMM' }}</p><h1>{{ prenom() ? ('Bonjour {p}.' | tr: { p: prenom() }) : ('Bonjour.' | tr) }}</h1></div>
+
+    @if (d.totalDons) {
+      <section class="trace">
+        <bz-ecg couleur="#FF8A9C" [hauteur]="70" [epaisseur]="3" />
+        <p class="surtitre-trace">{{ 'Votre trace' | tr }}</p>
+        <p class="phrase-trace">
+          @if (d.totalDons > 1) { {{ "Vos {n} dons ont pu aider jusqu'à" | tr: { n: d.totalDons } }} } @else { {{ "Votre don a pu aider jusqu'à" | tr }} }
+          <span>{{ '{n} patients.' | tr: { n: d.totalDons * 3 } }}</span>
+        </p>
+        <p class="texte-trace">{{ 'Chaque poche est séparée en trois. Vous ne saurez pas leurs noms, mais des familles vous doivent une nuit de soulagement.' | tr }}</p>
+      </section>
+    }
+
+    <section class="reponse" [class.oui]="d.eligibleMaintenant" [class.attente-bloc]="!d.prochainRendezVous && !d.eligibleMaintenant && d.prochaineDateEligibilite && d.dateDernierDon">
       @if (d.prochainRendezVous; as r) {
         <div>
           <h1>{{ r.statut === 'CONFIRME' ? ('On vous attend' | tr) : ('Rendez-vous demandé pour' | tr) }} {{ r.dateRendezVous | dateL: 'EEEE d MMMM' }} {{ 'à' | tr }} {{ heure(r.creneauHoraire) }}</h1>
@@ -14,18 +28,41 @@
         </div>
         <a class="btn btn--agir" [routerLink]="d.demandesUrgentesActives ? '/donneur/demandes-urgentes' : '/donneur/rendez-vous'">{{ d.demandesUrgentesActives ? ('Voir les demandes' | tr) : ('Prendre rendez-vous' | tr) }}</a>
       } @else if (d.prochaineDateEligibilite) {
+        @if (d.dateDernierDon) {
+          <svg class="anneau" width="128" height="128" viewBox="0 0 128 128" role="img" [attr.aria-label]="'Encore {n} jours' | tr: { n: joursRestants() }">
+            <circle cx="64" cy="64" r="54" fill="none" stroke="#FBE7EA" stroke-width="12"/>
+            <circle cx="64" cy="64" r="54" fill="none" stroke="#C8102E" stroke-width="12" stroke-linecap="round" stroke-dasharray="339" [attr.stroke-dashoffset]="339 * (1 - avancement() / 100)" transform="rotate(-90 64 64)"/>
+            <text x="64" y="62" text-anchor="middle" font-size="32" font-weight="800" fill="#14213D">{{ joursRestants() }}</text>
+            <text x="64" y="84" text-anchor="middle" font-size="13" fill="#4A5670">{{ (joursRestants() > 1 ? 'jours' : 'jour') | tr }}</text>
+          </svg>
+        }
         <div class="attente">
-          <h1>{{ 'Vous pourrez donner le' | tr }} {{ d.prochaineDateEligibilite | dateL: 'd MMMM y' }}</h1>
+          <h1>{{ 'Bientôt, vous pourrez redonner' | tr }}</h1>
           @if (d.dateDernierDon) {
-            <div class="delai" role="img" [attr.aria-label]="'Encore {n} jours' | tr: { n: joursRestants() }"><span [style.width.%]="avancement()"></span></div>
-            <p>{{ 'Encore' | tr }} {{ joursRestants() }} {{ (joursRestants() > 1 ? 'jours' : 'jour') | tr }} {{ 'pour que votre corps refasse ses réserves.' | tr }}</p>
-          } @else { <p>{{ d.motifIneligibilite | tr }}.</p> }
+            <p>{{ 'Votre corps reconstitue ses réserves. À partir du {date}, un nouveau patient pourra compter sur vous.' | tr: { date: (d.prochaineDateEligibilite | dateL: 'd MMMM') } }}</p>
+          } @else { <p>{{ 'Vous pourrez donner le' | tr }} {{ d.prochaineDateEligibilite | dateL: 'd MMMM y' }}. {{ d.motifIneligibilite | tr }}.</p> }
         </div>
       } @else {
         <div><h1>{{ 'Complétez votre profil pour donner' | tr }}</h1><p>{{ d.motifIneligibilite | tr }}.</p></div>
         <a class="btn btn--agir" routerLink="/profil">{{ 'Compléter mon profil' | tr }}</a>
       }
     </section>
+
+    @if (dernierDon(); as don) {
+      <section class="bloc voyage">
+        <h2>{{ 'Le voyage de votre dernier don' | tr }}</h2>
+        <ol>
+          <li class="fait"><span class="point"></span><b>{{ 'Donné' | tr }}</b><span>{{ don.dateDon | dateL: 'd MMM' }}</span></li>
+          <li [class.fait]="don.statutValidation !== 'EN_ANALYSE'"><span class="point"></span><b>{{ 'Analysé' | tr }}</b>
+            <span>@if (don.statutValidation === 'EN_ANALYSE') { {{ 'en cours' | tr }} } @else { {{ don.dateAnalyse | dateL: 'd MMM' }}{{ don.statutValidation === 'VALIDE' ? (' · conforme' | tr) : (' · non utilisable' | tr) }} }</span></li>
+          @if (don.statutValidation !== 'INVALIDE') {
+            <li [class.fait]="don.statutValidation === 'VALIDE'"><span class="point"></span><b>{{ 'En réserve' | tr }}</b><span>{{ don.nomEtablissement }}</span></li>
+            <li><span class="point"></span><b>{{ 'Pour un patient' | tr }}</b><span>{{ 'quand il le faudra' | tr }}</span></li>
+          }
+        </ol>
+        @if (don.statutValidation === 'INVALIDE') { <p class="petit gris-texte">{{ "Cela arrive : l'analyse protège le patient. Votre prochain don sera analysé de la même façon." | tr }}</p> }
+      </section>
+    }
 
     <div class="colonnes">
       <section class="bloc">

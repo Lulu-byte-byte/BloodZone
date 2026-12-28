@@ -6,12 +6,15 @@ import { Creneau, DemandePublique, Etablissement, RendezVous, TableauDeBordDonne
 import { dansJours, dateIso, heureCourte, messageErreur } from '../../../core/outils';
 import { DonneurService } from '../../../core/services/donneur.service';
 import { PublicService } from '../../../core/services/public.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { LangueService } from '../../../core/i18n/langue.service';
+import { PartageComponent } from '../../../shared/components/partage/partage.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'bz-donneur-rendez-vous',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent, TrPipe, DateLPipe],
+  imports: [RouterLink, ConfirmDialogComponent, TrPipe, DateLPipe, PartageComponent],
   templateUrl: './rendez-vous.component.html',
   styleUrl: './rendez-vous.component.scss'
 })
@@ -19,6 +22,12 @@ export class RendezVousComponent implements OnInit {
   private service = inject(DonneurService);
   private publicService = inject(PublicService);
   private route = inject(ActivatedRoute);
+  private auth = inject(AuthService);
+  private l = inject(LangueService);
+
+  /** Le moment après la réservation : remercier, dire ce qui reste, et ce qui va se passer. */
+  merci = signal<{ rdv: RendezVous; demande: DemandePublique | null } | null>(null);
+  prenom = computed(() => (this.auth.utilisateur()?.nom ?? '').trim().split(/\s+/)[0] ?? '');
 
   private listeChargee = signal(false);
   private demandeConnue = signal(!this.route.snapshot.queryParamMap.has('demande'));
@@ -114,10 +123,14 @@ export class RendezVousComponent implements OnInit {
       creneauHoraire: this.creneau()!,
       viaPartage: this.route.snapshot.queryParamMap.has('partage')
     }).subscribe({
-      next: () => {
+      next: (rdv) => {
         this.envoi.set(false);
-        this.succes.set("C'est noté. L'établissement va confirmer votre rendez-vous.");
+        const code = this.demande()?.code;
+        this.merci.set({ rdv, demande: null });
+        // Le nombre de donneurs qui manquent encore, après cette réservation
+        if (code) this.publicService.demande(code).subscribe({ next: (d) => this.merci.set({ rdv, demande: d }), error: () => undefined });
         this.recharger();
+        window.scrollTo({ top: 0 });
       },
       error: (e) => {
         this.envoi.set(false);
@@ -127,12 +140,41 @@ export class RendezVousComponent implements OnInit {
     });
   }
 
+  /** Fichier .ics : s'ouvre dans l'agenda du téléphone, sans compte Google ni application. */
+  agenda(r: RendezVous): string {
+    const [h, m] = r.creneauHoraire.split(':').map(Number);
+    const debut = new Date(`${r.dateRendezVous}T00:00:00`);
+    debut.setHours(h, m || 0, 0, 0);
+    const fin = new Date(debut.getTime() + 60 * 60_000);
+    const f = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const lieu = [r.nomEtablissement, r.adresseEtablissement, r.villeEtablissement].filter(Boolean).join(', ');
+    const texte = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BloodZone//FR', 'BEGIN:VEVENT', `UID:rdv-${r.id}@bloodzone`,
+      `DTSTAMP:${f(new Date())}`, `DTSTART:${f(debut)}`, `DTEND:${f(fin)}`,
+      `SUMMARY:${this.l.t('Don de sang')} · ${r.nomEtablissement}`, `LOCATION:${lieu}`,
+      `DESCRIPTION:${this.l.t("Apportez une pièce d'identité. Mangez et buvez normalement.")}`,
+      'BEGIN:VALARM', 'TRIGGER:-PT12H', 'ACTION:DISPLAY', `DESCRIPTION:${this.l.t('Don de sang demain')}`, 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(texte);
+  }
+
+  itineraire(r: RendezVous): string {
+    const lieu = [r.nomEtablissement, r.adresseEtablissement, r.villeEtablissement, 'Cameroun'].filter(Boolean).join(', ');
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lieu)}`;
+  }
+
+  /** La veille du rendez-vous, en toutes lettres. */
+  veille(r: RendezVous): string {
+    const d = new Date(`${r.dateRendezVous}T12:00:00`);
+    d.setDate(d.getDate() - 1);
+    return new Intl.DateTimeFormat(this.l.langue() === 'en' ? 'en-US' : 'fr-FR', { weekday: 'long' }).format(d);
+  }
+
   annuler() {
     const r = this.aAnnuler();
     this.aAnnuler.set(null);
     if (!r) return;
     this.service.annulerRendezVous(r.id).subscribe({
-      next: () => { this.succes.set('Votre rendez-vous est annulé.'); this.recharger(); },
+      next: () => { this.merci.set(null); this.succes.set('Votre rendez-vous est annulé.'); this.recharger(); },
       error: (e) => this.erreur.set(messageErreur(e))
     });
   }
