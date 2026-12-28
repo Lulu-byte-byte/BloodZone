@@ -1,8 +1,8 @@
 import { LangueService } from '../../../core/i18n/langue.service';
-import { TrPipe } from '../../../core/i18n/tr.pipe';
+import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { RendezVous, TableauDeBordEtablissement } from '../../../core/models/modeles';
+import { RendezVous, TableauDeBordEtablissement, DossierAutorisation } from '../../../core/models/modeles';
 import { dateIso, heureCourte, messageErreur } from '../../../core/outils';
 import { EtablissementService } from '../../../core/services/etablissement.service';
 import { BarresMoisComponent } from '../../../shared/components/barres-mois/barres-mois.component';
@@ -10,7 +10,7 @@ import { BarresMoisComponent } from '../../../shared/components/barres-mois/barr
 @Component({
   selector: 'bz-etablissement-tableau-de-bord',
   standalone: true,
-  imports: [RouterLink, BarresMoisComponent, TrPipe],
+  imports: [RouterLink, BarresMoisComponent, TrPipe, DateLPipe],
   templateUrl: './tableau-de-bord.component.html',
   styleUrl: './tableau-de-bord.component.scss'
 })
@@ -20,6 +20,7 @@ export class EtablissementDashboardComponent implements OnInit {
   donnees = signal<TableauDeBordEtablissement | null>(null);
   jour = signal<RendezVous[]>([]);
   erreur = signal<string | null>(null);
+  dossier = signal<DossierAutorisation | null>(null);
   heure = heureCourte;
 
   titre = computed(() => {
@@ -35,6 +36,7 @@ export class EtablissementDashboardComponent implements OnInit {
   });
 
   ngOnInit() {
+    this.service.dossier().subscribe({ next: (x) => this.dossier.set(x), error: () => undefined });
     this.service.tableauDeBord().subscribe({ next: (d) => this.donnees.set(d), error: (e) => this.erreur.set(messageErreur(e)) });
     const aujourdhui = dateIso(new Date());
     this.service.rendezVous().subscribe({

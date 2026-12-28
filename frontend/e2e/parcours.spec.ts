@@ -31,7 +31,7 @@ async function serveur(page: Page, surcharges: Record<string, unknown> = {}) {
 test('l\'accueil montre les vrais chiffres et l\'activité du réseau', async ({ page }) => {
   await serveur(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Un patient attend un donneur');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText("Quelqu'un, quelque part, attend votre sang.");
   const chiffres = page.locator('dl.chiffres');
   await expect(chiffres).toContainText('214');
   await expect(chiffres).toContainText('poches de sang recueillies');
@@ -52,7 +52,7 @@ test('une demande se partage sur WhatsApp avec son lien', async ({ page }) => {
   await serveur(page);
   const d = donnees.demandes[0];
   await page.goto(`/d/${d.code}`);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Un patient a besoin de vous');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Un patient O- a besoin de vous');
   const lien = page.getByRole('link', { name: 'Partager sur WhatsApp' });
   const href = decodeURIComponent((await lien.getAttribute('href')) ?? '');
   expect(href).toContain('https://wa.me/?text=');
@@ -111,16 +111,66 @@ test('le site passe en anglais et retient ce choix', async ({ page }) => {
   await page.goto('/');
   await ouvrirMenu(page);
   await page.getByRole('button', { name: 'Read in English' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('A patient is waiting for a donor');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Someone, somewhere, is waiting for your blood.');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('dl.chiffres')).toContainText('blood bags collected');
   // Le choix est retenu, et le message WhatsApp part en anglais
   const d = donnees.demandes[0];
   await page.goto(`/d/${d.code}`);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('A patient needs you');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('A patient with group O- needs you');
   const href = decodeURIComponent((await page.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href')) ?? '');
   expect(href).toContain('Request verified by the hospital');
   await ouvrirMenu(page);
   await page.getByRole('button', { name: 'Lire en français' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Un patient a besoin de vous');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Un patient O- a besoin de vous');
+});
+
+test("un établissement ne peut pas s'inscrire sans l'acte qui l'autorise", async ({ page }) => {
+  let envoye: string | null = null;
+  await serveur(page, {
+    '/auth/inscription': async (route: { request: () => { headers: () => Record<string, string> }; fulfill: (r: object) => Promise<void> }) => {
+      envoye = route.request().headers()['content-type'] ?? '';
+      await route.fulfill({ json: { message: 'ok' } });
+    }
+  });
+  await page.goto('/inscription?type=etablissement');
+  await page.getByLabel('Votre nom (responsable)').fill('Dr Mbarga');
+  await page.getByLabel("Nom de l'établissement").fill('Hôpital régional');
+  await page.getByLabel('Téléphone de la banque de sang').fill('233441200');
+  await page.getByLabel('Ville').fill('Bafoussam');
+  await page.getByLabel('Email').fill('hrb@test.cm');
+  await page.getByLabel('Mot de passe').fill('motdepasse1');
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Prouvez que votre établissement est autorisé');
+  await page.getByRole('button', { name: 'Envoyer mon dossier' }).click();
+  await expect(page.getByRole('alert')).toContainText("Joignez la copie de l'acte");
+  expect(envoye).toBeNull();
+
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'acte.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 essai') });
+  await expect(page.getByText('acte.pdf')).toBeVisible();
+  await page.getByLabel("Numéro de l'arrêté").fill('A-2019/112');
+  await page.getByLabel('Date de signature').fill('2019-06-01');
+  await page.getByText('Je certifie que ce document est authentique').click();
+  await page.getByRole('button', { name: 'Envoyer mon dossier' }).click();
+  await expect(page).toHaveURL(/verification-code/);
+  expect(envoye).toContain('multipart/form-data');
+});
+
+test('la page des hôpitaux montre la vraie photo et le badge de vérification', async ({ page }) => {
+  await serveur(page, {
+    '/public/etablissements': [
+      { id: 1, nom: 'Hôpital de district', type: 'HOPITAL', ville: 'Yaoundé', adresse: 'Biyem-Assi', telephone: '+237 2 22 00 00 00',
+        repere: 'Face à la pharmacie', horaires: 'Lundi au samedi, 7 h 30 – 15 h', photoMiseAJour: '2026-12-20T10:00:00',
+        autorisationVerifiee: true, demandesOuvertes: 2, demandesUrgentes: 2 },
+      { id: 2, nom: 'Centre de transfusion', type: 'BANQUE_DE_SANG', ville: 'Douala', adresse: null, telephone: null,
+        repere: null, horaires: null, photoMiseAJour: null, autorisationVerifiee: false, demandesOuvertes: 0, demandesUrgentes: 0 }
+    ]
+  });
+  await page.goto('/hopitaux');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Là où votre sang devient un soin.');
+  await expect(page.getByText('2 demandes urgentes')).toBeVisible();
+  await expect(page.getByText('Autorisation vérifiée')).toHaveCount(1);
+  await expect(page.getByRole('img', { name: 'Entrée de Hôpital de district' })).toHaveAttribute('src', /\/public\/etablissements\/1\/photo\?v=/);
+  await page.getByRole('button', { name: 'Avec une demande en cours' }).click();
+  await expect(page.getByText('Centre de transfusion')).toHaveCount(0);
 });

@@ -1,45 +1,81 @@
 @if (demande(); as d) {
-  <header class="bandeau" [class.close]="!d.ouverte || !d.donneursManquants">
-    <div>
-      <h1>
-        @if (d.ouverte && d.donneursManquants) { {{ d.villeEtablissement ? ('Un patient a besoin de vous à {ville}' | tr: { ville: d.villeEtablissement }) : ('Un patient a besoin de vous' | tr) }} }
-        @else if (d.ouverte) { {{ 'Tous les donneurs sont trouvés. Merci.' | tr }} }
-        @else { {{ 'Cette demande est terminée. Merci.' | tr }} }
-      </h1>
-      <p class="groupe" [attr.aria-label]="('Groupe ' | tr) + d.groupeSanguinRecherche">{{ d.groupeSanguinRecherche }}</p>
+  @let ouverte = d.ouverte && d.donneursManquants > 0;
+  <header class="bandeau" [class.close]="!ouverte">
+    <div class="ligne-haut">
+      <span class="lieu-haut">{{ d.nomEtablissement }}{{ d.villeEtablissement ? ' · ' + d.villeEtablissement : '' }}</span>
+      @if (ouverte && d.niveauUrgence === 'ELEVEE') { <span class="urgent"><span class="pouls pouls--blanc" aria-hidden="true"></span>{{ 'Très urgent' | tr }}</span> }
     </div>
+    <bz-ecg couleur="#FFFFFF" [hauteur]="50" />
+    <h1>
+      @if (ouverte) { {{ 'Un patient {g} a besoin de vous {quand}.' | tr: { g: d.groupeSanguinRecherche, quand: quand(d.dateLimite) } }} }
+      @else if (d.ouverte) { {{ 'Tous les donneurs sont trouvés. Merci.' | tr }} }
+      @else { {{ 'Cette demande est terminée. Merci.' | tr }} }
+    </h1>
+    @if (ouverte && reste(d.dateLimite); as r) { <p class="reste">{{ r }}</p> }
   </header>
-  <div class="etroit">
-    <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="46" />
 
-    @if (d.ouverte && d.donneursManquants) {
-      <p class="cle">{{ 'Les groupes' | tr }} <b>{{ d.groupesCompatibles.join(', ') }}</b> {{ 'peuvent aider, avant' | tr }} <b>{{ d.dateLimite | dateL: "EEEE d MMMM 'à' H'h'mm" }}</b>.</p>
-      <div class="bloc">
-        <button type="button" class="btn btn--agir btn--large" (click)="donner(d)">{{ 'Je peux donner' | tr }}</button>
-        <p class="petit">{{ 'Vous ne connaissez pas votre groupe ? Venez quand même : il sera testé sur place.' | tr }}</p>
-      </div>
-      <div class="bloc"><h2>{{ "Pas vous, mais quelqu'un d'autre ?" | tr }}</h2><bz-partage [demande]="d" [code]="d.code" [principal]="false" /></div>
-    } @else {
-      <p>{{ "D'autres patients attendent. Inscrivez-vous pour être prévenu quand votre groupe est recherché près de chez vous." | tr }}</p>
-      <a class="btn btn--agir" routerLink="/inscription">{{ 'Devenir donneur' | tr }}</a>
-    }
-
-    <section class="bloc lieu">
-      <h2>{{ d.nomEtablissement }}</h2>
-      <p>{{ d.adresseEtablissement }}@if (d.adresseEtablissement && d.villeEtablissement) {, }{{ d.villeEtablissement }}</p>
-      @if (d.telephoneEtablissement) { <p><a [href]="'tel:' + d.telephoneEtablissement">{{ d.telephoneEtablissement }}</a></p> }
-      <p class="bleu"><b>{{ 'Demande vérifiée' | tr }}</b>{{ ", publiée par l'établissement le" | tr }} {{ d.dateCreation | dateL: "d MMMM 'à' H'h'mm" }}</p>
+  <div class="colonne">
+    <section class="carte">
+      <p class="titre-carte">{{ ouverte ? manque(d.donneursManquants) : ('Merci à tous les donneurs' | tr) }}</p>
+      <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="40" [legende]="false" teinte="rouge" />
+      <p class="legende">
+        @if (d.pochesRecueillies) { <span>● {{ (d.pochesRecueillies > 1 ? '{n} dons faits' : '1 don fait') | tr: { n: d.pochesRecueillies } }}</span> }
+        @if (d.donneursAttendus) { <span class="rouge-fonce">● {{ (d.donneursAttendus > 1 ? '{n} donneurs en route' : '1 donneur en route') | tr: { n: d.donneursAttendus } }}</span> }
+        @if (d.donneursManquants) { <span>○ {{ (d.donneursManquants > 1 ? '{n} places libres' : '1 place libre') | tr: { n: d.donneursManquants } }}</span> }
+      </p>
     </section>
 
-    <section class="bloc">
+    @if (ouverte) {
+      <section>
+        <p class="gris-texte">{{ 'Peuvent donner pour ce patient' | tr }}</p>
+        <div class="groupes">
+          @for (g of d.groupesCompatibles; track g) { <span class="groupe-badge">{{ g }}</span> }
+          @if (d.groupesCompatibles.length === 1) { <span class="gris-texte petit">{{ 'Seul le groupe {g} convient.' | tr: { g: d.groupesCompatibles[0] } }}</span> }
+        </div>
+      </section>
+
+      <button type="button" class="btn btn--agir btn--geant" (click)="donner(d)">{{ 'Je peux donner' | tr }}</button>
+      <div class="partager">
+        <p class="titre-partage">{{ 'Je ne peux pas, je partage' | tr }}</p>
+        <bz-partage [demande]="d" [code]="d.code" [principal]="false" />
+        <p class="petit gris-texte">{{ "Un partage sur WhatsApp, c'est peut-être le donneur qui manque." | tr }}</p>
+      </div>
+    } @else {
+      <p>{{ "D'autres patients attendent. Inscrivez-vous pour être prévenu quand votre groupe est recherché près de chez vous." | tr }}</p>
+      <a class="btn btn--agir btn--geant" routerLink="/inscription">{{ 'Devenir donneur' | tr }}</a>
+    }
+
+    <section class="confiance">
+      <p class="titre-confiance"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>{{ "Demande vérifiée par l'hôpital" | tr }}</p>
+      @if (d.autorisationVerifiee) { <p>{{ "L'autorisation de cet établissement par le ministère de la Santé publique a été vérifiée par BloodZone." | tr }}</p> }
+      <p>{{ "Le nom du patient n'est jamais affiché. Le don est gratuit : personne ne doit vous demander d'argent." | tr }}</p>
+      <p class="petit gris-texte">{{ 'Publiée le {date}' | tr: { date: (d.dateCreation | dateL: "d MMMM 'à' H'h'mm") } }}</p>
+    </section>
+
+    <section>
       <h2>{{ 'Avant de venir' | tr }}</h2>
-      <ul class="conseils">
-        <li>{{ 'Vous avez entre 18 et 60 ans et vous vous sentez en forme' | tr }}</li>
-        <li>{{ "Votre dernier don date d'au moins 90 jours" | tr }}</li>
-        <li>{{ "Vous n'êtes ni enceinte ni en train d'allaiter" | tr }}</li>
-        <li>{{ "Mangez et buvez bien, apportez une pièce d'identité" | tr }}</li>
-      </ul>
-      <p><b>{{ 'Le don est gratuit.' | tr }}</b> {{ "Personne ne doit vous payer ni vous demander d'argent." | tr }}</p>
+      <p class="gris-texte">{{ "Mangez et buvez normalement. Apportez une pièce d'identité. Vous avez entre 18 et 60 ans, vous vous sentez bien, votre dernier don date d'au moins 90 jours, et vous n'êtes ni enceinte ni en train d'allaiter." | tr }}</p>
+    </section>
+
+    <section class="etablissement">
+      <bz-photo-etablissement [id]="d.etablissementId" [version]="d.photoEtablissement" [nom]="d.nomEtablissement" />
+      <div class="ligne-lieu">
+        <div>
+          <h2>{{ d.nomEtablissement }}</h2>
+          <p class="gris-texte">{{ d.adresseEtablissement }}@if (d.adresseEtablissement && d.villeEtablissement) {, }{{ d.villeEtablissement }}</p>
+        </div>
+        @if (d.telephoneEtablissement) {
+          <a class="rond" [href]="'tel:' + d.telephoneEtablissement" [attr.aria-label]="'Appeler l\'hôpital' | tr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
+        }
+        <a class="rond" [href]="itineraire(d)" target="_blank" rel="noopener" [attr.aria-label]="'Itinéraire' | tr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></a>
+      </div>
+      @if (d.repereEtablissement || d.horairesEtablissement) {
+        <dl class="infos">
+          @if (d.repereEtablissement) { <div><dt>{{ 'Repère' | tr }}</dt><dd>{{ d.repereEtablissement }}</dd></div> }
+          @if (d.horairesEtablissement) { <div><dt>{{ 'Accueil des donneurs' | tr }}</dt><dd>{{ d.horairesEtablissement }}</dd></div> }
+        </dl>
+      }
+      @if (d.photoEtablissement) { <p class="petit gris-texte legende-photo">{{ "Photo envoyée par l'hôpital. Vous saurez où vous présenter." | tr }}</p> }
     </section>
   </div>
 } @else {
@@ -48,10 +84,9 @@
     @else {
       <p class="sr" role="status">{{ 'Chargement de la demande…' | tr }}</p>
       <div aria-hidden="true" class="squelettes">
-        <span class="squelette" style="width: 70%; height: 32px"></span>
-        <span class="squelette" style="width: 100%; height: 46px; margin-top: 24px"></span>
-        <span class="squelette" style="width: 85%; height: 16px; margin-top: 24px"></span>
-        <span class="squelette" style="width: 100%; height: 48px; margin-top: 24px; border-radius: 8px"></span>
+        <span class="squelette" style="width: 100%; height: 200px; border-radius: 0 0 28px 28px"></span>
+        <span class="squelette" style="width: 100%; height: 120px; margin-top: 24px; border-radius: 18px"></span>
+        <span class="squelette" style="width: 100%; height: 54px; margin-top: 24px; border-radius: 14px"></span>
       </div>
     }
   </div>

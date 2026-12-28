@@ -1,12 +1,13 @@
 import { TrPipe } from '../../core/i18n/tr.pipe';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { IllustrationComponent } from '../../shared/components/illustration/illustration.component';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'bz-donner',
   standalone: true,
-  imports: [RouterLink, TrPipe],
+  imports: [RouterLink, TrPipe, IllustrationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="large">
@@ -16,7 +17,11 @@ import { AuthService } from '../../core/services/auth.service';
       </header>
       <div class="avec-cote">
         <div class="texte-long">
-          <img class="photo-large" src="assets/photos/collecte.webp" srcset="assets/photos/collecte-800.webp 800w, assets/photos/collecte.webp 1600w" sizes="(max-width: 900px) 100vw, 1100px" width="1600" height="930" [alt]="'Une médecin reçoit une jeune patiente dans son cabinet' | tr">
+          <ol class="parcours-don" [attr.aria-label]="'Ce que devient votre don' | tr">
+            <li class="rose"><bz-illustration nom="poche" /><b>{{ 'Vous donnez 450 mL' | tr }}</b></li>
+            <li class="bleu-clair"><bz-illustration nom="separation" /><b>{{ 'Le laboratoire sépare' | tr }}</b></li>
+            <li class="gris-clair"><bz-illustration nom="transfusion" /><b>{{ "Jusqu'à trois patients" | tr }}</b></li>
+          </ol>
           <h2>{{ 'Qui peut donner ?' | tr }}</h2>
           <p>{{ 'BloodZone applique les règles suivantes pour vous dire si vous pouvez prendre rendez-vous :' | tr }}</p>
           <ul>

@@ -3,8 +3,8 @@ export interface Article {
   slug: string;
   titre: string;
   categorie: string;
-  photo: string;
-  legende: string;
+  /** Dessin d'un objet réel du don, à la place d'une photo d'illustration. */
+  illustration: 'poche' | 'separation' | 'transfusion';
   resume: string;
   sections: { titre: string; paragraphes: string[] }[];
 }
@@ -14,8 +14,7 @@ export const ARTICLES: Article[] = [
     slug: 'le-jour-du-don',
     titre: 'Le jour du don : comment bien se préparer',
     categorie: 'Avant et après le don',
-    photo: 'assets/photos/prelevement.webp',
-    legende: 'Une main gantée pose l\'aiguille d\'un prélèvement',
+    illustration: 'poche',
     resume: 'Manger, boire, apporter sa pièce d\'identité et se reposer après : ce qu\'il faut savoir pour que tout se passe bien.',
     sections: [
       {
@@ -46,8 +45,7 @@ export const ARTICLES: Article[] = [
     slug: 'analyse-des-poches',
     titre: 'Ce que l\'analyse vérifie avant qu\'une poche serve',
     categorie: 'Comprendre',
-    photo: 'assets/photos/laboratoire.webp',
-    legende: 'Une biologiste manipule une pipette au laboratoire',
+    illustration: 'separation',
     resume: 'Pourquoi votre poche n\'est pas transfusée le jour même, et pourquoi BloodZone ne la compte dans le stock qu\'après l\'analyse.',
     sections: [
       {
@@ -76,8 +74,7 @@ export const ARTICLES: Article[] = [
     slug: 'idees-recues',
     titre: 'Donner son sang affaiblit-il ? Les idées reçues',
     categorie: 'Idées reçues',
-    photo: 'assets/photos/mains.webp',
-    legende: 'Quatre mains se tiennent par les poignets',
+    illustration: 'transfusion',
     resume: 'Les craintes qu\'on entend souvent autour du don de sang, et ce qu\'il faut en retenir.',
     sections: [
       {

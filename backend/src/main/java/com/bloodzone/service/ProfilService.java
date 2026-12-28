@@ -26,6 +26,7 @@ public class ProfilService {
     private final ProfilDonneurRepository profilDonneurRepository;
     private final ProfilEtablissementRepository profilEtablissementRepository;
     private final PhotoService photoService;
+    private final PhotoEtablissementService photoEtablissementService;
     private final Clock horloge;
 
     public ProfilResponse consulter(Utilisateur utilisateur) {
@@ -55,7 +56,13 @@ public class ProfilService {
                     .ville(p.getVille())
                     .adresse(p.getAdresse())
                     .telephone(p.getTelephone())
-                    .statutValidation(p.getStatutValidation().name()));
+                    .statutValidation(p.getStatutValidation().name())
+                    .repere(p.getRepere())
+                    .horaires(p.getHoraires())
+                    .etablissementId(p.getId())
+                    .autorisationVerifiee(p.aAutorisationVerifiee())
+                    .photoEtablissementMiseAJour(photoEtablissementService.photoDe(p).map(x -> x.getDateMiseAJour()).orElse(null))
+                    .photoEtablissementValidee(photoEtablissementService.photoDe(p).map(x -> x.estValidee()).orElse(false)));
         }
 
         return builder.build();
@@ -84,10 +91,18 @@ public class ProfilService {
             if (req.getVille() != null) profil.setVille(req.getVille());
             if (req.getAdresse() != null) profil.setAdresse(req.getAdresse());
             if (req.getTelephone() != null) profil.setTelephone(req.getTelephone());
+            if (req.getRepere() != null) profil.setRepere(limiter(req.getRepere(), "Le point de repère"));
+            if (req.getHoraires() != null) profil.setHoraires(limiter(req.getHoraires(), "Les horaires"));
             profilEtablissementRepository.save(profil);
         }
 
         return consulter(utilisateur);
+    }
+
+    private static String limiter(String texte, String champ) {
+        String t = texte.trim();
+        if (t.length() > 300) throw new RegleMetierException(champ + " ne doit pas dépasser 300 caractères");
+        return t.isEmpty() ? null : t;
     }
 
     private void changerGroupe(ProfilDonneur profil, String groupe) {

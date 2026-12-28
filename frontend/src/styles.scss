@@ -75,6 +75,15 @@ th.nombre, td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .btn--ok { background: var(--bleu); color: var(--blanc); box-shadow: 0 1px 2px rgb(20 33 61 / .1); }
 .btn--agir:hover { background: #A50D26; color: var(--blanc); }
 .btn--ok:hover { background: #12519B; color: var(--blanc); }
+.btn--marine { background: var(--marine); color: var(--blanc); box-shadow: 0 1px 2px rgb(20 33 61 / .1); }
+.btn--marine:hover { background: #22325A; color: var(--blanc); }
+
+/* Point qui bat : ce qui se passe en ce moment */
+.pouls { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rouge); animation: pouls 1.6s ease-out infinite; }
+@keyframes pouls { from { box-shadow: 0 0 0 0 rgb(200 16 46 / .45); } to { box-shadow: 0 0 0 12px rgb(200 16 46 / 0); } }
+/* Badge de confiance : établissement dont l'autorisation a été contrôlée */
+.verifie { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #0F4F9C; }
+.verifie svg { flex: none; }
 .btn--mini { min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .btn--large { width: 100%; min-height: 44px; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -147,6 +156,12 @@ th.nombre, td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
 .goutte { width: 15px; height: 15px; flex: none; display: inline-block; background: var(--rouge); border-radius: 0 50% 50% 50%; transform: rotate(45deg); }
 .marque { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+.etroit.large-etroit { max-width: 600px; }
+.etapes-inscription { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: var(--gris); }
+.etapes-inscription li { padding-top: 8px; border-top: 4px solid var(--fond-2); }
+.etapes-inscription li.faite { border-top-color: var(--rouge); }
+.etapes-inscription li[aria-current=step] { font-weight: 700; color: var(--marine); }
+.gris-texte { color: var(--gris); }
 .etroit { max-width: 440px; margin: 48px auto 0; padding: 32px; display: flex; flex-direction: column; gap: 20px; border-radius: 14px; background: var(--blanc); box-shadow: var(--ombre-forte); }
 
 @media (max-width: 820px) {
@@ -190,6 +205,8 @@ th.nombre, td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .carte-article { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--rayon); background: var(--blanc); box-shadow: var(--ombre); transition: box-shadow .15s; }
 .carte-article:hover { box-shadow: var(--ombre-forte); }
 .carte-article img { width: 100%; height: 180px; object-fit: cover; }
+.carte-article bz-illustration { border-radius: 0; background: var(--fond-rouge); }
+bz-illustration.dessin { margin-top: 24px; background: var(--fond-rouge); }
 .carte-article > div { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; }
 .carte-article h2, .carte-article h3 { font-size: 16px !important; line-height: 1.35; letter-spacing: -.01em; }
 .carte-article h2 a, .carte-article h3 a { text-decoration: none; }
@@ -214,6 +231,13 @@ th.nombre, td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .encart li { padding: 3px 0; }
 .encart--marine { background: var(--marine); color: var(--blanc); box-shadow: none; }
 .encart--marine p { color: #C9D0DD; }
+.parcours-don { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.parcours-don li { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 16px; font-size: 15px; }
+.parcours-don .rose { background: var(--fond-rouge); }
+.parcours-don .bleu-clair { background: var(--fond-bleu); }
+.parcours-don .gris-clair { background: var(--fond-2); }
+.parcours-don bz-illustration { height: 150px; }
+@media (max-width: 700px) { .parcours-don { grid-template-columns: minmax(0, 1fr); } }
 .photo-large { width: 100%; max-height: 420px; object-fit: cover; border-radius: 14px; margin-top: 24px; }
 .panneau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding: 36px 40px; border-radius: 14px; background: var(--marine); color: var(--blanc); }
 .panneau h2 { font-size: clamp(22px, 2.4vw, 28px) !important; }

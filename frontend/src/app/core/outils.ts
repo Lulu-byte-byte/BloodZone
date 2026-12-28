@@ -78,3 +78,21 @@ export function ilYA(date: string | Date, t: Traduire = sansTraduction, maintena
   const jours = Math.round(heures / 24);
   return jours === 1 ? t('hier') : t('il y a {n} jours', { n: jours });
 }
+
+/** « avant ce soir 20 h », « avant demain 14 h », « avant jeudi », « avant le 12 janvier ». */
+export function echeance(date: string | Date, t: Traduire = sansTraduction, langue: 'fr' | 'en' = 'fr', maintenant = new Date()): string {
+  const d = new Date(date);
+  const jour = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const ecart = Math.round((jour(d) - jour(maintenant)) / 86_400_000);
+  const h = d.getHours();
+  const heure = langue === 'en'
+    ? new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined }).format(d)
+    : `${h} h${d.getMinutes() ? String(d.getMinutes()).padStart(2, '0') : ''}`;
+  const locale = langue === 'en' ? 'en-US' : 'fr-FR';
+  if (ecart <= 0) return h >= 17 ? t('avant ce soir {h}', { h: heure }) : t("avant {h} aujourd'hui", { h: heure });
+  if (ecart === 1) return t('avant demain {h}', { h: heure });
+  const nomJour = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(d);
+  const dateLongue = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(d);
+  if (ecart < 7) return t('avant {jour}', { jour: nomJour });
+  return t('avant le {date}', { date: dateLongue });
+}

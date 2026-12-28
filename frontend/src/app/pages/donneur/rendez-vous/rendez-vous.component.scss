@@ -9,3 +9,29 @@ legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
 .jours b { font-size: 21px; }
 .jours span { font-size: 14px; font-weight: 500; }
 @media (max-width: 480px) { .billet { grid-template-columns: 1fr; } .quand { max-width: none; } .jours { gap: 5px; } }
+
+/* Après la réservation */
+.merci { max-width: 560px; margin: 0 auto; border-radius: 28px; overflow: hidden; background: var(--blanc); box-shadow: var(--ombre); }
+.merci-haut { padding: 40px 24px 30px; text-align: center; background: var(--fond-rouge); border-radius: 0 0 32px 32px; }
+.merci-haut h1 { margin: 18px 0 8px; font-size: 34px; letter-spacing: -.03em; font-weight: 800; }
+.merci-haut p { font-size: 17px; line-height: 1.5; color: var(--gris); }
+.niveau { animation: remplir 1.6s ease-out both; }
+@keyframes remplir { from { transform: translateY(110px); } to { transform: translateY(0); } }
+.merci-corps { display: flex; flex-direction: column; gap: 18px; padding: 24px 20px; }
+.carte-rdv { padding: 18px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(20 33 61 / .1); }
+.date-rdv { margin: 6px 0 2px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.date-rdv::first-letter { text-transform: uppercase; }
+.gris-texte { color: var(--gris); }
+.actions-rdv { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.actions-rdv .btn { flex: 1 1 140px; min-height: 46px; border-radius: 12px; }
+.encore { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 18px; background: var(--marine); color: var(--blanc); }
+.encore p { color: #D5DBE7; }
+.encore .titre-encore { font-weight: 700; font-size: 17px; color: var(--blanc); }
+.encore :is(.btn) { background: var(--blanc); color: var(--marine); }
+.suite { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.suite li { display: flex; gap: 12px; font-size: 15px; line-height: 1.5; }
+.n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-weight: 700; font-size: 14px; }
+.n1 { background: var(--rouge); color: var(--blanc); }
+.n2 { background: #F4B6C0; color: #A50D25; }
+.n3 { background: var(--fond-bleu); color: #0F4F9C; }
+.centre { text-align: center; }

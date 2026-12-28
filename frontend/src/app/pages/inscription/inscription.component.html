@@ -1,10 +1,22 @@
-<div class="etroit">
+<div class="etroit" [class.large-etroit]="etablissement()">
+  @if (etablissement()) {
+    <ol class="etapes-inscription" [attr.aria-label]="'Étapes' | tr">
+      <li class="faite" [attr.aria-current]="etape() === 1 ? 'step' : null">{{ '1. Établissement et responsable' | tr }}</li>
+      <li [class.faite]="etape() === 2" [attr.aria-current]="etape() === 2 ? 'step' : null">{{ '2. Autorisation' | tr }}</li>
+    </ol>
+  }
+  @if (etape() === 2) {
+    <h1>{{ 'Prouvez que votre établissement est autorisé' | tr }}</h1>
+    <p class="gris-texte">{{ "Les familles font confiance à chaque demande publiée ici. Pour cela, aucun compte n'est ouvert sans l'acte officiel qui autorise votre établissement à exercer." | tr }}</p>
+    <bz-formulaire-autorisation libelle="Envoyer mon dossier" [retour]="true" [envoi]="envoi()" [erreur]="erreur()"
+      (valide)="envoyerEtablissement($event)" (precedent)="etape.set(1)" />
+  } @else {
   <h1>{{ 'Créer un compte' | tr }}</h1>
   <div class="choix" role="group" [attr.aria-label]="'Type de compte' | tr">
     <button type="button" [attr.aria-pressed]="!etablissement()" (click)="choisir(false)">{{ 'Je veux donner' | tr }}</button>
     <button type="button" [attr.aria-pressed]="etablissement()" (click)="choisir(true)">{{ 'Je représente un hôpital' | tr }}</button>
   </div>
-  @if (etablissement()) { <p class="message">{{ "Un coordinateur vérifie chaque établissement avant d'ouvrir son accès." | tr }}</p> }
+  @if (etablissement()) { <p class="message">{{ "Un coordinateur vérifie chaque établissement, et l'acte qui l'autorise à exercer, avant d'ouvrir son accès." | tr }}</p> }
 
   @if (!etablissement()) {
     <bz-bouton-google />
@@ -23,7 +35,8 @@
     <div class="champ"><label for="email">{{ 'Email' | tr }}</label><input id="email" type="email" formControlName="email" autocomplete="email" bzChamp>@if (aRevoir('email')) { <span class="erreur-champ">{{ 'Vérifiez cette adresse email, par exemple nom@gmail.com.' | tr }}</span> }</div>
     <div class="champ"><label for="mdp">{{ 'Mot de passe' | tr }}</label><input id="mdp" type="password" formControlName="motDePasse" autocomplete="new-password" aria-describedby="aide-mdp" bzChamp><span id="aide-mdp" class="aide">{{ '8 caractères au minimum' | tr }}</span>@if (aRevoir('motDePasse')) { <span class="erreur-champ">{{ 'Encore' | tr }} {{ 8 - formulaire.controls.motDePasse.value.length }} {{ 'caractère(s) au minimum.' | tr }}</span> }</div>
     @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
-    <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ envoi() ? ('Création…' | tr) : ('Créer mon compte' | tr) }}</button>
+    <button class="btn btn--agir btn--large" [disabled]="envoi()">{{ envoi() ? ('Création…' | tr) : etablissement() ? ('Continuer' | tr) : ('Créer mon compte' | tr) }}</button>
   </form>
   <p>{{ 'Déjà inscrit ?' | tr }} <a routerLink="/connexion">{{ 'Connectez-vous' | tr }}</a></p>
+  }
 </div>

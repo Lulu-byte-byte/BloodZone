@@ -133,28 +133,6 @@ public class CoordinateurService {
     }
 
     @Transactional
-    public void validerEtablissement(Utilisateur auteur, Long utilisateurId) {
-        ProfilEtablissement profil = etablissementDe(utilisateurId);
-        profil.setStatutValidation(StatutValidation.VALIDE);
-        profilEtablissementRepository.save(profil);
-        journal.noter(ActionSecurite.ETABLISSEMENT_VALIDE, auteur.getEmail(), profil.getNomEtablissement());
-        notificationService.creer(profil.getUtilisateur(),
-                "Bienvenue ! Votre établissement est validé. Commencez par saisir votre stock de sang.",
-                TypeNotification.INFO, "/etablissement/stock");
-    }
-
-    @Transactional
-    public void rejeterEtablissement(Utilisateur auteur, Long utilisateurId) {
-        ProfilEtablissement profil = etablissementDe(utilisateurId);
-        if (profil.getStatutValidation() == StatutValidation.VALIDE) {
-            throw new RegleMetierException("Cet établissement est déjà validé. Suspendez son compte si nécessaire.");
-        }
-        profil.setStatutValidation(StatutValidation.REJETE);
-        profilEtablissementRepository.save(profil);
-        journal.noter(ActionSecurite.ETABLISSEMENT_REFUSE, auteur.getEmail(), profil.getNomEtablissement());
-    }
-
-    @Transactional
     public void desactiverUtilisateur(Utilisateur auteur, Long utilisateurId) {
         changerSuspension(auteur, utilisateurId, true);
     }

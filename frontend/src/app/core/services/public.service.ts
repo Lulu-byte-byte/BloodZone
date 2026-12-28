@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ActivitePublique, DemandePublique, StatistiquesPubliques } from '../models/modeles';
+import { ActivitePublique, DemandePublique, EtablissementPublic, StatistiquesPubliques } from '../models/modeles';
 
 @Injectable({ providedIn: 'root' })
 export class PublicService {
@@ -23,6 +23,15 @@ export class PublicService {
 
   activite(): Observable<ActivitePublique[]> {
     return this.http.get<ActivitePublique[]>(`${this.base}/activite`);
+  }
+
+  etablissements(): Observable<EtablissementPublic[]> {
+    return this.http.get<EtablissementPublic[]>(`${this.base}/etablissements`);
+  }
+
+  /** Adresse de la photo approuvée ; le paramètre v change avec la photo, le navigateur peut la garder en cache. */
+  photoEtablissement(id: number, version: string): string {
+    return `${this.base}/etablissements/${id}/photo?v=${encodeURIComponent(version)}`;
   }
 
   statistiques(): Observable<StatistiquesPubliques> {

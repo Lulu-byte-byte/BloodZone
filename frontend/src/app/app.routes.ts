@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
+import { etablissementValideGuard } from './core/guards/etablissement-valide.guard';
 
 export const routes: Routes = [
   { path: 'connexion-google-succes', loadComponent: () => import('./pages/connexion-google-succes/connexion-google-succes.component').then((m) => m.ConnexionGoogleSuccesComponent) },
@@ -46,11 +47,15 @@ export const routes: Routes = [
         path: 'etablissement',
         canActivate: [roleGuard('ETABLISSEMENT')],
         children: [
+          { path: 'dossier', title: 'Mon dossier | BloodZone', loadComponent: () => import('./pages/etablissement/dossier/dossier.component').then((m) => m.DossierComponent) },
+          { path: 'fiche', title: 'Mon établissement | BloodZone', loadComponent: () => import('./pages/etablissement/fiche/fiche.component').then((m) => m.FicheComponent) },
+          { path: '', canActivateChild: [etablissementValideGuard], children: [
           { path: 'tableau-de-bord', loadComponent: () => import('./pages/etablissement/tableau-de-bord/tableau-de-bord.component').then((m) => m.EtablissementDashboardComponent) },
           { path: 'demandes', loadComponent: () => import('./pages/etablissement/demandes/demandes.component').then((m) => m.DemandesComponent) },
           { path: 'rendez-vous', loadComponent: () => import('./pages/etablissement/rendez-vous/rendez-vous.component').then((m) => m.RendezVousComponent) },
           { path: 'dons', loadComponent: () => import('./pages/etablissement/dons/dons.component').then((m) => m.DonsComponent) },
           { path: 'stock', loadComponent: () => import('./pages/etablissement/stock/stock.component').then((m) => m.StockComponent) }
+          ] }
         ]
       },
       {
@@ -58,6 +63,8 @@ export const routes: Routes = [
         canActivate: [roleGuard('COORDINATEUR')],
         children: [
           { path: 'tableau-de-bord', loadComponent: () => import('./pages/coordinateur/tableau-de-bord/tableau-de-bord.component').then((m) => m.CoordinateurDashboardComponent) },
+          { path: 'verifications', title: 'Vérifications | BloodZone', loadComponent: () => import('./pages/coordinateur/verifications/verifications.component').then((m) => m.VerificationsComponent) },
+          { path: 'verifications/:id', title: 'Vérifier un dossier | BloodZone', loadComponent: () => import('./pages/coordinateur/verifications/verifier-dossier.component').then((m) => m.VerifierDossierComponent) },
           { path: 'utilisateurs', loadComponent: () => import('./pages/coordinateur/utilisateurs/utilisateurs.component').then((m) => m.UtilisateursComponent) },
           { path: 'demandes', loadComponent: () => import('./pages/coordinateur/demandes/demandes.component').then((m) => m.DemandesComponent) },
           { path: 'messages', loadComponent: () => import('./pages/coordinateur/messages/messages.component').then((m) => m.MessagesComponent) },

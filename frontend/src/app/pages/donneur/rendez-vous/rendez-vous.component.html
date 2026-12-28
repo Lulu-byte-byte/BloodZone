@@ -2,7 +2,61 @@
   @if (succes()) { <p class="message message--ok" role="status">{{ succes() | tr }}</p> }
   @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
 
-  @if (aVenir(); as r) {
+  @if (merci(); as m) {
+    <section class="merci">
+      <div class="merci-haut">
+        <svg viewBox="0 0 120 150" width="110" height="138" role="img" [attr.aria-label]="'Une goutte qui se remplit, avec une coche' | tr">
+          <defs><clipPath id="goutte-merci"><path d="M60 4S10 66 10 100a50 50 0 0 0 100 0C110 66 60 4 60 4z"/></clipPath></defs>
+          <path d="M60 4S10 66 10 100a50 50 0 0 0 100 0C110 66 60 4 60 4z" fill="#FFFFFF"/>
+          <g clip-path="url(#goutte-merci)"><rect class="niveau" x="0" y="40" width="120" height="110" fill="#C8102E"/></g>
+          <path d="M60 4S10 66 10 100a50 50 0 0 0 100 0C110 66 60 4 60 4z" fill="none" stroke="#C8102E" stroke-width="3"/>
+          <path d="M40 102l14 14 28-30" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>{{ prenom() ? ('Merci, {p}.' | tr: { p: prenom() }) : ('Merci.' | tr) }}</h1>
+        @if (m.demande; as d) {
+          <p>
+            @if (d.donneursManquants > 1) { {{ 'Grâce à vous, il ne manque plus que {n} donneurs pour ce patient.' | tr: { n: d.donneursManquants } }} }
+            @else if (d.donneursManquants === 1) { {{ "Grâce à vous, il ne manque plus qu'un donneur pour ce patient." | tr }} }
+            @else { {{ 'Grâce à vous, plus personne ne manque pour ce patient.' | tr }} }
+          </p>
+        } @else if (!m.rdv.demandeUrgenteId) {
+          <p>{{ 'Votre don ira à la réserve : il sera là pour le prochain patient.' | tr }}</p>
+        }
+      </div>
+
+      <div class="merci-corps">
+        <div class="carte-rdv">
+          <p class="petit gris-texte">{{ 'Votre rendez-vous' | tr }}</p>
+          <p class="date-rdv">{{ m.rdv.dateRendezVous | dateL: 'EEEE d MMMM' }} · {{ heure(m.rdv.creneauHoraire) }}</p>
+          <p class="gris-texte">{{ m.rdv.nomEtablissement }}@if (m.rdv.adresseEtablissement) {, {{ m.rdv.adresseEtablissement }}}@if (m.rdv.villeEtablissement) {, {{ m.rdv.villeEtablissement }}}</p>
+          <div class="actions-rdv">
+            <a class="btn btn--marine" [href]="agenda(m.rdv)" download="don-de-sang.ics">{{ 'Ajouter à mon agenda' | tr }}</a>
+            <a class="btn" [href]="itineraire(m.rdv)" target="_blank" rel="noopener">{{ 'Itinéraire' | tr }}</a>
+          </div>
+        </div>
+
+        @if (m.demande; as d) {
+          @if (d.ouverte && d.donneursManquants) {
+            <div class="encore">
+              <p class="titre-encore">{{ (d.donneursManquants > 1 ? 'Il reste {n} places à prendre' : 'Il reste une place à prendre') | tr: { n: d.donneursManquants } }}</p>
+              <p>{{ "Vous connaissez quelqu'un qui peut donner ({g}) ? Un message suffit." | tr: { g: d.groupesCompatibles.join(', ') } }}</p>
+              <bz-partage [demande]="d" [code]="d.code" />
+            </div>
+          }
+        }
+
+        <div>
+          <h2>{{ 'Ce qui va se passer' | tr }}</h2>
+          <ol class="suite">
+            <li><span class="n n1">1</span><span><b>{{ 'La veille, {jour}' | tr: { jour: veille(m.rdv) } }}</b>, {{ "un rappel vous arrive. Mangez, buvez de l'eau, dormez bien." | tr }}</span></li>
+            <li><span class="n n2">2</span><span><b>{{ m.rdv.dateRendezVous | dateL: 'EEEE d MMMM' }}</b>, {{ "une heure sur place avec votre pièce d'identité. Dix minutes de prélèvement." | tr }}</span></li>
+            <li><span class="n n3">3</span><span><b>{{ 'Quelques jours après' | tr }}</b>, {{ 'vous êtes prévenu quand votre poche est analysée et prête pour un patient.' | tr }}</span></li>
+          </ol>
+        </div>
+        <p class="petit centre">{{ 'Un empêchement ?' | tr }} <button type="button" class="lien" (click)="aAnnuler.set(m.rdv)">{{ 'Annuler pour libérer la place' | tr }}</button></p>
+      </div>
+    </section>
+  } @else if (aVenir(); as r) {
     <section class="bloc">
       <h1>{{ 'Votre rendez-vous' | tr }}</h1>
       <div class="billet">

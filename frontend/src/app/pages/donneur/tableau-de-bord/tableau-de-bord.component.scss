@@ -11,3 +11,26 @@
 .carnet { display: flex; flex-direction: column; gap: 8px; }
 .carnet > div { display: flex; justify-content: space-between; gap: 18px; padding: 12px 16px; border-radius: 14px; background: var(--fond); }
 .carnet dd { text-align: right; }
+
+.salut h1 { font-size: clamp(28px, 3.4vw, 36px); letter-spacing: -.03em; font-weight: 800; }
+.salut p::first-letter { text-transform: uppercase; }
+.gris-texte { color: var(--gris); }
+.trace { position: relative; overflow: hidden; padding: 30px 32px 92px; border-radius: 22px; background: var(--marine); color: var(--blanc); }
+.trace bz-ecg { position: absolute; inset: auto 0 10px 0; opacity: .6; }
+.surtitre-trace { position: relative; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #F4B6C0; }
+.phrase-trace { position: relative; margin-top: 8px; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.03em; font-weight: 800; }
+.phrase-trace span { color: #FF8A9C; }
+.texte-trace { position: relative; margin-top: 10px; max-width: 60ch; color: #D5DBE7; }
+.reponse.attente-bloc { justify-content: flex-start; gap: 24px; background: var(--blanc); color: var(--marine); box-shadow: var(--ombre); }
+.attente-bloc .attente p { color: var(--gris); }
+.anneau { flex: none; }
+.anneau text { font-family: inherit; }
+.voyage ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.voyage li { position: relative; display: flex; flex-direction: column; gap: 2px; padding-top: 22px; font-size: 14px; }
+.voyage li::before { content: ''; position: absolute; top: 6px; left: 14px; right: -12px; height: 2px; background: var(--fond-2); }
+.voyage li:last-child::before { display: none; }
+.voyage li.fait::before { background: var(--rouge); }
+.voyage .point { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--blanc); box-shadow: inset 0 0 0 2px #C9D0DC; }
+.voyage li.fait .point { background: var(--rouge); box-shadow: none; }
+.voyage li span:not(.point) { color: var(--gris); }
+@media (max-width: 700px) { .voyage ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

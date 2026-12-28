@@ -7,11 +7,13 @@ import { VILLES } from '../../core/models/modeles';
 import { messageErreur, normaliserTelephone, telephoneCamerounais } from '../../core/outils';
 import { ChampValideDirective } from '../../shared/directives/champ-valide.directive';
 import { AuthService } from '../../core/services/auth.service';
+import { DossierAutorisationRequest } from '../../core/models/modeles';
+import { FormulaireAutorisationComponent } from '../../shared/components/formulaire-autorisation/formulaire-autorisation.component';
 
 @Component({
   selector: 'bz-inscription',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, ChampValideDirective, TrPipe, BoutonGoogleComponent],
+  imports: [ReactiveFormsModule, RouterLink, ChampValideDirective, TrPipe, BoutonGoogleComponent, FormulaireAutorisationComponent],
   templateUrl: './inscription.component.html'
 })
 export class InscriptionComponent {
@@ -20,6 +22,8 @@ export class InscriptionComponent {
   villes = VILLES;
   etablissement = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('type') === 'etablissement');
   envoi = signal(false);
+  /** Établissement : 1 = établissement et responsable, 2 = acte d'autorisation. */
+  etape = signal<1 | 2>(1);
   erreur = signal<string | null>(null);
 
   formulaire = inject(FormBuilder).nonNullable.group({
@@ -35,6 +39,7 @@ export class InscriptionComponent {
 
   choisir(etablissement: boolean) {
     this.etablissement.set(etablissement);
+    this.etape.set(1);
     this.erreur.set(null);
   }
 
@@ -61,10 +66,26 @@ export class InscriptionComponent {
     this.formulaire.markAllAsTouched();
     this.erreur.set(this.premierProbleme());
     if (this.erreur()) return;
+    // Un établissement passe d'abord par l'acte d'autorisation
+    if (this.etablissement()) {
+      this.etape.set(2);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    this.envoyer();
+  }
+
+  envoyerEtablissement(dossier: { donnees: DossierAutorisationRequest; piece: File }) {
+    this.envoyer(dossier);
+  }
+
+  private envoyer(dossier?: { donnees: DossierAutorisationRequest; piece: File }) {
+    this.erreur.set(null);
     this.envoi.set(true);
     const v = this.formulaire.getRawValue();
-    this.auth.inscrire({ ...v, telephone: normaliserTelephone(v.telephone) ?? v.telephone, role: this.etablissement() ? 'ETABLISSEMENT' : 'DONNEUR' }).subscribe({
-      next: () => this.router.navigate(['/verification-code'], { queryParams: { email: v.email.trim() } }),
+    this.auth.inscrire({ ...v, telephone: normaliserTelephone(v.telephone) ?? v.telephone, role: this.etablissement() ? 'ETABLISSEMENT' : 'DONNEUR',
+      ...(dossier ? { autorisation: dossier.donnees } : {}) }, dossier?.piece).subscribe({
+      next: () => this.router.navigate(['/verification-code'], { queryParams: { email: v.email.trim(), ...(dossier ? { dossier: 1 } : {}) } }),
       error: (e) => {
         this.envoi.set(false);
         this.erreur.set(messageErreur(e));

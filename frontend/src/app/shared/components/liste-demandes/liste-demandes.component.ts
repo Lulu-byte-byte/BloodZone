@@ -1,70 +1,68 @@
 import { LangueService } from '../../../core/i18n/langue.service';
-import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
+import { TrPipe } from '../../../core/i18n/tr.pipe';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DemandePublique } from '../../../core/models/modeles';
+import { echeance } from '../../../core/outils';
+import { GouttesComponent } from '../gouttes/gouttes.component';
+import { PhotoEtablissementComponent } from '../photo-etablissement/photo-etablissement.component';
 
-const URGENCES: Record<string, string> = { ELEVEE: 'Urgent', MOYENNE: 'Sous quelques jours', FAIBLE: 'Sans urgence' };
-
-/** Cartes des demandes ouvertes, telles que les renvoie /api/public/demandes. */
+/** Une carte par patient qui attend : la vraie photo de l'hôpital, le groupe, et combien de donneurs manquent. */
 @Component({
   selector: 'bz-liste-demandes',
   standalone: true,
-  imports: [RouterLink, TrPipe, DateLPipe],
+  imports: [RouterLink, TrPipe, GouttesComponent, PhotoEtablissementComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (demandes().length) {
-      <ul class="lignes">
+      <ul class="cartes-demandes">
         @for (d of demandes(); track d.id) {
           <li>
-            <span class="groupe" [attr.aria-label]="('Groupe ' | tr) + d.groupeSanguinRecherche">{{ d.groupeSanguinRecherche }}</span>
-            <span class="qui"><b>{{ d.nomEtablissement }}</b><span>{{ d.villeEtablissement ? d.villeEtablissement + ' · ' : '' }}{{ 'avant le' | tr }} {{ d.dateLimite | dateL: 'd MMMM' }}</span></span>
-            <span class="avancee">
-              <span class="segments" aria-hidden="true">@for (s of segments(d); track $index) { <span [class]="s"></span> }</span>
-              <span class="detail"><b class="rouge">{{ manque(d.donneursManquants) }}</b> · {{ d.pochesRecueillies + d.donneursAttendus }} {{ 'sur' | tr }} {{ d.quantiteNecessaire }}</span>
-            </span>
-            <span class="etiquette" [class.forte]="d.niveauUrgence === 'ELEVEE'">{{ urgence(d.niveauUrgence) }}</span>
-            <a class="btn btn--mini" [routerLink]="['/d', d.code]">{{ 'Je peux aider' | tr }}</a>
+            <article>
+              <div class="haut">
+                <bz-photo-etablissement [id]="d.etablissementId" [version]="d.photoEtablissement" [nom]="d.nomEtablissement" />
+                <span class="groupe" [attr.aria-label]="('Groupe ' | tr) + d.groupeSanguinRecherche">{{ d.groupeSanguinRecherche }}</span>
+                @if (d.niveauUrgence === 'ELEVEE') { <span class="urgent"><span class="pouls" aria-hidden="true"></span>{{ 'Urgent' | tr }}</span> }
+              </div>
+              <div class="corps">
+                <div>
+                  <h3>{{ d.nomEtablissement }}</h3>
+                  <p class="ou">{{ d.villeEtablissement ? d.villeEtablissement + ' · ' : '' }}{{ quand(d.dateLimite) }}</p>
+                </div>
+                <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursAttendus" [taille]="22" [legende]="false" teinte="rouge" />
+                <p class="manque">{{ manque(d.donneursManquants) }}</p>
+                <a class="btn btn--marine" [routerLink]="['/d', d.code]">{{ 'Je peux aider' | tr }}</a>
+              </div>
+            </article>
           </li>
         }
       </ul>
     } @else if (charge()) {
       <p class="vide">{{ 'Aucune demande ouverte en ce moment. Inscrivez-vous comme donneur pour être prévenu de la prochaine.' | tr }}</p>
     } @else {
-      <ul class="lignes" aria-busy="true">
+      <ul class="cartes-demandes" aria-busy="true">
         <li class="sr" role="status">{{ 'Chargement des demandes…' | tr }}</li>
         @for (i of [1, 2, 3]; track i) {
-          <li aria-hidden="true">
-            <span class="squelette" style="width: 40px; height: 40px; border-radius: 8px"></span>
-            <span class="qui"><span class="squelette" style="width: 60%; height: 14px"></span><span class="squelette" style="width: 40%; height: 12px; margin-top: 8px"></span></span>
-            <span class="avancee"><span class="squelette" style="width: 100%; height: 6px"></span><span class="squelette" style="width: 50%; height: 12px; margin-top: 10px"></span></span>
-            <span class="squelette" style="width: 90px; height: 22px"></span>
-            <span class="squelette" style="width: 110px; height: 36px; border-radius: 8px"></span>
-          </li>
+          <li aria-hidden="true"><article>
+            <span class="squelette" style="display: block; aspect-ratio: 16 / 9; border-radius: 0"></span>
+            <div class="corps"><span class="squelette" style="width: 60%; height: 16px"></span><span class="squelette" style="width: 40%; height: 12px"></span><span class="squelette" style="width: 100%; height: 46px; border-radius: 10px"></span></div>
+          </article></li>
         }
       </ul>
     }
   `,
   styles: `
-    .lignes { border-radius: 12px; background: var(--blanc); box-shadow: var(--ombre); overflow: hidden; }
-    li { display: grid; grid-template-columns: 40px minmax(0, 1.3fr) minmax(0, 1fr) 150px auto; gap: 16px; align-items: center; padding: 14px 18px; }
-    li:nth-child(even) { background: var(--fond); }
-    .groupe { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--fond-rouge); color: var(--rouge); font-size: 14px; }
-    .qui { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-    .qui b { font-weight: 600; }
-    .qui span { font-size: 13px; color: var(--gris); }
-    .segments { display: flex; gap: 3px; }
-    .segments span { flex: 1; height: 6px; border-radius: 3px; background: #E8EBF1; }
-    .segments .fait { background: var(--bleu); }
-    .segments .attendu { background: rgb(23 102 194 / .45); }
-    .detail { display: block; margin-top: 6px; font-size: 13px; color: var(--gris); }
-    .etiquette { justify-self: start; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--fond-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .etiquette.forte { background: var(--fond-rouge); color: var(--rouge); }
-    @media (max-width: 760px) {
-      li { grid-template-columns: 40px minmax(0, 1fr); gap: 10px 12px; }
-      .avancee, .etiquette, .btn { grid-column: 2; }
-      .btn { justify-self: start; }
-    }
+    .cartes-demandes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    article { display: flex; flex-direction: column; height: 100%; border-radius: 18px; background: var(--blanc); overflow: hidden; box-shadow: 0 0 0 1px rgb(20 33 61 / .08), 0 10px 30px -20px rgb(20 33 61 / .4); }
+    .haut { position: relative; }
+    .groupe { position: absolute; left: 14px; bottom: -26px; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; background: var(--rouge); color: var(--blanc); font-weight: 800; font-size: 20px; box-shadow: 0 0 0 4px var(--blanc); }
+    .urgent { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: var(--blanc); color: var(--rouge); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .corps { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 36px 22px 22px; }
+    h3 { font-size: 16px; font-weight: 700; }
+    .ou { margin-top: 2px; font-size: 14px; color: var(--gris); }
+    .manque { font-weight: 600; color: var(--rouge); }
+    .btn { margin-top: auto; min-height: 46px; justify-content: center; }
+    .vide { padding: 28px; border-radius: 18px; background: var(--fond); color: var(--gris); }
   `
 })
 export class ListeDemandesComponent {
@@ -73,16 +71,12 @@ export class ListeDemandesComponent {
   /** Vrai une fois la réponse reçue, même vide. */
   charge = input(false);
 
-  segments(d: DemandePublique): string[] {
-    return Array.from({ length: d.quantiteNecessaire }, (_, i) =>
-      i < d.pochesRecueillies ? 'fait' : i < d.pochesRecueillies + d.donneursAttendus ? 'attendu' : '');
-  }
-
-  urgence(niveau: string) {
-    return this.l.t(URGENCES[niveau] ?? niveau);
+  quand(date: string) {
+    return echeance(date, (x, p) => this.l.t(x, p), this.l.langue());
   }
 
   manque(n: number) {
-    return this.l.t(n > 1 ? '{n} donneurs manquent' : '{n} donneur manque', { n });
+    if (!n) return this.l.t('plus personne ne manque');
+    return n > 1 ? this.l.t('Il manque {n} donneurs', { n }) : this.l.t('Il manque 1 donneur');
   }
 }

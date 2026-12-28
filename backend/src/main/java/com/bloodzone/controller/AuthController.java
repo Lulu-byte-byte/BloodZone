@@ -1,5 +1,9 @@
 package com.bloodzone.controller;
 
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+
 import jakarta.servlet.http.HttpServletRequest;
 import com.bloodzone.dto.auth.*;
 import com.bloodzone.service.AuthService;
@@ -17,9 +21,16 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @PostMapping("/inscription")
+    @PostMapping(value = "/inscription", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<MessageResponse> inscription(@Valid @RequestBody InscriptionRequest req) {
         return ResponseEntity.ok(authService.inscrire(req));
+    }
+
+    /** Inscription d'un établissement, avec la copie de son acte d'autorisation. */
+    @PostMapping(value = "/inscription", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<MessageResponse> inscriptionAvecPiece(@Valid @RequestPart("donnees") InscriptionRequest req,
+                                                                @RequestPart("piece") MultipartFile piece) throws IOException {
+        return ResponseEntity.ok(authService.inscrire(req, piece.getBytes()));
     }
 
     @PostMapping("/verification-code")

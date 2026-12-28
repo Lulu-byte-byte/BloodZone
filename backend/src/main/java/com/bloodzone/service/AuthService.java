@@ -38,15 +38,21 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final JwtService jwtService;
-    private final NotificationService notificationService;
     private final LimiteurConnexions limiteur;
     private final JournalService journal;
+    private final AutorisationService autorisationService;
     private final Clock horloge;
 
     private volatile String empreinteFactice;
 
     @Transactional
     public MessageResponse inscrire(InscriptionRequest req) {
+        return inscrire(req, null);
+    }
+
+    /** Un établissement ne peut pas s'inscrire sans la copie de l'acte qui l'autorise à exercer. */
+    @Transactional
+    public MessageResponse inscrire(InscriptionRequest req, byte[] pieceAutorisation) {
         String email = req.getEmail().trim().toLowerCase(Locale.ROOT);
         if (utilisateurRepository.existsByEmailIgnoreCase(email)) {
             throw new RegleMetierException("Un compte existe déjà avec cet email");
@@ -56,6 +62,9 @@ public class AuthService {
         }
         if (req.getRole() == Role.ETABLISSEMENT && (vide(req.getNomEtablissement()) || vide(req.getVille()) || vide(req.getTelephone()))) {
             throw new RegleMetierException("Le nom, la ville et le téléphone de l'établissement sont obligatoires");
+        }
+        if (req.getRole() == Role.ETABLISSEMENT && (pieceAutorisation == null || pieceAutorisation.length == 0)) {
+            throw new RegleMetierException("Joignez la copie de l'acte qui autorise votre établissement à exercer");
         }
 
         Utilisateur utilisateur = utilisateurRepository.save(Utilisateur.builder()
@@ -71,7 +80,7 @@ public class AuthService {
         if (req.getRole() == Role.DONNEUR) {
             profilDonneurRepository.save(ProfilDonneur.builder().utilisateur(utilisateur).ville(req.getVille()).build());
         } else {
-            profilEtablissementRepository.save(ProfilEtablissement.builder()
+            ProfilEtablissement profil = profilEtablissementRepository.save(ProfilEtablissement.builder()
                     .utilisateur(utilisateur)
                     .nomEtablissement(req.getNomEtablissement().trim())
                     .typeEtablissement("BANQUE_DE_SANG".equals(req.getTypeEtablissement())
@@ -81,9 +90,8 @@ public class AuthService {
                     .telephone(req.getTelephone())
                     .statutValidation(StatutValidation.EN_ATTENTE)
                     .build());
-            utilisateurRepository.findByRole(Role.COORDINATEUR).forEach(c -> notificationService.creer(c,
-                    req.getNomEtablissement().trim() + " (" + req.getVille().trim() + ") demande à rejoindre le réseau.",
-                    TypeNotification.INFO, "/coordinateur/utilisateurs"));
+            // Prévient aussi les coordinateurs ; le dossier n'apparaît chez eux qu'une fois l'email vérifié
+            autorisationService.deposer(profil, req.getAutorisation(), pieceAutorisation);
         }
         envoyerCode(utilisateur, ObjetCode.ACTIVATION);
         return new MessageResponse("Compte créé. Un code d'activation a été envoyé par email.");
@@ -251,9 +259,6 @@ public class AuthService {
         if (utilisateur.getRole() == Role.ETABLISSEMENT) {
             StatutValidation statut = profilEtablissementRepository.findByUtilisateur(utilisateur)
                     .map(ProfilEtablissement::getStatutValidation).orElse(StatutValidation.EN_ATTENTE);
-            if (statut == StatutValidation.EN_ATTENTE) {
-                return Optional.of("Votre établissement est en attente de validation par un coordinateur");
-            }
             if (statut == StatutValidation.REJETE) {
                 return Optional.of("Votre établissement n'a pas été accepté dans le réseau. Contactez le coordinateur.");
             }

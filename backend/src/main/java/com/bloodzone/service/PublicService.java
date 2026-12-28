@@ -3,6 +3,13 @@ package com.bloodzone.service;
 import com.bloodzone.dto.commun.ActivitePubliqueResponse;
 import com.bloodzone.dto.commun.DemandePubliqueResponse;
 import com.bloodzone.dto.commun.StatistiquesPubliquesResponse;
+import com.bloodzone.dto.commun.EtablissementPublicResponse;
+import com.bloodzone.entity.DemandeUrgente;
+import com.bloodzone.entity.enums.NiveauUrgence;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import com.bloodzone.dto.donneur.DemandeUrgenteResponse;
 import com.bloodzone.entity.ProfilEtablissement;
 import com.bloodzone.entity.enums.MotifCloture;
@@ -38,28 +45,79 @@ public class PublicService {
     private final DonRepository donRepository;
     private final RendezVousDonRepository rendezVousDonRepository;
     private final SuiviDemandeService suiviDemandeService;
+    private final PhotoEtablissementService photoEtablissementService;
     private final Clock horloge;
 
     static final int DEMANDES_AFFICHEES = 6;
 
     @Transactional(readOnly = true)
     public DemandePubliqueResponse demande(String code) {
-        return versPublic(demandeUrgenteRepository.findByCodePartage(code.toUpperCase(Locale.ROOT))
+        DemandeUrgenteResponse d = demandeUrgenteRepository.findByCodePartage(code.toUpperCase(Locale.ROOT))
                 .filter(x -> x.getProfilEtablissement().getUtilisateur().peutSeConnecter())
                 .map(suiviDemandeService::versDto)
-                .orElseThrow(() -> new RessourceNonTrouveeException("Cette demande n'existe pas ou n'est plus disponible")));
+                .orElseThrow(() -> new RessourceNonTrouveeException("Cette demande n'existe pas ou n'est plus disponible"));
+        return enrichir(List.of(versPublic(d))).get(0);
     }
 
     /** Les demandes ouvertes où il manque encore quelqu'un, la date limite la plus proche d'abord. */
     @Transactional(readOnly = true)
     public List<DemandePubliqueResponse> demandesOuvertes() {
-        return suiviDemandeService.versDto(demandeUrgenteRepository.findByStatutAndDateLimiteAfter(StatutDemande.OUVERTE, LocalDateTime.now(horloge)).stream()
+        return enrichir(suiviDemandeService.versDto(demandeUrgenteRepository.findByStatutAndDateLimiteAfter(StatutDemande.OUVERTE, LocalDateTime.now(horloge)).stream()
                         .filter(x -> x.getProfilEtablissement().getUtilisateur().peutSeConnecter())
                         .toList()).stream()
                 .filter(d -> d.getDonneursManquants() > 0)
                 .sorted(Comparator.comparing(DemandeUrgenteResponse::getDateLimite, Comparator.nullsLast(Comparator.naturalOrder())))
                 .limit(DEMANDES_AFFICHEES)
                 .map(this::versPublic)
+                .toList());
+    }
+
+    /** Ajoute la photo, le repère et le badge de l'établissement, en deux requêtes pour toute la liste. */
+    private List<DemandePubliqueResponse> enrichir(List<DemandePubliqueResponse> demandes) {
+        if (demandes.isEmpty()) return demandes;
+        Map<Long, LocalDateTime> photos = photoEtablissementService.versions();
+        Map<Long, ProfilEtablissement> profils = profilEtablissementRepository.findAllById(
+                        demandes.stream().map(DemandePubliqueResponse::getEtablissementId).filter(Objects::nonNull).distinct().toList())
+                .stream().collect(Collectors.toMap(ProfilEtablissement::getId, Function.identity()));
+        demandes.forEach(d -> {
+            ProfilEtablissement p = profils.get(d.getEtablissementId());
+            if (p == null) return;
+            d.setRepereEtablissement(p.getRepere());
+            d.setHorairesEtablissement(p.getHoraires());
+            d.setAutorisationVerifiee(p.aAutorisationVerifiee());
+            d.setPhotoEtablissement(photos.get(p.getId()));
+        });
+        return demandes;
+    }
+
+    /** L'annuaire public : établissements validés, ceux qui attendent des donneurs d'abord. */
+    @Transactional(readOnly = true)
+    public List<EtablissementPublicResponse> etablissements() {
+        Map<Long, LocalDateTime> photos = photoEtablissementService.versions();
+        LocalDateTime maintenant = LocalDateTime.now(horloge);
+        Map<Long, List<DemandeUrgente>> ouvertes = demandeUrgenteRepository.findByStatutAndDateLimiteAfter(StatutDemande.OUVERTE, maintenant).stream()
+                .collect(Collectors.groupingBy(d -> d.getProfilEtablissement().getId()));
+        return profilEtablissementRepository.findByStatutValidation(StatutValidation.VALIDE).stream()
+                .filter(p -> p.getUtilisateur().peutSeConnecter())
+                .map(p -> {
+                    List<DemandeUrgente> demandes = ouvertes.getOrDefault(p.getId(), List.of());
+                    return EtablissementPublicResponse.builder()
+                            .id(p.getId())
+                            .nom(p.getNomEtablissement())
+                            .type(p.getTypeEtablissement().name())
+                            .ville(p.getVille())
+                            .adresse(p.getAdresse())
+                            .telephone(p.getTelephone())
+                            .repere(p.getRepere())
+                            .horaires(p.getHoraires())
+                            .photoMiseAJour(photos.get(p.getId()))
+                            .autorisationVerifiee(p.aAutorisationVerifiee())
+                            .demandesOuvertes(demandes.size())
+                            .demandesUrgentes(demandes.stream().filter(d -> d.getNiveauUrgence() == NiveauUrgence.ELEVEE).count())
+                            .build();
+                })
+                .sorted(Comparator.comparing(EtablissementPublicResponse::getDemandesOuvertes).reversed()
+                        .thenComparing(EtablissementPublicResponse::getNom, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 

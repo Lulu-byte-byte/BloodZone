@@ -53,10 +53,20 @@ public class EtablissementService {
     private final NotificationService notificationService;
     private final SuiviDemandeService suiviDemandeService;
     private final EligibiliteService eligibiliteService;
+    private final AutorisationService autorisationService;
     private final ApplicationEventPublisher evenements;
     private final Clock horloge;
 
+    /** Tout l'espace établissement est réservé aux établissements validés, sauf le dossier et la fiche. */
     private ProfilEtablissement profilDe(Utilisateur utilisateur) {
+        ProfilEtablissement profil = profilQuelconqueDe(utilisateur);
+        if (profil.getStatutValidation() != StatutValidation.VALIDE) {
+            throw new RegleMetierException("Votre établissement n'est pas encore validé par un coordinateur");
+        }
+        return profil;
+    }
+
+    public ProfilEtablissement profilQuelconqueDe(Utilisateur utilisateur) {
         return profilEtablissementRepository.findByUtilisateur(utilisateur)
                 .orElseThrow(() -> new RessourceNonTrouveeException("Profil établissement introuvable"));
     }
@@ -147,6 +157,7 @@ public class EtablissementService {
     @Transactional
     public DemandeUrgenteResponse publierDemandeUrgente(Utilisateur utilisateur, DemandeUrgenteCreateRequest req) {
         ProfilEtablissement profil = profilDe(utilisateur);
+        autorisationService.verifierPeutPublier(profil);
         LocalDateTime maintenant = LocalDateTime.now(horloge);
         if (!req.getDateLimite().isAfter(maintenant)) throw new RegleMetierException("La date limite doit être à venir");
         if (req.getDateLimite().isAfter(maintenant.plusDays(60))) {

@@ -1,5 +1,12 @@
 @if (donnees(); as d) {
   <div class="page">
+    @if (dossier(); as x) {
+      @if (x.pieceDemandee) {
+        <a class="message message--erreur bandeau-dossier" routerLink="/etablissement/dossier">{{ "Le coordinateur a besoin d'une autre pièce pour vérifier votre autorisation. Voir le message →" | tr }}</a>
+      } @else if (!x.pieceDeposee) {
+        <a class="message bandeau-dossier" routerLink="/etablissement/dossier">{{ (x.dateLimite ? "Envoyez l'acte qui autorise votre établissement avant le {date} pour continuer à publier des demandes. →" : "Envoyez l'acte qui autorise votre établissement pour continuer à publier des demandes. →") | tr: { date: (x.dateLimite | dateL: 'd MMMM') } }}</a>
+      }
+    }
     <div class="entete">
       <div class="intro"><h1>{{ titre() | tr }}</h1>
         @if (d.rendezVousAConfirmer || d.donsEnAnalyse) {

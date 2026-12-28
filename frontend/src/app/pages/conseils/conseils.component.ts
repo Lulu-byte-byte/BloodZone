@@ -1,12 +1,13 @@
 import { TrPipe } from '../../core/i18n/tr.pipe';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { IllustrationComponent } from '../../shared/components/illustration/illustration.component';
 import { RouterLink } from '@angular/router';
 import { ARTICLES } from './articles';
 
 @Component({
   selector: 'bz-conseils',
   standalone: true,
-  imports: [RouterLink, TrPipe],
+  imports: [RouterLink, TrPipe, IllustrationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="large">
@@ -20,7 +21,7 @@ import { ARTICLES } from './articles';
             <div class="cartes">
               @for (a of liste(); track a.slug) {
                 <article class="carte-article">
-                  <img [src]="a.photo" [alt]="a.legende" width="900" height="600" loading="lazy">
+                  <bz-illustration class="dessin" [nom]="a.illustration" />
                   <div>
                     <p class="categorie">{{ a.categorie | tr }}</p>
                     <h2 ><a [routerLink]="['/conseils', a.slug]">{{ a.titre | tr }}</a></h2>
