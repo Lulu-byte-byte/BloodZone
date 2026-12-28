@@ -1,102 +1,104 @@
-<section class="large ouverture">
+<section class="large heros">
   <div class="texte">
     @if (demandes().length) {
-      <a class="annonce" routerLink="/demandes"><span class="pt"></span>{{ demandes().length }} {{ demandes().length > 1 ? ('demandes ouvertes' | tr) : ('demande ouverte' | tr) }} {{ '· Voir →' | tr }}</a>
+      <a class="annonce" routerLink="/demandes"><span class="pouls" aria-hidden="true"></span>{{ (demandes().length > 1 ? 'En ce moment, {n} patients attendent un donneur' : 'En ce moment, 1 patient attend un donneur') | tr: { n: demandes().length } }}</a>
     }
-    <h1>{{ 'Un patient attend un donneur. Peut-être vous.' | tr }}</h1>
-    <p class="chapeau">{{ "L'hôpital publie la demande, la famille partage le lien, et chacun voit combien de donneurs manquent encore." | tr }}</p>
+    <h1>{{ "Quelqu'un, quelque part, attend" | tr }} <span class="rouge">{{ 'votre sang.' | tr }}</span></h1>
+    <p class="chapeau">{{ 'Une mère après un accouchement difficile, un enfant atteint de paludisme grave, un blessé de la route. Ici, vous voyez qui a besoin de vous, près de chez vous, et combien de donneurs manquent encore.' | tr }}</p>
     <form class="code" (submit)="ouvrir($event, champ.value)">
       <label for="code" class="sr">{{ 'Code ou lien de demande reçu' | tr }}</label>
       <input #champ id="code" autocomplete="off" autocapitalize="characters" [placeholder]="'Code ou lien reçu de la famille' | tr">
       <button class="btn btn--agir">{{ 'Voir la demande' | tr }}</button>
     </form>
-    <ul class="confiance">
-      <li>{{ "Demandes vérifiées par l'hôpital" | tr }}</li>
-      <li>{{ 'Aucun nom de patient affiché' | tr }}</li>
-      <li>{{ 'Le don est toujours gratuit' | tr }}</li>
-    </ul>
+    <p class="confiance">{{ "Demandes vérifiées par l'hôpital · Aucun nom de patient · Le don est toujours gratuit" | tr }}</p>
   </div>
+
   <div class="visuel">
-    <img src="assets/photos/collecte.webp" srcset="assets/photos/collecte-800.webp 800w, assets/photos/collecte.webp 1600w"
-         sizes="(max-width: 900px) 100vw, 600px" width="1600" height="930"
-         [alt]="'Une médecin reçoit une jeune patiente dans son cabinet' | tr" fetchpriority="high">
-    @if (activite()[0]; as a) {
-      <div class="direct" [attr.aria-label]="'Dernière activité du réseau' | tr">
-        <span class="direct-tete"><span class="pouls" aria-hidden="true"></span>{{ 'En direct' | tr }}</span>
-        <p class="direct-texte">{{ phrase(a) }}</p>
-        <p class="direct-meta">{{ a.ville }}{{ a.ville ? ' · ' : '' }}{{ quand(a.date) }}</p>
+    <div class="fond" aria-hidden="true"></div>
+    <svg class="goutte" viewBox="0 0 300 380" role="img" [attr.aria-label]="'Une goutte de sang traversée par une ligne de battement de cœur' | tr">
+      <path d="M150 8S28 160 28 248a122 122 0 0 0 244 0C272 160 150 8 150 8z" fill="#C8102E"/>
+      <path class="trace" d="M10 250 L95 250 L112 250 L124 215 L138 292 L156 170 L172 300 L186 250 L290 250" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    @if (enTete(); as d) {
+      <a class="flottant flottant--demande" [routerLink]="['/d', d.code]">
+        <span class="tete-carte"><span class="pouls" aria-hidden="true"></span>{{ d.niveauUrgence === 'ELEVEE' ? ('Urgent' | tr) : ('Demande' | tr) }}{{ d.villeEtablissement ? ' · ' + d.villeEtablissement : '' }}</span>
+        <b>{{ '{g} recherché {quand}' | tr: { g: d.groupeSanguinRecherche, quand: quand(d.dateLimite) } }}</b>
+        <bz-gouttes [total]="d.quantiteNecessaire" [recueillies]="d.pochesRecueillies" [attendus]="d.donneursManquants === 0 ? 0 : d.donneursAttendus" [taille]="18" [legende]="false" teinte="rouge" />
+        <span class="petit gris-texte">{{ manque(d.donneursManquants) }}</span>
+      </a>
+    }
+    @if (reservation(); as a) {
+      <div class="flottant flottant--direct">
+        <span class="petit gris-texte">{{ a.ville }}{{ a.ville ? ' · ' : '' }}{{ ilYA(a.date) }}</span>
+        <b>{{ phrase(a) }}</b>
       </div>
+    }
+    @if (complete(); as a) {
+      <span class="pastille">{{ (a.groupeSanguin ? '{g} complète · merci aux donneurs' : 'Demande complète · merci aux donneurs') | tr: { g: a.groupeSanguin } }}</span>
     }
   </div>
 </section>
 
+<bz-ecg class="separation" />
+
 @if (chiffres().length) {
-  <section class="large section section--serree" aria-labelledby="t-chiffres">
-    <div class="tete-chiffres">
-      <div><p class="surtitre rouge">{{ 'En chiffres' | tr }}</p><h2 id="t-chiffres">{{ 'Ce que le réseau a déjà permis' | tr }}</h2></div>
+  <section class="large" aria-labelledby="t-pouls">
+    <div class="pouls-reseau">
+      <p class="surtitre-clair">{{ 'Le pouls du réseau, en direct' | tr }}</p>
+      <h2 id="t-pouls">{{ 'Chaque chiffre est une personne qui a dit oui.' | tr }}</h2>
+      <dl class="chiffres">
+        @for (c of chiffres(); track c.libelle) {
+          <div><dt>{{ c.libelle }}</dt><dd>{{ c.valeur }}</dd>@if (c.note) { <dd class="note">{{ c.note }}</dd> }</div>
+        }
+      </dl>
       <p class="source">{{ 'Calculé en direct sur les données de BloodZone' | tr }}</p>
     </div>
-    <dl class="chiffres" [style.--colonnes]="chiffres().length">
-      @for (c of chiffres(); track c.libelle) {
-        <div>
-          <dt>{{ c.libelle | tr }}</dt>
-          <dd>{{ c.valeur }}</dd>
-          @if (c.note) { <dd class="note">{{ c.note }}</dd> }
-        </div>
-      }
-    </dl>
   </section>
 }
 
-<section class="large section" aria-labelledby="t-demandes">
-  <div class="tete-section">
-    <div><p class="surtitre rouge">{{ 'Demandes en cours' | tr }}</p><h2 id="t-demandes">{{ 'Des patients attendent un donneur' | tr }}</h2></div>
-    <a routerLink="/demandes">{{ 'Toutes les demandes →' | tr }}</a>
-  </div>
-  <bz-liste-demandes [demandes]="demandes()" [charge]="charge()" />
+<section class="large section" aria-labelledby="t-trois">
+  <p class="surtitre-rouge">{{ 'Ce que devient votre don' | tr }}</p>
+  <h2 id="t-trois" class="grand-titre">{{ "450 mL de votre sang. Jusqu'à trois vies." | tr }}</h2>
+  <ol class="trois">
+    <li class="rose"><bz-illustration nom="poche" /><h3>{{ 'Vous donnez' | tr }}</h3><p>{{ 'Une heure sur place, dix minutes de prélèvement. Le matériel est neuf, le don est gratuit.' | tr }}</p></li>
+    <li class="bleu-clair"><bz-illustration nom="separation" /><h3>{{ 'Le laboratoire sépare' | tr }}</h3><p>{{ "Globules rouges, plasma et plaquettes. Chaque poche est analysée avant d'être donnée." | tr }}</p></li>
+    <li class="gris-clair"><bz-illustration nom="transfusion" /><h3>{{ 'Trois patients repartent' | tr }}</h3><p>{{ "Une mère, un enfant, un blessé. Vous ne les rencontrerez pas. Eux n'oublieront pas." | tr }}</p></li>
+  </ol>
 </section>
 
-@if (activite().length) {
-  <section class="large section fil" aria-labelledby="t-fil">
-    <figure class="fil-photo">
-      <img src="assets/photos/famille.webp" width="900" height="800" [alt]="'Une mère sourit à sa petite fille qu\'elle tient dans ses bras' | tr" loading="lazy">
-      <figcaption>{{ "Derrière chaque ligne, quelqu'un a dit oui. Et une famille a respiré." | tr }}</figcaption>
-    </figure>
-    <div>
-      <p class="surtitre rouge"><span class="pouls" aria-hidden="true"></span> {{ 'En direct' | tr }}</p>
-      <h2 id="t-fil" class="titre-section">{{ 'Ce qui se passe sur le réseau' | tr }}</h2>
-      <ol class="evenements">
-        @for (a of activite(); track $index) {
-          <li [class]="'ev ev--' + a.type.toLowerCase()">
-            <span class="ev-icone" aria-hidden="true">{{ a.groupeSanguin ?? '•' }}</span>
-            <span class="ev-texte">
-              <b>{{ phrase(a) }}</b>
-              <span>{{ a.ville }}{{ a.ville ? ' · ' : '' }}<time [attr.datetime]="a.date">{{ quand(a.date) }}</time></span>
-            </span>
-            @if (a.type === 'DEMANDE_OUVERTE' && a.code) { <a class="btn btn--mini" [routerLink]="['/d', a.code]">{{ 'Voir' | tr }}</a> }
-          </li>
-        }
-      </ol>
-      <p class="petit">{{ "Seuls le groupe, la ville et l'heure sont affichés. Jamais un nom." | tr }}</p>
+<section class="fond-gris" aria-labelledby="t-demandes">
+  <div class="large">
+    <div class="tete-section">
+      <div><p class="surtitre-rouge">{{ 'Ils attendent maintenant' | tr }}</p><h2 id="t-demandes" class="grand-titre">{{ 'Patients que vous pouvez aider' | tr }}</h2></div>
+      <a class="lien-fort" routerLink="/demandes">{{ 'Toutes les demandes →' | tr }}</a>
     </div>
-  </section>
-}
+    <bz-liste-demandes [demandes]="demandes().slice(0, 3)" [charge]="charge()" />
+  </div>
+</section>
 
-<section class="large section" aria-labelledby="t-marche">
-  <p class="surtitre bleu">{{ 'Comment ça marche' | tr }}</p>
-  <h2 id="t-marche" class="titre-section">{{ 'Trois étapes, de la demande à la poche analysée.' | tr }}</h2>
-  <ol class="etapes">
-    <li><img src="assets/photos/controle.webp" width="900" height="600" [alt]="'Un médecin en blouse blanche dans son cabinet' | tr" loading="lazy"><div><span class="num">{{ 'Étape 1' | tr }}</span><h3>{{ "L'hôpital ouvre la demande" | tr }}</h3><p>{{ "Lui seul peut le faire, ce qui évite les fausses demandes. Le nom du patient n'apparaît jamais." | tr }}</p></div></li>
-    <li><img src="assets/photos/partage.webp" width="900" height="600" [alt]="'Une jeune femme sourit en écrivant un message sur son téléphone' | tr" loading="lazy"><div><span class="num">{{ 'Étape 2' | tr }}</span><h3>{{ 'La famille partage le lien' | tr }}</h3><p>{{ 'WhatsApp, SMS, église, tontine, quartier : le lien se met à jour tout seul.' | tr }}</p></div></li>
-    <li><img src="assets/photos/prelevement.webp" width="900" height="600" [alt]="'Une main gantée pose l\'aiguille d\'un prélèvement' | tr" loading="lazy"><div><span class="num">{{ 'Étape 3' | tr }}</span><h3>{{ 'Les donneurs réservent' | tr }}</h3><p>{{ 'Ils choisissent un créneau. Quand plus personne ne manque, la demande se ferme.' | tr }}</p></div></li>
-  </ol>
+<section class="large section chaine" aria-labelledby="t-chaine">
+  <div>
+    <p class="surtitre-rouge">{{ 'Un lien, une chaîne' | tr }}</p>
+    <h2 id="t-chaine" class="grand-titre">{{ 'Vous ne pouvez pas donner ? Votre message peut trouver celui qui peut.' | tr }}</h2>
+    <p class="aide">{{ "À l'église, dans la tontine, dans le groupe du quartier : un seul lien, et chacun voit en direct combien de donneurs manquent encore." | tr }}</p>
+    @if (demandes()[0]; as d) {
+      <a class="btn btn--haut" [routerLink]="['/d', d.code]">{{ 'Partager une demande sur WhatsApp' | tr }}</a>
+    } @else {
+      <a class="btn btn--haut" routerLink="/demandes">{{ 'Voir les demandes à partager' | tr }}</a>
+    }
+  </div>
+  <div class="conversation" [attr.aria-label]="'Exemple de conversation WhatsApp' | tr" role="img">
+    <p class="bulle bulle--moi">{{ "Un patient O- a besoin de 2 donneurs à l'Hôpital de district, Yaoundé, avant ce soir 20 h. Demande vérifiée par l'hôpital : bloodzon.netlify.app/d/K7P2QX" | tr }}</p>
+    <p class="bulle">{{ "Je suis O-. J'y vais demain matin." | tr }}</p>
+    <p class="bulle">{{ 'Je partage à ma tontine.' | tr }}</p>
+  </div>
 </section>
 
 <section class="large section qui" aria-labelledby="t-qui">
   <div>
-    <p class="surtitre bleu">{{ 'Compatibilité' | tr }}</p>
-    <h2 id="t-qui" class="titre-section">{{ 'Qui peut donner à qui ?' | tr }}</h2>
-    <p class="aide-qui">{{ 'Choisissez votre groupe. La banque de sang refait toujours le test avant une transfusion.' | tr }}</p>
+    <p class="surtitre-rouge">{{ 'Compatibilité' | tr }}</p>
+    <h2 id="t-qui" class="grand-titre">{{ 'Qui peut donner à qui ?' | tr }}</h2>
+    <p class="aide">{{ 'Choisissez votre groupe. La banque de sang refait toujours le test avant une transfusion.' | tr }}</p>
     <div class="choix" role="group" [attr.aria-label]="'Votre groupe sanguin' | tr">
       @for (g of groupes; track g) {
         <button type="button" [attr.aria-pressed]="groupe() === g" (click)="groupe.set(g)">{{ g }}</button>
@@ -109,59 +111,12 @@
   </dl>
 </section>
 
-<section class="large section hopitaux" aria-labelledby="t-hop">
-  <div>
-    <p class="surtitre bleu">{{ 'Pour les hôpitaux' | tr }}</p>
-    <h2 id="t-hop" class="titre-section">{{ 'Un espace de travail pour vos demandes, vos donneurs et votre stock.' | tr }}</h2>
-    <p class="aide-qui">{{ 'Chaque chiffre du tableau de bord est calculé sur vos propres données : dons du mois, présence aux rendez-vous, groupes sous le seuil.' | tr }}</p>
-    <ul class="puces">
-      <li>{{ 'Un lien public pour la famille, sans compte' | tr }}</li>
-      <li>{{ 'Les donneurs compatibles de la ville sont prévenus' | tr }}</li>
-      <li>{{ 'Des créneaux limités par heure' | tr }}</li>
-      <li>{{ "Le stock mis à jour après l'analyse" | tr }}</li>
-    </ul>
-    <div class="actions">
-      <a class="btn btn--agir" routerLink="/inscription" [queryParams]="{ type: 'etablissement' }">{{ 'Inscrire mon établissement' | tr }}</a>
-      <a class="btn" routerLink="/hopitaux">{{ 'En savoir plus' | tr }}</a>
-    </div>
-  </div>
-  <img src="assets/photos/soignants.webp" width="900" height="1000" [alt]="'Deux soignants en tenue verte marchent dans une rue animée' | tr" loading="lazy">
-</section>
-
-<section class="gris" aria-labelledby="t-conseils">
-  <div class="large section">
-    <div class="tete-section">
-      <div><p class="surtitre rouge">{{ 'Conseils' | tr }}</p><h2 id="t-conseils">{{ 'Avant et après le don' | tr }}</h2></div>
-      <a routerLink="/conseils">{{ 'Tous les conseils →' | tr }}</a>
-    </div>
-    <div class="cartes">
-      @for (a of articles; track a.slug) {
-        <article class="carte-article">
-          <img [src]="a.photo" [alt]="a.legende" width="900" height="600" loading="lazy">
-          <div>
-            <p class="categorie">{{ a.categorie | tr }}</p>
-            <h3><a [routerLink]="['/conseils', a.slug]">{{ a.titre | tr }}</a></h3>
-            <p>{{ a.resume | tr }}</p>
-          </div>
-        </article>
-      }
-    </div>
-  </div>
-</section>
-
-<section class="large section trois" aria-labelledby="t-trois">
-  <img src="assets/photos/poche.webp" width="900" height="600" [alt]="'Une poche de sang posée sur un plateau' | tr" loading="lazy">
-  <div>
-    <p class="surtitre rouge">{{ 'Pourquoi chaque don compte' | tr }}</p>
-    <h2 id="t-trois" class="titre-section">{{ "Une poche, jusqu'à trois patients." | tr }}</h2>
-    <p class="aide-qui">{{ 'Au laboratoire, le sang est séparé en globules rouges, plasma et plaquettes. Un seul don peut aider une mère après un accouchement difficile, un enfant atteint de paludisme grave, un blessé de la route.' | tr }}</p>
-    <a class="btn btn--agir" routerLink="/inscription">{{ 'Devenir donneur' | tr }}</a>
-  </div>
-</section>
-
 <section class="large section">
-  <div class="panneau">
-    <div><h2>{{ 'Le don est gratuit, toujours.' | tr }}</h2><p>{{ "Personne ne doit vous payer ni vous demander d'argent contre du sang. Si cela arrive, prévenez l'hôpital." | tr }}</p></div>
-    <a class="btn" routerLink="/inscription">{{ 'Devenir donneur' | tr }}</a>
+  <div class="appel">
+    <div>
+      <h2>{{ 'Le prochain patient pourrait être de votre groupe.' | tr }}</h2>
+      <p>{{ "Inscrivez-vous en deux minutes. On vous prévient seulement quand quelqu'un près de chez vous a besoin de vous." | tr }}</p>
+    </div>
+    <a class="btn btn--blanc" routerLink="/inscription">{{ 'Devenir donneur' | tr }}</a>
   </div>
 </section>

@@ -1,6 +1,7 @@
 import { TrPipe, DateLPipe } from '../../../core/i18n/tr.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { EvenementSecurite, UtilisateurAdmin } from '../../../core/models/modeles';
 import { messageErreur } from '../../../core/outils';
 import { CoordinateurService } from '../../../core/services/coordinateur.service';
@@ -9,7 +10,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 @Component({
   selector: 'bz-coordinateur-utilisateurs',
   standalone: true,
-  imports: [ConfirmDialogComponent, TrPipe, DateLPipe],
+  imports: [ConfirmDialogComponent, TrPipe, DateLPipe, RouterLink],
   templateUrl: './utilisateurs.component.html',
   styleUrl: './utilisateurs.component.scss'
 })
@@ -33,7 +34,14 @@ export class UtilisateursComponent implements OnInit {
     ETABLISSEMENT_REFUSE: 'Établissement refusé',
     COMPTE_SUSPENDU: 'Compte suspendu',
     COMPTE_RETABLI: 'Compte rétabli',
-    ALERTE_DIFFUSEE: 'Alerte envoyée'
+    ALERTE_DIFFUSEE: 'Alerte envoyée',
+    COMPTE_SUPPRIME: 'Compte supprimé',
+    AUTORISATION_DEPOSEE: 'Autorisation envoyée',
+    AUTORISATION_CONSULTEE: 'Autorisation consultée',
+    AUTORISATION_VERIFIEE: 'Autorisation vérifiée',
+    AUTORISATION_PIECE_DEMANDEE: 'Autre pièce demandée',
+    PHOTO_ETABLISSEMENT_APPROUVEE: 'Photo approuvée',
+    PHOTO_ETABLISSEMENT_RETIREE: 'Photo refusée'
   };
   aSuspendre = signal<UtilisateurAdmin | null>(null);
   erreur = signal<string | null>(null);
@@ -61,10 +69,6 @@ export class UtilisateursComponent implements OnInit {
     if (u.statutValidationEtablissement === 'EN_ATTENTE') return 'À vérifier';
     if (u.statutValidationEtablissement === 'REJETE') return 'Refusé';
     return 'Actif';
-  }
-
-  decider(u: UtilisateurAdmin, decision: 'valider' | 'rejeter') {
-    this.lancer(this.service.deciderEtablissement(u.id, decision));
   }
 
   changer(u: UtilisateurAdmin, action: 'desactiver' | 'reactiver') {

@@ -5,6 +5,7 @@ import { Component, computed, inject, input } from '@angular/core';
 @Component({
   selector: 'bz-gouttes',
   standalone: true,
+  host: { '[class.rouge]': "teinte() === 'rouge'" },
   template: `
     @if (total() <= 12) {
       <div class="gouttes" role="img" [attr.aria-label]="resume()" [style.--t]="taille() + 'px'">
@@ -26,6 +27,10 @@ import { Component, computed, inject, input } from '@angular/core';
     .attendue { fill: none; stroke: var(--bleu); }
     .manquante { fill: none; stroke: var(--rouge); stroke-dasharray: 5 4; }
     .coche { fill: none; stroke: var(--blanc); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    :host(.rouge) .recueillie { fill: var(--rouge); stroke: var(--rouge); }
+    :host(.rouge) .attendue { fill: #F4B6C0; stroke: var(--rouge); }
+    :host(.rouge) .manquante { fill: var(--blanc); stroke: var(--rouge); stroke-dasharray: 4 4; }
+    :host(.rouge) p { font-size: 13px; color: var(--gris); }
   `]
 })
 export class GouttesComponent {
@@ -35,6 +40,8 @@ export class GouttesComponent {
   attendus = input(0);
   taille = input(34);
   legende = input(true);
+  /** Bleu dans les espaces de travail ; rouge sur les pages publiques, comme sur les maquettes. */
+  teinte = input<'bleu' | 'rouge'>('bleu');
 
   etats = computed(() => Array.from({ length: this.total() }, (_, i) =>
     i < this.recueillies() ? 'recueillie' : i < this.recueillies() + this.attendus() ? 'attendue' : 'manquante'));

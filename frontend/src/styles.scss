@@ -75,6 +75,15 @@ th.nombre, td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .btn--ok { background: var(--bleu); color: var(--blanc); box-shadow: 0 1px 2px rgb(20 33 61 / .1); }
 .btn--agir:hover { background: #A50D26; color: var(--blanc); }
 .btn--ok:hover { background: #12519B; color: var(--blanc); }
+.btn--marine { background: var(--marine); color: var(--blanc); box-shadow: 0 1px 2px rgb(20 33 61 / .1); }
+.btn--marine:hover { background: #22325A; color: var(--blanc); }
+
+/* Point qui bat : ce qui se passe en ce moment */
+.pouls { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rouge); animation: pouls 1.6s ease-out infinite; }
+@keyframes pouls { from { box-shadow: 0 0 0 0 rgb(200 16 46 / .45); } to { box-shadow: 0 0 0 12px rgb(200 16 46 / 0); } }
+/* Badge de confiance : établissement dont l'autorisation a été contrôlée */
+.verifie { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #0F4F9C; }
+.verifie svg { flex: none; }
 .btn--mini { min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .btn--large { width: 100%; min-height: 44px; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }

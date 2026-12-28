@@ -18,6 +18,73 @@ export interface InscriptionRequest {
   ville?: string;
   adresse?: string;
   telephone?: string;
+  autorisation?: DossierAutorisationRequest;
+}
+
+/** Ce qui accompagne la copie de l'acte d'autorisation du ministère. */
+export interface DossierAutorisationRequest {
+  statutJuridique: 'PRIVE' | 'PUBLIC';
+  numeroAutorisation: string;
+  dateAutorisation: string;
+  categorieAutorisation?: string;
+  declarationSurHonneur: boolean;
+}
+
+export interface DossierAutorisation {
+  utilisateurId: number;
+  nomEtablissement: string;
+  typeEtablissement: string;
+  ville: string | null;
+  adresse: string | null;
+  telephone: string | null;
+  responsable: string;
+  email: string;
+  dateInscription: string;
+  statutValidation: 'EN_ATTENTE' | 'VALIDE' | 'REJETE';
+  statutJuridique: 'PRIVE' | 'PUBLIC' | null;
+  numeroAutorisation: string | null;
+  dateAutorisation: string | null;
+  categorieAutorisation: string | null;
+  dateDeclaration: string | null;
+  pieceDeposee: boolean;
+  typePiece: string | null;
+  taillePiece: number | null;
+  dateDepot: string | null;
+  autorisationVerifiee: boolean;
+  dateVerification: string | null;
+  pieceDemandee: boolean;
+  messageCoordinateur: string | null;
+  dateLimite: string | null;
+}
+
+export interface VerificationAutorisation {
+  nomEtVilleConformes: boolean;
+  numeroEtDateConformes: boolean;
+  cachetEtSignatureLisibles: boolean;
+  appelEtablissementFait: boolean;
+  delegationConsulteeOuSansDoute: boolean;
+}
+
+export interface PhotoAVerifier {
+  utilisateurId: number;
+  nomEtablissement: string;
+  ville: string | null;
+  dateEnvoi: string;
+}
+
+export interface EtablissementPublic {
+  id: number;
+  nom: string;
+  type: 'HOPITAL' | 'BANQUE_DE_SANG';
+  ville: string | null;
+  adresse: string | null;
+  telephone: string | null;
+  repere: string | null;
+  horaires: string | null;
+  photoMiseAJour: string | null;
+  autorisationVerifiee: boolean;
+  demandesOuvertes: number;
+  demandesUrgentes: number;
 }
 
 export interface ConnexionRequest {
@@ -54,6 +121,12 @@ export interface ProfilResponse {
   typeEtablissement: string | null;
   adresse: string | null;
   statutValidation: string | null;
+  repere?: string | null;
+  horaires?: string | null;
+  photoEtablissementMiseAJour?: string | null;
+  photoEtablissementValidee?: boolean;
+  etablissementId?: number | null;
+  autorisationVerifiee?: boolean;
 }
 
 export type Urgence = 'ELEVEE' | 'MOYENNE' | 'FAIBLE';
@@ -99,6 +172,10 @@ export interface DemandePublique {
   villeEtablissement: string | null;
   adresseEtablissement: string | null;
   telephoneEtablissement: string | null;
+  repereEtablissement?: string | null;
+  horairesEtablissement?: string | null;
+  photoEtablissement?: string | null;
+  autorisationVerifiee?: boolean;
 }
 
 export interface StatistiquesPubliques {

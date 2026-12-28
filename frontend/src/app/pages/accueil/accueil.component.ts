@@ -4,11 +4,13 @@ import { TrPipe } from '../../core/i18n/tr.pipe';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ActivitePublique, DemandePublique, GROUPES_SANGUINS, StatistiquesPubliques } from '../../core/models/modeles';
-import { duree, ilYA } from '../../core/outils';
+import { duree, echeance, ilYA } from '../../core/outils';
 import { AuthService } from '../../core/services/auth.service';
 import { PublicService } from '../../core/services/public.service';
 import { ListeDemandesComponent } from '../../shared/components/liste-demandes/liste-demandes.component';
-import { ARTICLES } from '../conseils/articles';
+import { EcgComponent } from '../../shared/components/ecg/ecg.component';
+import { GouttesComponent } from '../../shared/components/gouttes/gouttes.component';
+import { IllustrationComponent } from '../../shared/components/illustration/illustration.component';
 
 /** Le receveur doit posséder chaque antigène du donneur (A, B et rhésus). */
 function peutDonner(donneur: string, receveur: string): boolean {
@@ -18,7 +20,7 @@ function peutDonner(donneur: string, receveur: string): boolean {
 @Component({
   selector: 'bz-accueil',
   standalone: true,
-  imports: [RouterLink, ListeDemandesComponent, TrPipe],
+  imports: [RouterLink, ListeDemandesComponent, TrPipe, EcgComponent, GouttesComponent, IllustrationComponent],
   templateUrl: './accueil.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './accueil.component.scss'
@@ -35,7 +37,11 @@ export class AccueilComponent implements OnInit {
   demandes = signal<DemandePublique[]>([]);
   charge = signal(false);
   activite = signal<ActivitePublique[]>([]);
-  articles = ARTICLES;
+
+  /** La demande montrée dans le visuel : la plus urgente, sinon la plus proche de sa date limite. */
+  enTete = computed(() => this.demandes().find((d) => d.niveauUrgence === 'ELEVEE') ?? this.demandes()[0] ?? null);
+  reservation = computed(() => this.activite().find((a) => a.type === 'RESERVATION') ?? null);
+  complete = computed(() => this.activite().find((a) => a.type === 'DEMANDE_COMPLETE') ?? null);
 
   /** Seulement les chiffres réels non nuls ; rien sous deux chiffres, pour ne pas afficher un réseau vide. */
   chiffres = computed(() => {
@@ -45,7 +51,7 @@ export class AccueilComponent implements OnInit {
     const n = (x: number) => new Intl.NumberFormat(this.l.langue() === 'en' ? 'en-US' : 'fr-FR').format(x);
     const c: { valeur: string; libelle: string; note?: string }[] = [];
     if (s.pochesRecueillies) c.push({ valeur: n(s.pochesRecueillies), libelle: t(s.pochesRecueillies > 1 ? 'poches de sang recueillies' : 'poche de sang recueillie'), note: s.pochesCeMois ? t('dont {n} ce mois-ci', { n: n(s.pochesCeMois) }) : undefined });
-    if (s.demandesCompletees) c.push({ valeur: n(s.demandesCompletees), libelle: t(s.demandesCompletees > 1 ? 'demandes complètes' : 'demande complète'), note: t('tous les donneurs trouvés') });
+    if (s.demandesCompletees) c.push({ valeur: n(s.demandesCompletees), libelle: t(s.demandesCompletees > 1 ? 'patients qui ont trouvé tous leurs donneurs' : 'patient qui a trouvé tous ses donneurs') });
     if (s.delaiMedianHeures !== null && s.delaiMedianHeures !== undefined) c.push({ valeur: duree(Math.max(1, s.delaiMedianHeures) * 60, t), libelle: t('pour trouver tous les donneurs'), note: t('délai médian d\'une demande') });
     if (s.donneurs) c.push({ valeur: n(s.donneurs), libelle: t(s.donneurs > 1 ? 'donneurs inscrits' : 'donneur inscrit') });
     if (s.venusParPartage) c.push({ valeur: n(s.venusParPartage), libelle: t(s.venusParPartage > 1 ? 'venus grâce à un lien partagé' : 'venu grâce à un lien partagé'), note: t('WhatsApp, SMS, bouche-à-oreille') });
@@ -74,8 +80,17 @@ export class AccueilComponent implements OnInit {
     }
   }
 
-  quand(date: string) {
+  ilYA(date: string) {
     return ilYA(date, (x, p) => this.l.t(x, p));
+  }
+
+  quand(date: string) {
+    return echeance(date, (x, p) => this.l.t(x, p), this.l.langue());
+  }
+
+  manque(n: number) {
+    if (!n) return this.l.t('plus personne ne manque');
+    return n > 1 ? this.l.t('Il manque {n} donneurs', { n }) : this.l.t('Il manque 1 donneur');
   }
 
   ouvrir(evenement: Event, saisie: string) {

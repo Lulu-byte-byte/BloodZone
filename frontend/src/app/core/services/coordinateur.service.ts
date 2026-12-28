@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DemandeUrgente, EvenementSecurite, MessageContact, TableauDeBordCoordinateur, UtilisateurAdmin } from '../models/modeles';
+import { DemandeUrgente, DossierAutorisation, EvenementSecurite, MessageContact, PhotoAVerifier, TableauDeBordCoordinateur, UtilisateurAdmin, VerificationAutorisation } from '../models/modeles';
 
 @Injectable({ providedIn: 'root' })
 export class CoordinateurService {
@@ -17,8 +17,45 @@ export class CoordinateurService {
     return this.http.get<UtilisateurAdmin[]>(`${this.base}/utilisateurs`);
   }
 
-  deciderEtablissement(id: number, decision: 'valider' | 'rejeter'): Observable<void> {
-    return this.http.put<void>(`${this.base}/etablissements/${id}/${decision}`, {});
+  verifications(): Observable<DossierAutorisation[]> {
+    return this.http.get<DossierAutorisation[]>(`${this.base}/verifications`);
+  }
+
+  dossier(id: number): Observable<DossierAutorisation> {
+    return this.http.get<DossierAutorisation>(`${this.base}/etablissements/${id}/dossier`);
+  }
+
+  /** Chaque ouverture est inscrite au journal de sécurité. */
+  piece(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/etablissements/${id}/autorisation`, { responseType: 'blob' });
+  }
+
+  validerEtablissement(id: number, controles: VerificationAutorisation): Observable<void> {
+    return this.http.put<void>(`${this.base}/etablissements/${id}/valider`, controles);
+  }
+
+  demanderAutrePiece(id: number, message: string): Observable<void> {
+    return this.http.put<void>(`${this.base}/etablissements/${id}/autre-piece`, { message });
+  }
+
+  refuserEtablissement(id: number, message: string): Observable<void> {
+    return this.http.put<void>(`${this.base}/etablissements/${id}/rejeter`, { message });
+  }
+
+  photos(): Observable<PhotoAVerifier[]> {
+    return this.http.get<PhotoAVerifier[]>(`${this.base}/photos`);
+  }
+
+  photo(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/etablissements/${id}/photo`, { responseType: 'blob' });
+  }
+
+  approuverPhoto(id: number): Observable<void> {
+    return this.http.put<void>(`${this.base}/etablissements/${id}/photo/approuver`, {});
+  }
+
+  refuserPhoto(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/etablissements/${id}/photo`);
   }
 
   changerAcces(id: number, action: 'desactiver' | 'reactiver'): Observable<void> {

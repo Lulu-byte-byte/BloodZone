@@ -3,11 +3,12 @@
   @if (erreur()) { <p class="message message--erreur" role="alert">{{ erreur() | tr }}</p> }
   @if (utilisateurs()) {
     @if (enAttente().length) {
-      <section class="bloc"><h2>{{ 'À vérifier' | tr }}</h2><p>{{ "Appelez l'établissement avant de l'accepter : c'est ce qui rend les demandes fiables." | tr }}</p>
+      <section class="bloc"><h2>{{ 'À vérifier' | tr }}</h2>
+        <p>{{ "Chaque établissement doit envoyer l'acte qui l'autorise à exercer. Vérifiez-le point par point avant de l'accepter." | tr }}</p>
         <ul class="liste">
           @for (u of enAttente(); track u.id) {
-            <li><div><h3>{{ u.nomEtablissement }}</h3><p>{{ u.ville }}{{ '. Responsable :' | tr }} {{ u.nom }}, {{ u.email }}</p>@if (u.telephone) { <p><a [href]="'tel:' + u.telephone">{{ u.telephone }}</a></p> }</div>
-            <div class="actions"><button type="button" class="btn btn--ok btn--mini" (click)="decider(u, 'valider')">{{ 'Accepter' | tr }}</button><button type="button" class="lien" (click)="decider(u, 'rejeter')">{{ 'Refuser' | tr }}</button></div></li>
+            <li><div><h3>{{ u.nomEtablissement }}</h3><p>{{ u.ville }}{{ '. Responsable :' | tr }} {{ u.nom }}, {{ u.email }}</p></div>
+            <div class="actions"><a class="btn btn--mini" [routerLink]="['/coordinateur/verifications', u.id]">{{ 'Vérifier le dossier' | tr }}</a></div></li>
           }
         </ul>
       </section>

@@ -26,8 +26,13 @@ export class AuthService {
     }
   }
 
-  inscrire(req: InscriptionRequest): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.base}/inscription`, req);
+  inscrire(req: InscriptionRequest, piece?: File | null): Observable<{ message: string }> {
+    if (!piece) return this.http.post<{ message: string }>(`${this.base}/inscription`, req);
+    // Un établissement envoie la copie de son acte avec le formulaire
+    const corps = new FormData();
+    corps.append('donnees', new Blob([JSON.stringify(req)], { type: 'application/json' }));
+    corps.append('piece', piece, piece.name);
+    return this.http.post<{ message: string }>(`${this.base}/inscription`, corps);
   }
 
   verifierCode(email: string, code: string): Observable<{ message: string }> {

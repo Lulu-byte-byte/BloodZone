@@ -22,7 +22,8 @@ public class PieceAutorisation {
     @Column(name = "etablissement_id")
     private Long etablissementId;
 
-    @Column(name = "contenu", nullable = false, length = 11_000_000)
+    /** bytea : jusqu'à 10 Mo, sur PostgreSQL comme sur H2 (mode PostgreSQL) pour les tests. */
+    @Column(name = "contenu", nullable = false, columnDefinition = "bytea")
     private byte[] contenu;
 
     /** application/pdf, image/jpeg ou image/png, déduit du contenu et non du nom du fichier. */
