@@ -117,8 +117,8 @@ import { PhotoEtablissementComponent } from '../../shared/components/photo-etabl
     h2 { font-size: 17px; font-weight: 700; }
     .ou { font-size: 14px; color: var(--gris); }
     .detail { font-size: 14px; line-height: 1.5; }
-    .actions-carte { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
-    .actions-carte .btn { min-height: 44px; border-radius: 10px; }
+    .actions-carte { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .actions-carte .btn { min-height: 44px; border-radius: 10px; white-space: nowrap; }
     .actions-carte .btn--marine { flex: 1; }
     .vide { padding: 28px; border-radius: 18px; background: var(--blanc); color: var(--gris); }
     .rejoindre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-top: 28px; padding: 26px 28px; border-radius: 20px; background: var(--marine); color: var(--blanc); }

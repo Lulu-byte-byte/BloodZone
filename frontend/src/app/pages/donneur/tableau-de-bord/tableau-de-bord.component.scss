@@ -15,8 +15,8 @@
 .salut h1 { font-size: clamp(28px, 3.4vw, 36px); letter-spacing: -.03em; font-weight: 800; }
 .salut p::first-letter { text-transform: uppercase; }
 .gris-texte { color: var(--gris); }
-.trace { position: relative; overflow: hidden; padding: 30px 32px; border-radius: 22px; background: var(--marine); color: var(--blanc); }
-.trace bz-ecg { position: absolute; inset: auto 0 18px 0; opacity: .5; }
+.trace { position: relative; overflow: hidden; padding: 30px 32px 92px; border-radius: 22px; background: var(--marine); color: var(--blanc); }
+.trace bz-ecg { position: absolute; inset: auto 0 10px 0; opacity: .6; }
 .surtitre-trace { position: relative; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #F4B6C0; }
 .phrase-trace { position: relative; margin-top: 8px; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.03em; font-weight: 800; }
 .phrase-trace span { color: #FF8A9C; }

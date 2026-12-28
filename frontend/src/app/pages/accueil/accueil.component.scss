@@ -14,7 +14,7 @@ h1 { font-size: clamp(38px, 5.4vw, 64px); line-height: 1.02; letter-spacing: -.0
 
 .visuel { position: relative; min-height: 520px; }
 .fond { position: absolute; inset: 20px 30px 30px 50px; border-radius: 28px; background: var(--marine); }
-.goutte { position: absolute; left: 50%; top: 50%; width: 250px; margin: -170px 0 0 -110px; transform-origin: 50% 60%; animation: bat 1.6s ease-in-out infinite; }
+.goutte-ecg { position: absolute; left: 50%; top: 50%; width: 250px; margin: -170px 0 0 -110px; transform-origin: 50% 60%; animation: bat 1.6s ease-in-out infinite; }
 .trace { stroke-dasharray: 1400; animation: trace 4.5s linear infinite; }
 @keyframes bat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.04); } 24% { transform: scale(1); } }
 @keyframes trace { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
@@ -78,7 +78,7 @@ a.flottant:hover { color: var(--marine); box-shadow: 0 0 0 2px var(--rouge), 0 1
 .btn--blanc { min-height: 52px; padding: 0 24px; border-radius: 12px; background: var(--blanc); color: var(--rouge); font-weight: 700; font-size: 16px; box-shadow: none; }
 .btn--blanc:hover { background: #FFE3E8; color: var(--rouge); }
 
-@media (prefers-reduced-motion: reduce) { .goutte, .trace { animation: none; stroke-dasharray: none; } }
+@media (prefers-reduced-motion: reduce) { .goutte-ecg, .trace { animation: none; stroke-dasharray: none; } }
 
 @media (max-width: 900px) {
   .heros, .qui { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -86,7 +86,7 @@ a.flottant:hover { color: var(--marine); box-shadow: 0 0 0 2px var(--rouge), 0 1
   .trois { grid-template-columns: minmax(0, 1fr); }
   .visuel { min-height: 440px; }
   .fond { inset: 30px 10px 20px; }
-  .goutte { width: 200px; margin: -140px 0 0 -90px; }
+  .goutte-ecg { width: 200px; margin: -140px 0 0 -90px; }
   .flottant { width: 220px; }
   .flottant--demande { left: 0; top: 0; }
   .flottant--direct { right: 0; bottom: 0; }

@@ -5,7 +5,7 @@ import { Component, computed, inject, input } from '@angular/core';
 @Component({
   selector: 'bz-gouttes',
   standalone: true,
-  host: { '[class.rouge]': "teinte() === 'rouge'" },
+  host: { '[class.rouge]': 'estRouge()' },
   template: `
     @if (total() <= 12) {
       <div class="gouttes" role="img" [attr.aria-label]="resume()" [style.--t]="taille() + 'px'">
@@ -42,6 +42,7 @@ export class GouttesComponent {
   legende = input(true);
   /** Bleu dans les espaces de travail ; rouge sur les pages publiques, comme sur les maquettes. */
   teinte = input<'bleu' | 'rouge'>('bleu');
+  estRouge = computed(() => this.teinte() === 'rouge');
 
   etats = computed(() => Array.from({ length: this.total() }, (_, i) =>
     i < this.recueillies() ? 'recueillie' : i < this.recueillies() + this.attendus() ? 'attendue' : 'manquante'));

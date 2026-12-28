@@ -156,6 +156,12 @@ th.nombre, td.nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
 .goutte { width: 15px; height: 15px; flex: none; display: inline-block; background: var(--rouge); border-radius: 0 50% 50% 50%; transform: rotate(45deg); }
 .marque { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+.etroit.large-etroit { max-width: 600px; }
+.etapes-inscription { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: var(--gris); }
+.etapes-inscription li { padding-top: 8px; border-top: 4px solid var(--fond-2); }
+.etapes-inscription li.faite { border-top-color: var(--rouge); }
+.etapes-inscription li[aria-current=step] { font-weight: 700; color: var(--marine); }
+.gris-texte { color: var(--gris); }
 .etroit { max-width: 440px; margin: 48px auto 0; padding: 32px; display: flex; flex-direction: column; gap: 20px; border-radius: 14px; background: var(--blanc); box-shadow: var(--ombre-forte); }
 
 @media (max-width: 820px) {

@@ -91,6 +91,8 @@ export function echeance(date: string | Date, t: Traduire = sansTraduction, lang
   const locale = langue === 'en' ? 'en-US' : 'fr-FR';
   if (ecart <= 0) return h >= 17 ? t('avant ce soir {h}', { h: heure }) : t("avant {h} aujourd'hui", { h: heure });
   if (ecart === 1) return t('avant demain {h}', { h: heure });
-  if (ecart < 7) return t('avant {jour}', { jour: new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(d) });
-  return t('avant le {date}', { date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(d) });
+  const nomJour = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(d);
+  const dateLongue = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(d);
+  if (ecart < 7) return t('avant {jour}', { jour: nomJour });
+  return t('avant le {date}', { date: dateLongue });
 }
